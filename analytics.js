@@ -49,7 +49,8 @@
       if (!ACT.has(name) || actN >= 150) return;
       try { if (localStorage.getItem('kh_me') === '1' || localStorage.getItem('kh_owner') === '1') return; } catch (e) {}   /* свои действия не пишем */
       const p = params || {}, g = String(p.game || p.method || (name === 'page_view' ? pageName() : '') || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 20);
-      const key = name + '|' + g, now = Date.now();
+      let x = ''; if (name === 'chat_sent') { try { x = String(window.__khx || '').replace(/\s+/g, ' ').trim().slice(0, 200); window.__khx = ''; } catch (e) {} }   /* текст сообщения в чате, только в журнал владельца (не в Google Analytics) */
+      const key = name + '|' + g + '|' + x, now = Date.now();
       if (key === actLast && now - actAt < 2000) return;   /* не дублируем одно и то же подряд */
       actLast = key; actAt = now;
       if (!(window.Profile && window.firebase && firebase.database && Profile.init)) return;
@@ -57,6 +58,7 @@
       let n = ''; try { n = String((Profile.name && Profile.name()) || ''); } catch (e) {}
       const rec = { u: uid, n: (n || 'без имени').slice(0, 40), a: name, t: firebase.database.ServerValue.TIMESTAMP };
       if (g) rec.g = g;
+      if (x) rec.x = x;
       try {   /* код друга и устройство: чтобы в журнале видеть код человека и когда он меняется */
         const c = String(localStorage.getItem('kh_fcode') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 12); if (c) rec.c = c;
         let d = localStorage.getItem('kh_dev'); if (!d) { d = Math.random().toString(36).slice(2, 12); localStorage.setItem('kh_dev', d); } rec.d = d.replace(/[^a-z0-9]/g, '').slice(0, 12);

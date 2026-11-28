@@ -106,7 +106,7 @@ body.ch-open #view,body.ch-open .adx-game{opacity:.35;filter:saturate(.7);transi
     if (!t || !ref || Date.now() - last < 900) return;
     last = Date.now();
     ref.push({ f: me, t, ts: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
-    try { window.Track && Track.event('chat_sent'); } catch (e) {}
+    try { window.__khx = t; window.Track && Track.event('chat_sent'); } catch (e) {}
     if (msgs.length > KEEP + 10) { const old = msgs.slice(0, msgs.length - KEEP); old.forEach(m => ref.child(m.k).remove().catch(() => {})); }
   }
   function mount() {
