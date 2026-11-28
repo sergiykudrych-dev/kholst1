@@ -66,7 +66,7 @@ button.go{width:100%;padding:15px;border:0;border-radius:16px;background:var(--r
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="profile.js?v=3"></script>
+<script src="profile.js?v=4"></script>
 <script>
 const $ = s => document.querySelector(s), out = $('#out');
 const GAMES = { paint: 'Холст', word: 'Угадай слово', number: 'Угадай число', egg: 'Не урони яйцо', chips: 'Чипсы-сюрприз', tictactoe: 'Крестики-нолики', memory: 'Найди пару', questions: 'Вопросы друг другу', monster: 'Создай монстра', seabattle: 'Морской бой', truth: 'Правда или действие', index: 'главную', privacy: 'политику', panel: 'панель' };
@@ -91,7 +91,8 @@ const ACTS = {
   game_complete: ['закончили партию', 'game'],
   promo_click: ['нажал(а) на рекламу', 'promo'],
   auth_pick: ['выбрал(а) способ входа', 'profile'],
-  tg_login: ['зашёл(ла) через Telegram', 'visit']
+  tg_login: ['зашёл(ла) через Telegram', 'visit'],
+  feedback_sent: ['оставил(а) отзыв', 'game']
 };
 const GROUPS = { all: 'Все', visit: 'Заходы', game: 'Игры', room: 'Комнаты', invite: 'Приглашения', friend: 'Друзья', chat: 'Чат', report: 'Жалобы', promo: 'Реклама', profile: 'Профиль' };
 const ymd = d => d.toISOString().slice(0, 10);

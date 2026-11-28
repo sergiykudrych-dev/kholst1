@@ -88,6 +88,24 @@
         "$other": { ".validate": false }
       }
     },
+    "feedback": {
+      ".read": "auth != null && auth.token.email === 'ВАША_ПОЧТА@gmail.com' && auth.token.email_verified === true",
+      ".write": "auth != null && auth.token.email === 'ВАША_ПОЧТА@gmail.com' && auth.token.email_verified === true",
+      ".indexOn": ["t"],
+      "$id": {
+        ".write": "auth != null && !data.exists() && newData.child('u').val() === auth.uid",
+        ".validate": "newData.hasChildren(['u', 't'])",
+        "u": { ".validate": "newData.isString()" },
+        "n": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "g": { ".validate": "newData.isString() && newData.val().length <= 24" },
+        "m": { ".validate": "newData.isString() && newData.val().length <= 600" },
+        "l": { ".validate": "newData.isString() && newData.val().length <= 5" },
+        "c": { ".validate": "newData.isString() && newData.val().length <= 12" },
+        "r": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5" },
+        "t": { ".validate": "newData.val() === now" },
+        "$other": { ".validate": false }
+      }
+    },
     "activity": {
       ".read": "auth != null && auth.token.email === 'ВАША_ПОЧТА@gmail.com' && auth.token.email_verified === true",
       ".write": "auth != null && auth.token.email === 'ВАША_ПОЧТА@gmail.com' && auth.token.email_verified === true",
@@ -259,6 +277,24 @@
         ".write": "auth != null && auth.uid === $uid",
         ".validate": "newData.hasChildren(['t'])",
         "t": { ".validate": "newData.isNumber() && newData.val() === now" },
+        "$other": { ".validate": false }
+      }
+    },
+    "feedback": {
+      ".read": "auth != null && auth.token.email === 'ВАША_ПОЧТА@gmail.com' && auth.token.email_verified === true",
+      ".write": "auth != null && auth.token.email === 'ВАША_ПОЧТА@gmail.com' && auth.token.email_verified === true",
+      ".indexOn": ["t"],
+      "$id": {
+        ".write": "auth != null && !data.exists() && newData.child('u').val() === auth.uid",
+        ".validate": "newData.hasChildren(['u', 't'])",
+        "u": { ".validate": "newData.isString()" },
+        "n": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "g": { ".validate": "newData.isString() && newData.val().length <= 24" },
+        "m": { ".validate": "newData.isString() && newData.val().length <= 600" },
+        "l": { ".validate": "newData.isString() && newData.val().length <= 5" },
+        "c": { ".validate": "newData.isString() && newData.val().length <= 12" },
+        "r": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5" },
+        "t": { ".validate": "newData.val() === now" },
         "$other": { ".validate": false }
       }
     },

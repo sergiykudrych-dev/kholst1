@@ -80,9 +80,10 @@ button.go{width:100%;padding:15px;border:0;border-radius:16px;background:var(--r
 <h1>Панель владельца</h1>
 <p class="sub" style="margin-bottom:10px"><a href="activity.html" style="color:var(--deep);font-weight:800">Журнал действий →</a> &nbsp; <a href="clear.html" style="color:#b00020;font-weight:800">Очистка данных →</a></p>
 <div class="hd"><p class="sub" id="sub">Сколько людей играет и во что</p><button type="button" class="rf" id="rf" hidden>↻ Обновить</button></div>
-<div id="tabs" class="tabs" role="tablist" hidden><button type="button" role="tab" data-t="main" aria-selected="true" class="on">Главное</button><button type="button" role="tab" data-t="stats" aria-selected="false">Статистика</button><button type="button" role="tab" data-t="games" aria-selected="false">Игры</button><button type="button" role="tab" data-t="ads" aria-selected="false">Реклама</button></div>
+<div id="tabs" class="tabs" role="tablist" hidden><button type="button" role="tab" data-t="main" aria-selected="true" class="on">Главное</button><button type="button" role="tab" data-t="stats" aria-selected="false">Статистика</button><button type="button" role="tab" data-t="games" aria-selected="false">Игры</button><button type="button" role="tab" data-t="ads" aria-selected="false">Реклама</button><button type="button" role="tab" data-t="fb" aria-selected="false">Отзывы<span id="fbbadge" hidden style="margin-left:5px;padding:1px 7px;border-radius:99px;background:#C2185B;color:#fff;font-size:12px"></span></button></div>
 <div id="out" class="pane"><div class="msg">Загружаем…</div></div>
 <div id="p-stats" class="pane" hidden></div>
+<div id="p-fb" class="pane" hidden></div>
 <div id="p-games" class="pane" hidden></div>
 <div id="p-ads" class="pane" hidden><div id="partner"></div><div id="links"></div><div id="adm"></div></div>
 <p class="note" id="ver"></p>
@@ -92,7 +93,7 @@ button.go{width:100%;padding:15px;border:0;border-radius:16px;background:var(--r
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="version.js"></script><script src="version-check.js"></script>
-<script src="profile.js?v=3"></script>
+<script src="profile.js?v=4"></script>
 <script src="ads.js"></script>
 <script>
 const $ = s => document.querySelector(s), out = $('#out');
@@ -135,12 +136,56 @@ async function resetCounters() {
 let ST_RANGE = 'today', SRC_RANGE = 'week', GAME_RANGE = 'month', PR_RANGE = 'week', SHOW_ALL = false, TAB = 'main';
 try { TAB = localStorage.getItem('kh_tab') || 'main'; } catch (e) {}
 function showTab(t) {
-  if (!['main', 'stats', 'games', 'ads'].includes(t)) t = 'main';
+  if (!['main', 'stats', 'games', 'ads', 'fb'].includes(t)) t = 'main';
   TAB = t; try { localStorage.setItem('kh_tab', t); } catch (e) {}
   document.querySelectorAll('#tabs button').forEach(b => { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
-  $('#out').hidden = t !== 'main'; $('#p-stats').hidden = t !== 'stats'; $('#p-games').hidden = t !== 'games'; $('#p-ads').hidden = t !== 'ads';
+  $('#out').hidden = t !== 'main'; $('#p-stats').hidden = t !== 'stats'; $('#p-fb').hidden = t !== 'fb'; if (t === 'fb') loadFb(); $('#p-games').hidden = t !== 'games'; $('#p-ads').hidden = t !== 'ads';
 }
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.t));
+
+
+/* ---------- Отзывы ---------- */
+const GNAME = { paint: 'Рисование', word: 'Слово', number: 'Число', egg: 'Яйцо', chips: 'Фишки', tictactoe: 'Крестики-нолики', memory: 'Память', monster: 'Монстр', questions: 'Вопросы', truth: 'Правда или действие', seabattle: 'Морской бой' };
+let FB = null, FBERR = '';
+const fbSeen = () => { try { return +localStorage.getItem('kh_fbseen') || 0; } catch (e) { return 0; } };
+function fbTime(t) { const d = new Date(t), p = n => String(n).padStart(2, '0'); return p(d.getDate()) + '.' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+function renderFb() {
+  const box = $('#p-fb'); if (!box) return; box.textContent = '';
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const head = el('div', 'card'); head.appendChild(el('span', 'ct', 'Отзывы игроков'));
+  if (FBERR) { head.appendChild(el('p', 'pc', FBERR)); box.appendChild(head); return; }
+  if (!FB) { head.appendChild(el('p', 'pc', 'Загружаем…')); box.appendChild(head); return; }
+  const list = FB.slice().sort((a, b) => b.t - a.t), rated = list.filter(x => x.r), avg = rated.length ? rated.reduce((s, x) => s + x.r, 0) / rated.length : 0;
+  const seen = fbSeen(), fresh = list.filter(x => x.t > seen).length;
+  head.appendChild(el('p', 'pc', list.length ? 'Всего: ' + list.length + (fresh ? ' · новых: ' + fresh : '') + (rated.length ? ' · средняя оценка: ' + avg.toFixed(1).replace('.', ',') + ' из 5 (' + rated.length + ' оценок)' : '') : 'Пока нет отзывов. Окно показывается после партии не чаще раза в сутки.'));
+  box.appendChild(head);
+  list.forEach(x => {
+    const c = el('div', 'card'), top = el('div', 'ch');
+    const who = el('div'); const nm = el('b', null, x.n || 'Без имени'); nm.style.color = 'var(--deep)';
+    who.appendChild(nm); who.appendChild(el('span', 'pc', ' · ' + (GNAME[x.g] || x.g || 'игра') + (x.c ? ' · код ' + x.c : '') + (x.l ? ' · ' + x.l : '')));
+    const st = el('span', null, x.r ? '★'.repeat(x.r) + '☆'.repeat(5 - x.r) : 'без оценки'); st.style.cssText = 'color:#F5A623;font-weight:800;letter-spacing:1px'; if (!x.r) st.style.cssText = 'color:var(--mute);font-weight:700;font-size:13px';
+    top.append(who, st); c.appendChild(top);
+    if (x.m) { const m = el('p', null, x.m); m.style.cssText = 'margin:0;white-space:pre-wrap;word-break:break-word;color:var(--ink,#4A1236);font-size:16px;line-height:1.45'; c.appendChild(m); }
+    const foot = el('div', 'ch'); const tm = el('span', 'pc', fbTime(x.t) + (x.t > seen ? ' · новый' : '')); foot.appendChild(tm);
+    const del = el('button', 'del', 'Удалить'); del.type = 'button'; del.style.cssText = 'min-height:44px;padding:0 14px;border:1.5px solid #b00020;border-radius:12px;background:transparent;color:#b00020;font:700 14px inherit;cursor:pointer';
+    del.onclick = async () => {
+      if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = 'Точно удалить?'; setTimeout(() => { del.dataset.sure = ''; del.textContent = 'Удалить'; }, 3500); return; }
+      try { await firebase.database().ref('feedback/' + x.id).remove(); FB = FB.filter(y => y.id !== x.id); renderFb(); } catch (e) { del.textContent = 'Нет доступа'; }
+    };
+    foot.appendChild(del); c.appendChild(foot); box.appendChild(c);
+  });
+  if (list.length) try { localStorage.setItem('kh_fbseen', String(Math.max(...list.map(x => x.t)))); } catch (e) {}
+  const b = $('#fbbadge'); if (b) b.hidden = true;
+}
+async function loadFb(quiet) {
+  try {
+    const s = await firebase.database().ref('feedback').orderByChild('t').limitToLast(300).once('value'), a = [];
+    s.forEach(c => { const v = c.val() || {}; a.push({ id: c.key, n: String(v.n || '').slice(0, 20), g: String(v.g || ''), m: String(v.m || ''), l: String(v.l || ''), c: String(v.c || ''), r: Math.max(0, Math.min(5, +v.r || 0)), t: +v.t || 0 }); });
+    FB = a; FBERR = '';
+    if (quiet) { const n = a.filter(x => x.t > fbSeen()).length, b = $('#fbbadge'); if (b) { b.textContent = n; b.hidden = !n || TAB === 'fb'; } }
+  } catch (e) { FBERR = 'Нет доступа к отзывам. Вставьте новые правила базы (файл с правилами из чата) и нажмите «Обновить».'; }
+  if (!quiet) renderFb();
+}
 
 function render(daily, total) {
   daily = adjust(daily);
@@ -189,7 +234,7 @@ ${me ? '<div class="ok">✓ Ваши заходы с этого устройст
   $('#p-stats').innerHTML = `<div class="card"><div class="ch"><span class="ct">Период</span><div class="sg">${[['today', 'Сегодня'], ['week', '7 дней'], ['month', '30 дней']].map(([r, n]) => `<button type="button" data-s="${r}" class="${ST_RANGE === r ? 'on' : ''}">${n}</button>`).join('')}</div></div>
 <p class="pc" style="margin:0">Все цифры ${SL}. Ваши заходы с устройств, где вы открывали панель, не считаются. Дни по времени UTC.</p></div>` +
     SEC('Посетители', 'Кто заходил на сайт.', T('p_all', 'человек зашло', 'один человек считается раз в день') + T('v_all', 'открытий сайта', 'один человек может зайти несколько раз') + T('newusers', 'новых игроков', 'пришли впервые') + `<div class="k"><b>${fmt(Math.max(0, total - baseTot))}</b><span>всего разных людей</span><small style="display:block;margin-top:3px;opacity:.75">с начала подсчёта</small></div>`) +
-    SEC('Игры и комнаты', 'Сколько дошло до игры вдвоём.', T('room_created', 'комнат создано') + T('partner_joined', 'второй игрок зашёл') + T('game_complete', 'партий доиграно') + T('views', 'открытий страниц')) +
+    SEC('Игры и комнаты', 'Сколько дошло до игры вдвоём.', T('room_created', 'комнат создано') + T('partner_joined', 'второй игрок зашёл') + T('game_complete', 'партий доиграно') + T('feedback_sent', 'оставили отзыв', 'после партии') + T('views', 'открытий страниц')) +
     SEC('Вход и профиль', 'Как люди сохраняют профиль: через Google или через Telegram.', T('auth_pick_google', 'выбрали Google', 'нажали кнопку входа') + T('auth_pick_tg', 'выбрали Telegram', 'нажали кнопку входа') + T('saved_google', 'вошли через Google', 'вход завершён') + T('saved_tg', 'вошли через Telegram', 'на сайте или из приложения Telegram') + T('profile_saved', 'сохранили профиль', 'любым способом') + T('name_set', 'выбрали имя')) +
     SEC('Друзья и приглашения', 'Как люди зовут друг друга.', T('invite_sent', 'приглашений другу') + T('lobby_invite', 'нажали «Отправить приглашение»') + T('code_shared', 'поделились кодом') + T('friend_added', 'подружились')) +
     SEC('Открытые комнаты', 'Комнаты, в которые может зайти любой.', T('open_created', 'создано') + T('open_joined', 'зашли в открытую комнату') + T('report_sent', 'жалоб')) +
@@ -346,6 +391,7 @@ function adAdmin() {
     await firebase.auth().currentUser.getIdToken(true);
     const [daily, total] = await Promise.all([db.ref('stats/daily').once('value'), db.ref('stats/total/users').once('value')]);
     RAW = daily.val() || {}; TOT = total.val() || 0; render(RAW, TOT);
+    loadFb(TAB !== 'fb').then(() => { if (TAB === 'fb') renderFb(); });
     if (first) { first = false; adAdmin(); }
     const t = new Date(); $('#sub').textContent = 'Обновлено в ' + t.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   }
