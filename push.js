@@ -193,6 +193,12 @@ ${li(3, 'Нажмите <b>«Добавить»</b>')}</ol>
     if (!bellEl) return; const st = Push.state();
     bellEl.hidden = st === 'off'; document.body.classList.toggle('hasbell', st !== 'off');
     bellEl.className = 'notibtn' + (st === 'on' ? ' on' : st === 'ask' || st === 'install' ? ' ask' : '');
+    if (bellEl.dataset.row) {   /* строка в меню ☰: значок, название и состояние */
+      const tt = x => (window.T ? window.T(x) : x), sv = tt(st === 'on' ? 'Вкл' : st === 'denied' ? 'Выкл' : 'Включить');
+      bellEl.innerHTML = '<span class="bell">' + (st === 'denied' ? '🔕' : '🔔') + '</span><span class="lbl">' + tt('Уведомления') + '</span><span class="st">' + sv + '</span>';
+      bellEl.setAttribute('aria-label', tt('Уведомления') + ': ' + sv);
+      return;
+    }
     bellEl.innerHTML = st === 'on' ? '<span class="bell">🔔</span><span class="st">Вкл</span>' : st === 'denied' ? '<span class="bell">🔕</span>Выкл' : '<span class="bell">🔔</span>Уведомления';
   }
   Push.openNotify = function () {

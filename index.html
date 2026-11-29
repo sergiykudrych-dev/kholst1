@@ -2,7 +2,7 @@
 <html lang="ru" class="dark">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=5"></script>
+<script src="i18n.js?v=7"></script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -145,26 +145,58 @@ h1{font:800 clamp(40px,12.5vw,58px)/1.02 Manrope,system-ui,sans-serif;letter-spa
 #mons .tile{background:linear-gradient(145deg,#8C7DFF,#4B3BB5)}
 #sb .tile{background:linear-gradient(145deg,#5FA8FF,#1F5FC4)}
 #td .tile{background:linear-gradient(145deg,#FF8A65,#D81B60)}
-#sketch .tile{background:#fff;overflow:hidden}.langw{position:absolute;top:max(14px,env(safe-area-inset-top));right:70px;z-index:6}.langbtn{display:flex;align-items:center;gap:5px;height:38px;padding:0 12px;border:0;border-radius:99px;background:#fff;color:#8E0F45;font:800 14px Manrope,system-ui,sans-serif;box-shadow:0 10px 20px -10px rgba(20,0,30,.7);cursor:pointer}.langm{position:absolute;right:0;top:44px;min-width:150px;padding:6px;border-radius:18px;background:#fff;box-shadow:0 18px 40px -12px rgba(20,0,30,.6)}.langm button{display:block;width:100%;text-align:left;padding:10px 12px;border:0;border-radius:12px;background:none;color:#4A1236;font:700 15px Manrope,system-ui,sans-serif;cursor:pointer}.langm button.on{background:#FFE4EF;color:#8E0F45}#sketch .tile img{width:100%;height:100%;object-fit:cover;display:block}a.game{text-decoration:none}
+#sketch .tile{background:#fff;overflow:hidden}#sketch .tile img{width:100%;height:100%;object-fit:cover;display:block}a.game{text-decoration:none}
 .about{color:rgba(255,255,255,.82)}.about h2{color:#fff}.about a{color:#FFD3E6}
 .sharesite{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.7);color:#fff}
 .foot a,.foot span{color:rgba(255,255,255,.8)}
 .soon{margin-top:2px;border:2px dashed rgba(255,255,255,.45);color:rgba(255,255,255,.9);background:rgba(255,255,255,.08);border-radius:28px;font-weight:700}
 .toprow .who.fr{width:auto;padding:0 18px;font-size:15px}
-.statbtn{position:absolute;top:max(12px,env(safe-area-inset-top));right:16px;display:grid;place-items:center;width:46px;height:46px;border:0;border-radius:50%;background:#fff;font-size:21px;box-shadow:0 10px 20px -10px rgba(20,0,30,.7);cursor:pointer}
-.statbtn:active{transform:scale(.94)}
+/* верхняя панель: меню слева, колокольчик справа */
+.tbtn{position:absolute;top:max(12px,env(safe-area-inset-top));z-index:6;display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:#fff;color:#8E0F45;box-shadow:0 10px 20px -10px rgba(20,0,30,.7);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tbtn:active{transform:scale(.94)}.tbtn:focus-visible,.mrow:focus-visible,.mlb button:focus-visible{outline:3px solid #FFE08A;outline-offset:2px}
+.tbtn.tl{left:max(14px,env(safe-area-inset-left))}.tbtn.tr{right:max(14px,env(safe-area-inset-right))}
+.bg{display:grid;gap:5px;width:20px}.bg i{display:block;height:2.5px;border-radius:2px;background:currentColor;transition:transform .18s,opacity .18s}
+.tbtn[aria-expanded="true"] .bg i:nth-child(1){transform:translateY(7.5px) rotate(45deg)}.tbtn[aria-expanded="true"] .bg i:nth-child(2){opacity:0}.tbtn[aria-expanded="true"] .bg i:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
+.bl{font-size:21px;line-height:1}
+.nb{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:99px;background:#FF3D8B;color:#fff;font:800 12px/20px Manrope,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}
+.nb[hidden]{display:none}
+.tbtn.ring .bl{animation:ring 1.2s ease 2}@keyframes ring{10%,30%,50%{transform:rotate(14deg)}20%,40%{transform:rotate(-14deg)}60%{transform:none}}
+.mback{position:fixed;inset:0;z-index:29;background:rgba(40,0,30,.35);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}.mback[hidden],.menu[hidden]{display:none}
+.menu{position:fixed;z-index:30;left:max(12px,env(safe-area-inset-left));top:calc(max(12px,env(safe-area-inset-top)) + 54px);width:min(300px,calc(100vw - 24px));max-height:calc(100svh - 90px);overflow:auto;padding:8px;border-radius:22px;background:#fff;box-shadow:0 22px 50px -14px rgba(20,0,30,.7);animation:mpop .16s ease;transform-origin:top left}
+.menu:focus{outline:none}
+@keyframes mpop{from{opacity:0;transform:translateY(-6px) scale(.97)}}
+.mrow,#menu #bell.notibtn{position:relative;display:flex;align-items:center;gap:12px;width:100%;height:auto;min-height:50px;padding:10px 12px;border:0;border-radius:14px;background:none;color:#4A1236;font:700 16px Manrope,system-ui,sans-serif;text-align:left;cursor:pointer;box-shadow:none;touch-action:manipulation}
+.mrow:active,#menu #bell.notibtn:active{background:#FFE4EF;transform:none}@media (hover:hover){.mrow:hover,#menu #bell.notibtn:hover{background:#FFF0F6}}
+.mrow>i,#menu #bell .bell{flex:none;width:30px;text-align:center;font-style:normal;font-size:22px;line-height:1}.mrow>span:not(.st){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#menu #bell.notibtn{font-size:16px!important;top:auto;left:auto;right:auto;bottom:auto}#menu #bell .lbl{flex:1;min-width:0}#menu #bell .st{margin-left:auto;font-size:13px;color:#8A5570}#menu #bell.on .st{color:#1d9a5c}
+#menu #bell.notibtn.ask::after{top:12px;left:30px}
+.mrow+.mrow,.mrow+.mlang{margin-top:2px}.mlang{margin-top:6px;padding:10px 12px 6px;border-top:1px solid #F3D3E1}.ml{display:flex;align-items:center;gap:12px;color:#8A5570;font:700 13px Manrope,system-ui,sans-serif}.ml i{width:30px;text-align:center;font-style:normal;font-size:20px}
+.mlb{display:flex;gap:6px;margin:8px 0 2px 42px}.mlb button{flex:1;height:40px;border:0;border-radius:12px;background:#FFF0F6;color:#8E0F45;font:800 14px Manrope,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}.mlb button.on{background:#C2185B;color:#fff}
+html.menu-lock,html.menu-lock body{overflow:hidden}
+html body.hasbell main,html body main{padding-top:max(72px,calc(env(safe-area-inset-top) + 58px))}
+#ndlg{max-height:calc(100svh - 32px);overflow:auto}#ndlg h2{font:400 clamp(30px,9vw,38px)/1.1 'Marck Script',cursive;color:var(--deep);margin:0 34px 12px 0}
+.nit{position:relative;padding:14px 14px 12px;margin-top:10px;border-radius:18px;background:#fff;box-shadow:0 8px 20px -14px rgba(142,15,69,.6)}.nit.unr{box-shadow:inset 0 0 0 2px #FF8FB8,0 8px 20px -14px rgba(142,15,69,.6)}
+.nit b{display:block;font:800 16px Manrope,sans-serif;color:var(--ink)}.nit p{text-align:left;margin:6px 0 0;font-size:14px;line-height:1.45;color:#5b3249}.nit time{display:block;margin-top:8px;font-size:12px;color:var(--mute)}
+.nit .dot{position:absolute;top:14px;right:14px;width:9px;height:9px;border-radius:50%;background:#FF3D8B}.nempty{color:var(--mute);text-align:center;padding:18px 0}
+@media (prefers-reduced-motion:reduce){.menu,.tbtn.ring .bl{animation:none}.bg i{transition:none}}
 </style>
 <link rel="stylesheet" href="bg.css?v=4">
 </head>
 <body>
 <div id="hearts" aria-hidden="true"></div>
 <main>
-  <button class="notibtn" id="bell" type="button" hidden></button>
-  <button class="statbtn" id="st" type="button" aria-label="Статистика" title="Статистика">📊</button>
-  <div class="langw" data-noi18n><button class="langbtn" id="langb" type="button" aria-haspopup="true" aria-label="Мова / Language">🌐 <b></b></button><div class="langm" id="langm" hidden><button type="button" data-l="ru">Русский</button><button type="button" data-l="uk">Українська</button><button type="button" data-l="en">English</button></div></div>
+  <button class="tbtn tl" id="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="menu"><span class="bg" aria-hidden="true"><i></i><i></i><i></i></span></button>
+  <button class="tbtn tr" id="news" type="button" aria-label="Что нового" aria-haspopup="dialog"><span class="bl" aria-hidden="true">🔔</span><b class="nb" id="newsn" hidden></b></button>
+  <div class="mback" id="mback" hidden></div>
+  <nav class="menu" id="menu" aria-label="Меню" tabindex="-1" hidden>
+    <button class="mrow" id="who" type="button"></button>
+    <button class="mrow" id="bell" type="button" data-row="1" hidden></button>
+    <button class="mrow" id="st" type="button"><i aria-hidden="true">📊</i><span>Статистика</span></button>
+    <div class="mlang" data-noi18n><span class="ml"><i aria-hidden="true">🌐</i> Мова / Language</span><div class="mlb" id="langm" role="group" aria-label="Мова / Language"><button type="button" data-l="ru">RU</button><button type="button" data-l="uk">UA</button><button type="button" data-l="en">EN</button></div></div>
+  </nav>
   <h1>Во что сыграем?<span class="h1s">Игры для двоих онлайн</span></h1>
   <p class="lead">Выберите игру <b>→</b> отправьте ссылку <b>→</b> играйте</p>
-    <div class="toprow"><button class="who" id="who" type="button"></button><button class="who ic fr" id="fr" type="button" aria-label="Друзья" title="Друзья">👥 Друзья</button></div>
+    <div class="toprow"><button class="who ic fr" id="fr" type="button" aria-label="Друзья" title="Друзья">👥 Друзья</button></div>
   <button class="back2" id="back2" type="button" hidden></button>
   <button class="openr" id="openr" type="button"><i>🚪</i><span class="t"><b>Открытые комнаты</b><small id="openn">Смотрим, кто ждёт игру…</small></span><span class="go2">→</span></button>
   <button class="game hero" id="qs">
@@ -252,6 +284,11 @@ h1{font:800 clamp(40px,12.5vw,58px)/1.02 Manrope,system-ui,sans-serif;letter-spa
   <p class="hint" id="hint" hidden>Ссылка заработает, когда сайт будет опубликован в интернете.</p>
 </dialog>
 
+<dialog id="ndlg" aria-labelledby="ntitle">
+  <button class="x" id="nx" aria-label="Закрыть">✕</button>
+  <h2 id="ntitle">Что нового</h2>
+  <div id="nlist"></div>
+</dialog>
 <dialog id="odlg">
   <button class="x" id="ox" aria-label="Закрыть">✕</button>
   <h2>Открытые комнаты</h2>
@@ -266,11 +303,12 @@ h1{font:800 clamp(40px,12.5vw,58px)/1.02 Manrope,system-ui,sans-serif;letter-spa
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="version.js"></script><script src="version-check.js"></script>
-<script src="analytics.js?v=10"></script>
+<script src="analytics.js?v=11"></script>
 <script src="profile.js?v=4"></script>
 <script src="ads.js" data-mode="home"></script>
+<script src="news.js?v=1"></script>
 <script src="stats.js?v=2"></script>
-<script src="push.js?v=3"></script>
+<script src="push.js?v=4"></script>
 <script src="friends.js?v=2"></script>
 <script src="fx.js?v=4"></script>
 <script>
@@ -325,13 +363,80 @@ $('#memo').onclick = () => open('memory.html');
 $('#qs').onclick = () => open('questions.html');
 $('#sb').onclick = () => open('seabattle.html');
 $('#td').onclick = () => open('truth.html');
-/* Языки: RU / UA / EN */
+/* Меню ☰ (имя, уведомления, статистика, язык) и колокольчик «Что нового» */
 (function () {
-  const cur = window.LANG || 'ru', lb = $('#langb'), lm = $('#langm');
-  lb.querySelector('b').textContent = { ru: 'RU', uk: 'UA', en: 'EN' }[cur];
-  lm.querySelectorAll('button').forEach(b => { if (b.dataset.l === cur) b.classList.add('on'); b.onclick = () => { if (b.dataset.l !== cur && window.setLang) setLang(b.dataset.l); else lm.hidden = true; }; });
-  lb.onclick = e => { e.stopPropagation(); lm.hidden = !lm.hidden; };
-  document.addEventListener('click', e => { if (!lm.hidden && !lm.contains(e.target)) lm.hidden = true; });
+  const burger = $('#burger'), menu = $('#menu'), back = $('#mback'), root = document.documentElement;
+  const Tr = s => (window.T ? T(s) : s);
+  const isOpen = () => !menu.hidden;
+  const items = () => [...menu.querySelectorAll('button')].filter(b => !b.hidden && !b.disabled);
+  function openMenu() {
+    if (isOpen()) return;
+    menu.hidden = false; back.hidden = false; burger.setAttribute('aria-expanded', 'true'); root.classList.add('menu-lock');
+    try { window.Track && Track.event('menu_open'); } catch (e) {}
+    menu.focus({ preventScroll: true });
+  }
+  function closeMenu(refocus) {
+    if (!isOpen()) return;
+    menu.hidden = true; back.hidden = true; burger.setAttribute('aria-expanded', 'false'); root.classList.remove('menu-lock');
+    if (refocus) burger.focus({ preventScroll: true });
+  }
+  burger.onclick = () => (isOpen() ? closeMenu(true) : openMenu());
+  back.onclick = () => closeMenu(false);
+  document.addEventListener('keydown', e => {
+    if (!isOpen()) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeMenu(true); return; }
+    if (e.key === 'Tab') {   /* фокус не уходит из открытого меню */
+      const list = [burger, ...items()], i = list.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); list[list.length - 1].focus(); }
+      else if (!e.shiftKey && i === list.length - 1) { e.preventDefault(); list[0].focus(); }
+    }
+  });
+  /* пункты меню: сначала закрываем меню, потом открываем окно */
+  menu.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.l) return;   /* язык обрабатывается ниже */
+    closeMenu(false);
+  }, true);
+  /* Язык */
+  const cur = window.LANG || 'ru', lm = $('#langm');
+  lm.querySelectorAll('button').forEach(b => {
+    const on = b.dataset.l === cur; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.onclick = () => { if (b.dataset.l !== cur && window.setLang) setLang(b.dataset.l); else closeMenu(true); };
+  });
+  /* Что нового */
+  const nbtn = $('#news'), nb = $('#newsn'), ndlg = $('#ndlg'), nlist = $('#nlist');
+  const LSK = 'kh_news_seen', lang = ['ru', 'uk', 'en'].includes(cur) ? cur : 'ru';
+  const list = (Array.isArray(window.NEWS) ? window.NEWS : []).filter(n => n && n.id && (n[lang] || n.ru));
+  const seen = () => { try { return +localStorage.getItem(LSK) || 0; } catch (e) { return 0; } };
+  const unread = () => list.filter(n => n.id > seen()).length;
+  const paintBadge = () => {
+    const u = unread(); nb.hidden = !u; nb.textContent = u > 9 ? '9+' : String(u);
+    nbtn.setAttribute('aria-label', Tr('Что нового') + (u ? ' (' + u + ')' : ''));
+  };
+  const fmt = d => { try { return new Date(d + 'T12:00:00').toLocaleDateString(lang === 'uk' ? 'uk-UA' : lang === 'en' ? 'en-GB' : 'ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return d; } };
+  function paintNews() {
+    const was = seen(); nlist.textContent = '';
+    if (!list.length) { const p = document.createElement('p'); p.className = 'nempty'; p.textContent = Tr('Пока новостей нет'); nlist.append(p); return; }
+    list.forEach(n => {
+      const t = n[lang] || n.ru, el = document.createElement('div'); el.className = 'nit' + (n.id > was ? ' unr' : '');
+      const h = document.createElement('b'); h.textContent = t.t; const p = document.createElement('p'); p.textContent = t.b;
+      const tm = document.createElement('time'); tm.dateTime = n.d; tm.textContent = fmt(n.d);
+      el.append(h, p, tm); if (n.id > was) { const d = document.createElement('span'); d.className = 'dot'; d.setAttribute('aria-hidden', 'true'); el.append(d); }
+      nlist.append(el);
+    });
+  }
+  nbtn.onclick = () => {
+    closeMenu(false); paintNews();
+    try { window.Track && Track.event('news_open'); } catch (e) {}
+    ndlg.showModal(); try { document.activeElement.blur(); } catch (e) {}
+    const top = list.reduce((m, n) => Math.max(m, n.id), 0);
+    try { localStorage.setItem(LSK, String(top)); } catch (e) {}
+    paintBadge(); nbtn.classList.remove('ring');
+  };
+  $('#nx').onclick = () => ndlg.close();
+  ndlg.addEventListener('click', e => { const r = ndlg.getBoundingClientRect(); if (e.target === ndlg && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) ndlg.close(); });
+  ndlg.addEventListener('close', () => nbtn.focus({ preventScroll: true }));
+  paintBadge(); if (unread()) nbtn.classList.add('ring');
 })();
 /* Бот-партнёр Sketch Heart: ссылка с меткой, внутри Telegram открываем через Telegram */
 (function () {
@@ -351,7 +456,12 @@ $('#td').onclick = () => open('truth.html');
   a.onclick = e => { try { window.Track && Track.event('promo_click', { where: 'home' }); } catch (x) {} tgOpen(e, a.href); };
 })();
 $('#mons').onclick = () => open('monster.html');
-const paintWho = () => { $('#who').textContent = Profile.has() ? (Profile.avatar() + ' ' + Profile.name()).trim() : 'Как вас зовут? ✎'; };
+const paintWho = () => {
+  const w = $('#who'), has = Profile.has(); w.textContent = '';
+  const i = document.createElement('i'); i.setAttribute('aria-hidden', 'true'); i.textContent = has ? (Profile.avatar() || '🙂') : '👤';
+  const sp = document.createElement('span'); sp.textContent = has ? Profile.name() : (window.T ? T('Как вас зовут? ✎') : 'Как вас зовут? ✎');
+  w.append(i, sp);
+};
 $('#who').onclick = () => Profile.ask().then(paintWho); paintWho();
 if (!Profile.has() && !Profile.skipped()) Profile.ask().then(paintWho);
 $('#fr').onclick = () => Friends.open();
