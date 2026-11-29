@@ -297,7 +297,7 @@ const paintFriends = () => {
 };
 const Kit0 = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /* игры, в которые можно сыграть с ботом, пока партнёра нет */
-const BOTS = { 'seabattle.html': 'seabattle-bot.html', 'tictactoe.html': 'tictactoe-bot.html' };
+const BOTS = { 'seabattle.html': 'seabattle-bot.html', 'tictactoe.html': 'tictactoe-bot.html', 'number.html': 'number-bot.html', 'memory.html': 'memory-bot.html' };
 const showRoom = (page, code) => {
   roomPage = page; roomCode = code; paintFriends();
   setVis(window.__wantPub && __wantPub() ? 'pub' : 'pri');
