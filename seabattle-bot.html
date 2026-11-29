@@ -218,12 +218,12 @@ function layoutShips() {
 }
 addEventListener('resize', () => layoutShips());
 {
-  let S = null, draft = null, drag = null, wonKey = -1, showOver = false, overT, botT = 0;
+  let S = null, draft = null, drag = null, wonKey = -1, showOver = false, overT, botT = 0, botMoved = false, sfxEnded = false;
   const ref = { transaction(fn) {
     const r = fn(S ? JSON.parse(JSON.stringify(S)) : S); if (r === undefined) return;
     S = r;
     if (S.phase === 'setup' && !S.r2) { S.f2 = enc(randomFleet()); S.r2 = 1; }
-    render(); botMove();
+    sfx(); render(); botMove();
   } };
 
   function render() { render0(); layoutShips(); }
@@ -292,6 +292,7 @@ addEventListener('resize', () => layoutShips());
     return pool[Math.floor(Math.random() * pool.length)];
   }
   function botFire(i) {
+    botMoved = true;
     ref.transaction(s => {
       if (!s || s.phase !== 'play' || s.turn !== 2) return;
       const x = shotsOf(s, 2); if (x[i] === '1') return;
@@ -303,6 +304,16 @@ addEventListener('resize', () => layoutShips());
       return t;
     });
   }
+  /* звуки: ход бота и конец партии (в обычных играх их запускает profile.js, здесь его нет) */
+  function sfx() {
+    const res = S.phase === 'over' ? (S.win === 1 ? 'win' : 'loss') : null;
+    try {
+      if (res && !sfxEnded) { sfxEnded = true; window.Fx && Fx.play(res); }
+      else if (!res) { sfxEnded = false; if (botMoved) window.Fx && Fx.play('move'); }
+    } catch (e) {}
+    botMoved = false;
+  }
+
   function botMove() {
     if (botT || !S || S.phase !== 'play' || S.turn !== 2) return;
     botT = setTimeout(() => { botT = 0; if (S && S.phase === 'play' && S.turn === 2) botFire(botPick()); }, 650 + Math.random() * 450);

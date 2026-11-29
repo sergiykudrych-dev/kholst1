@@ -155,10 +155,10 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const SX = '<svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="#C2185B" stroke-width="3" stroke-linecap="round" fill="none"/></svg>';
 const SO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" stroke="#2EC4B6" stroke-width="3" fill="none"/></svg>';
 {
-  let S = { phase: 'mode' }, botT = 0;
+  let S = { phase: 'mode' }, botT = 0, botMoved = false, sfxEnded = false;
   const ref = { transaction(fn) {
     const r = fn(JSON.parse(JSON.stringify(S))); if (r === undefined) return;
-    S = r; render(); botMove();
+    S = r; sfx(); render(); botMove();
   } };
   /* «5 в ряд»: поле 10×10. Партии, начатые на старом поле 13×13 (169 клеток), доигрываются на нём. */
   const dims = (m, b) => m === 3 ? { n: 3, k: 3 } : (b && b.length === 169 ? { n: 13, k: 5 } : { n: 10, k: 5 });
@@ -254,6 +254,7 @@ const SO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" stroke="#2EC4
     return mv[Math.floor(Math.random() * mv.length)];
   }
   function botPlay(i) {
+    botMoved = true;
     ref.transaction(s => {
       if (!s || s.phase !== 'play' || s.turn !== 2 || s.b[i] !== '.') return;
       const { n, k } = dims(s.mode, s.b), b = s.b.slice(0, i) + 'O' + s.b.slice(i + 1), t = { ...s, b, last: i };
@@ -264,6 +265,16 @@ const SO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" stroke="#2EC4
       return t;
     });
   }
+  /* звуки: ход бота и конец партии (в обычных играх их запускает profile.js, здесь его нет) */
+  function sfx() {
+    const res = S.phase === 'over' ? (S.res === 'draw' ? 'coop' : S.res === 'win1' ? 'win' : 'loss') : null;
+    try {
+      if (res && !sfxEnded) { sfxEnded = true; window.Fx && Fx.play(res); }
+      else if (!res) { sfxEnded = false; if (botMoved) window.Fx && Fx.play('move'); }
+    } catch (e) {}
+    botMoved = false;
+  }
+
   function botMove() {
     if (botT || !S || S.phase !== 'play' || S.turn !== 2) return;
     botT = setTimeout(() => {

@@ -112,19 +112,30 @@ const pl = n => n % 10 === 1 && n % 100 !== 11 ? 'попытку' : [2, 3, 4].in
 
 {
   const other = 3 - me;
-  let S = { phase: 'write' }, draft = '', prev = '', botT = 0;
+  let S = { phase: 'write' }, draft = '', prev = '', botT = 0, botMoved = false, sfxEnded = false;
   const bounds = t => { let lo = 1, hi = 100; (t || []).forEach(x => { if (x.r === 'up') lo = Math.max(lo, x.n + 1); if (x.r === 'down') hi = Math.min(hi, x.n - 1); }); return [lo, hi]; };
-  const after = () => { if (S.phase === 'write' && !S.n2) S.n2 = 1 + Math.floor(Math.random() * 100); if (S.phase === 'write' && S.n1 && S.n2) { S.phase = 'guess'; S.turn = 1; } render(); botMove(); };
+  const after = () => { if (S.phase === 'write' && !S.n2) S.n2 = 1 + Math.floor(Math.random() * 100); if (S.phase === 'write' && S.n1 && S.n2) { S.phase = 'guess'; S.turn = 1; } sfx(); render(); botMove(); };
   const ref = {
     transaction(fn) { const r = fn(JSON.parse(JSON.stringify(S))); if (r === undefined) return; S = r; after(); },
     set(v) { S = v; after(); }
   };
+  /* звуки: ход бота и конец партии (в обычных играх их запускает profile.js, здесь его нет) */
+  function sfx() {
+    const res = S.phase === 'over' ? (S.winner === 0 ? 'coop' : S.winner === 1 ? 'win' : 'loss') : null;
+    try {
+      if (res && !sfxEnded) { sfxEnded = true; window.Fx && Fx.play(res); }
+      else if (!res) { sfxEnded = false; if (botMoved) window.Fx && Fx.play('move'); }
+    } catch (e) {}
+    botMoved = false;
+  }
+
   function botMove() {
     if (botT || S.phase !== 'guess' || S.turn !== 2) return;
     botT = setTimeout(() => {
       botT = 0; if (S.phase !== 'guess' || S.turn !== 2) return;
       const [lo, hi] = bounds(S.t2), span = hi - lo, jit = Math.round((Math.random() - .5) * span * .3);
       const n = Math.min(hi, Math.max(lo, Math.floor((lo + hi) / 2) + jit));
+      botMoved = true;
       ref.transaction(s => {
         if (!s || s.phase !== 'guess' || s.turn !== 2) return;
         const target = s.n1, r = n < target ? 'up' : n > target ? 'down' : 'ok', t = { ...s };

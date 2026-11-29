@@ -169,7 +169,7 @@ $('#inv').textContent = 'С партнёром 💞'; $('#inv').onclick = () => 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const EMO = ['🐰', '🦆', '🌳', '🍎', '🐞', '☀️', '🐘', '🌷'];
 {
-  let S = null, prevFace = null, prevId = 0, tn = -1, botT = 0, seen = {};
+  let S = null, prevFace = null, prevId = 0, tn = -1, botT = 0, botMoved = false, sfxEnded = false, seen = {};
   const ref = {
     transaction(fn) { const r = fn(S ? JSON.parse(JSON.stringify(S)) : S); if (r === undefined) return; setS(r); },
     set(v) { setS(v); }
@@ -180,7 +180,7 @@ const EMO = ['🐰', '🦆', '🌳', '🍎', '🐞', '☀️', '🐘', '🌷'];
     (S.up || []).forEach(i => { // бот запоминает не всё: ~60% открытых карточек и только последние 4
       if (seen[i] === undefined && Math.random() < .6) { seen[i] = S.deck[i]; const k = Object.keys(seen); if (k.length > 4) delete seen[k[0]]; }
     });
-    render(); botMove();
+    sfx(); render(); botMove();
   }
   const fresh = () => { const d = [...EMO, ...EMO]; for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } return { id: Date.now(), phase: 'play', deck: d, turn: 1 + Math.floor(Math.random() * 2), n: 0, s1: 0, s2: 0 }; };
   function render() {
@@ -222,6 +222,7 @@ const EMO = ['🐰', '🦆', '🌳', '🍎', '🐞', '☀️', '🐘', '🌷'];
     return rnd(rest.length ? rest : un.filter(i => i !== a));
   }
   function botPick(i) {
+    botMoved = true;
     ref.transaction(s => {
       if (!s || s.phase !== 'play' || s.turn !== 2) return;
       const up = s.up || [], m = { ...(s.m || {}) };
@@ -233,6 +234,16 @@ const EMO = ['🐰', '🦆', '🌳', '🍎', '🐞', '☀️', '🐘', '🌷'];
       t.up = [a, i]; return t;
     });
   }
+  /* звуки: ход бота и конец партии (в обычных играх их запускает profile.js, здесь его нет) */
+  function sfx() {
+    const res = S.phase === 'over' ? ((S.s1 || 0) === (S.s2 || 0) ? 'coop' : (S.s1 || 0) > (S.s2 || 0) ? 'win' : 'loss') : null;
+    try {
+      if (res && !sfxEnded) { sfxEnded = true; window.Fx && Fx.play(res); }
+      else if (!res) { sfxEnded = false; if (botMoved) window.Fx && Fx.play('move'); }
+    } catch (e) {}
+    botMoved = false;
+  }
+
   function botMove() {
     if (botT || !S || S.phase !== 'play' || S.turn !== 2 || (S.up || []).length >= 2) return;
     botT = setTimeout(() => { botT = 0; if (S && S.phase === 'play' && S.turn === 2 && (S.up || []).length < 2) botPick(botStep()); }, 800 + Math.random() * 500);
