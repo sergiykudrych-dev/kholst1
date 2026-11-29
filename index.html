@@ -76,6 +76,7 @@ html.dlg-lock,html.dlg-lock body{overflow:hidden}
 .rfr .f i u::before{content:'';position:absolute;left:5px;right:5px;top:9px;height:2px;border-radius:2px;background:#fff}.rfr .f i u::after{content:'';position:absolute;top:5px;bottom:5px;left:9px;width:2px;border-radius:2px;background:#fff}
 .rfr .f span{display:block;margin-top:5px;font:700 12px Manrope,sans-serif;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rfr .f:disabled{opacity:.55}
+.rfr .vs{flex:none;width:2px;align-self:stretch;margin:4px 6px;border-radius:2px;background:rgba(194,24,91,.28)}
 .vis{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:12px 0 10px;border-radius:16px;background:#F7E3EC}
 .vis button{border:0;border-radius:12px;padding:10px 6px;background:none;font:800 14px Manrope,sans-serif;color:#8A5570;cursor:pointer}
 .vis button[aria-checked="true"]{background:#fff;color:#8E0F45;box-shadow:0 4px 12px -6px rgba(74,18,54,.45)}
@@ -109,8 +110,6 @@ dialog p{text-align:center;color:var(--mute);font-size:14px;margin:8px 0 16px}
 .link{width:100%;padding:12px 14px;border:1.5px solid #F3B6CC;border-radius:14px;background:#fff;font:600 14px Manrope,sans-serif;color:var(--ink)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .btn{padding:12px;border:1.5px solid var(--rose);border-radius:14px;background:none;color:var(--rose);font:700 15px Manrope,sans-serif;cursor:pointer}
-.botplay{width:100%;margin-top:8px;padding:13px;border:0;border-radius:16px;background:#fff;color:var(--rose);font:700 16px Manrope,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 2px rgba(194,24,91,.25)}
-.botplay[hidden]{display:none}
 .play{width:100%;padding:15px;border:0;border-radius:16px;background:var(--rose);color:#fff;font:700 17px Manrope,sans-serif;cursor:pointer}
 .x{position:absolute;top:8px;right:10px;width:40px;height:40px;border:0;background:none;font-size:22px;color:var(--mute);cursor:pointer}
 .about{margin:22px 4px 0;font-size:13px;line-height:1.5;color:var(--mute)}.about h2{margin-bottom:6px;font-size:15px;font-weight:800;color:var(--deep)}.about p{margin-top:6px}
@@ -250,7 +249,6 @@ h1{font:800 clamp(40px,12.5vw,58px)/1.02 Manrope,system-ui,sans-serif;letter-spa
   <input class="link" id="link" readonly aria-label="Ссылка на комнату">
   <div class="two"><button class="btn" id="share">Поделиться</button><button class="btn" id="copy">Копировать</button></div>
   <button class="play" id="play">Играть</button>
-  <button class="botplay" id="botplay" type="button" hidden>🤖 Сыграть с ботом</button>
   <p class="hint" id="hint" hidden>Ссылка заработает, когда сайт будет опубликован в интернете.</p>
 </dialog>
 
@@ -290,10 +288,11 @@ for (let i = 0; i < 16; i++) {
 let roomPage = '', roomCode = '';
 const paintFriends = () => {
   const box = $('#rfr'); if (!box) return;
-  const fr = (window.Friends && Friends.friends) ? Friends.friends() : [];
-  box.hidden = !fr.length;
-  if (!fr.length) { box.innerHTML = ''; return; }
-  box.innerHTML = '<h3>Позвать друга</h3><div class="fl' + (fr.length <= 4 ? ' c' : '') + '">' + fr.map(f => `<button class="f" type="button" data-u="${Kit0(f.uid)}" aria-label="Позвать"><i>${Kit0(f.av)}<u></u></i><span data-noi18n>${Kit0(f.nm)}</span></button>`).join('') + '</div><p class="or">или отправьте ссылку</p>';
+  const fr = (window.Friends && Friends.friends) ? Friends.friends() : [], bot = !!BOTS[roomPage];
+  box.hidden = !fr.length && !bot;
+  if (!fr.length && !bot) { box.innerHTML = ''; return; }
+  const robot = bot ? '<button class="f bot" type="button" data-bot="1" aria-label="Играть с роботом"><i>🤖</i><span>Робот</span></button>' + (fr.length ? '<span class="vs"></span>' : '') : '';
+  box.innerHTML = '<h3>Позвать друга</h3><div class="fl' + (fr.length + (bot ? 1 : 0) <= 4 ? ' c' : '') + '">' + (fr.length && bot ? '<span class="vs"></span>' : '') + robot + fr.map(f => `<button class="f" type="button" data-u="${Kit0(f.uid)}" aria-label="Позвать"><i>${Kit0(f.av)}<u></u></i><span data-noi18n>${Kit0(f.nm)}</span></button>`).join('') + '</div><p class="or">или отправьте ссылку</p>';
 };
 const Kit0 = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /* игры, в которые можно сыграть с ботом, пока партнёра нет */
@@ -303,7 +302,6 @@ const showRoom = (page, code) => {
   setVis(window.__wantPub && __wantPub() ? 'pub' : 'pri');
   link.value = new URL(page + '#room=' + code, location.href).href;
   $('#hint').hidden = location.protocol !== 'file:';
-  $('#botplay').hidden = !BOTS[page];
   dlg.showModal(); try { document.activeElement.blur(); } catch (e) {}
 };
 const open = page => {
@@ -361,6 +359,8 @@ $('#st').onclick = () => Stats.open();
 Friends.init();
 Friends.onList = () => { if (dlg.open) paintFriends(); };
 $('#rfr').onclick = e => {
+  const bb = e.target.closest('button[data-bot]');
+  if (bb) { if (window.Track) Track.event('bot_game', { game: roomPage.replace(/\.html$/, '') }); location.href = BOTS[roomPage]; return; }
   const b = e.target.closest('button[data-u]'); if (!b) return;
   b.disabled = true;
   Friends.inviteTo(b.dataset.u, roomPage, roomCode).then(
@@ -398,7 +398,6 @@ $('#share').onclick = async () => {
   if (!navigator.share) return copy();
   try { await navigator.share({ title: 'Холст', text: 'Рисуем вместе', url: link.value }); } catch (_) {}
 };
-$('#botplay').onclick = () => { if (window.Track) Track.event('bot_game', { game: roomPage.replace(/\.html$/, '') }); location.href = BOTS[roomPage]; };
 $('#play').onclick = () => { markPub().then(() => { location.href = link.value + '&host=1'; }); };
 
 /* Приватная / открытая комната */
