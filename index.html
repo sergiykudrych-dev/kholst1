@@ -76,7 +76,7 @@ html.dlg-lock,html.dlg-lock body{overflow:hidden}
 .rfr .f i u::before{content:'';position:absolute;left:5px;right:5px;top:9px;height:2px;border-radius:2px;background:#fff}.rfr .f i u::after{content:'';position:absolute;top:5px;bottom:5px;left:9px;width:2px;border-radius:2px;background:#fff}
 .rfr .f span{display:block;margin-top:5px;font:700 12px Manrope,sans-serif;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rfr .f:disabled{opacity:.55}
-.rfr .vs{flex:none;width:2px;align-self:stretch;margin:4px 6px;border-radius:2px;background:rgba(194,24,91,.28)}
+.rfr .vs{flex:none;width:2px;height:30px;align-self:flex-start;margin:11px 6px 0;border-radius:2px;background:rgba(194,24,91,.3)}
 .vis{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:12px 0 10px;border-radius:16px;background:#F7E3EC}
 .vis button{border:0;border-radius:12px;padding:10px 6px;background:none;font:800 14px Manrope,sans-serif;color:#8A5570;cursor:pointer}
 .vis button[aria-checked="true"]{background:#fff;color:#8E0F45;box-shadow:0 4px 12px -6px rgba(74,18,54,.45)}
@@ -292,7 +292,7 @@ const paintFriends = () => {
   box.hidden = !fr.length && !bot;
   if (!fr.length && !bot) { box.innerHTML = ''; return; }
   const robot = bot ? '<button class="f bot" type="button" data-bot="1" aria-label="Играть с роботом"><i>🤖</i><span>Робот</span></button>' + (fr.length ? '<span class="vs"></span>' : '') : '';
-  box.innerHTML = '<h3>Позвать друга</h3><div class="fl' + (fr.length + (bot ? 1 : 0) <= 4 ? ' c' : '') + '">' + (fr.length && bot ? '<span class="vs"></span>' : '') + robot + fr.map(f => `<button class="f" type="button" data-u="${Kit0(f.uid)}" aria-label="Позвать"><i>${Kit0(f.av)}<u></u></i><span data-noi18n>${Kit0(f.nm)}</span></button>`).join('') + '</div><p class="or">или отправьте ссылку</p>';
+  box.innerHTML = '<h3>Позвать друга</h3><div class="fl' + (fr.length + (bot ? 1 : 0) <= 4 ? ' c' : '') + '">' + robot + fr.map(f => `<button class="f" type="button" data-u="${Kit0(f.uid)}" aria-label="Позвать"><i>${Kit0(f.av)}<u></u></i><span data-noi18n>${Kit0(f.nm)}</span></button>`).join('') + '</div><p class="or">или отправьте ссылку</p>';
 };
 const Kit0 = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /* игры, в которые можно сыграть с ботом, пока партнёра нет */
