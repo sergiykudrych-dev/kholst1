@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<script src="i18n.js?v=5"></script>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#FFEAF1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Во что сыграем?">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Крестики-нолики с ботом</title>
+<meta name="description" content="Тебя зовут сыграть вдвоём. Открой ссылку, и игра начнётся.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Во что сыграем?">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Крестики-нолики — сыграем?">
+<meta property="og:description" content="Тебя зовут сыграть вдвоём. Открой ссылку, и игра начнётся.">
+<meta property="og:url" content="https://twosome.games/tictactoe.html">
+<meta property="og:image" content="https://twosome.games/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Крестики-нолики — сыграем?">
+<meta name="twitter:description" content="Тебя зовут сыграть вдвоём. Открой ссылку, и игра начнётся.">
+<meta name="twitter:image" content="https://twosome.games/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Marck+Script&display=swap" rel="stylesheet">
+<style>html{background:#FFE9F0}
+:root{--ink:#4A1236;--rose:#C2185B;--deep:#8E0F45;--mute:#8A5570}
+*{box-sizing:border-box;margin:0}
+body{display:flex;flex-direction:column;min-height:100dvh;font:500 16px/1.4 Manrope,system-ui,sans-serif;color:var(--ink);background:linear-gradient(165deg,#FFEAF1,#FFC9DC 55%,#F8A9C9) fixed;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 6px;max-width:520px;width:100%;margin:0 auto}
+.chip{padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.78);font-weight:700;font-size:14px;color:var(--deep);text-decoration:none}
+#view{flex:1;display:flex;flex-direction:column;align-items:center;width:100%;max-width:520px;margin:0 auto;padding:0 10px max(12px,env(safe-area-inset-bottom))}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;width:100%;text-align:center}
+h1{font:400 clamp(34px,10vw,48px)/1.1 'Marck Script',cursive;color:var(--deep)}
+.pick{display:grid;gap:12px;width:100%}
+.pick button{padding:20px;border-radius:24px;background:rgba(255,255,255,.82);box-shadow:0 14px 34px -18px rgba(142,15,69,.6);font-size:22px;font-weight:700}
+.pick small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.beat{font-size:64px;color:var(--rose);animation:beat 1.4s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(1.18)}}
+.who,.hint{color:var(--mute);font-size:14px}
+.disp{display:grid;place-items:center;min-height:78px;font:700 clamp(52px,16vw,72px)/1 Manrope,sans-serif;color:var(--deep);letter-spacing:2px}
+.disp.empty{color:rgba(142,15,69,.25)}
+.range{width:100%;text-align:center;padding-top:6px}
+.bar{position:relative;height:10px;margin-top:8px;border-radius:99px;background:rgba(255,255,255,.7);overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0;border-radius:99px;background:var(--rose)}
+.hist{flex:1;min-height:0;width:100%;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0}
+.try{display:flex;gap:12px;align-items:center;padding:8px 18px;border-radius:999px;background:rgba(255,255,255,.82);font-weight:700;color:var(--deep)}
+.try span{font-weight:500;color:var(--mute)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:340px}
+.pad button{height:54px;border-radius:14px;background:rgba(255,255,255,.9);color:var(--deep);font-weight:700;font-size:24px;box-shadow:0 2px 0 rgba(142,15,69,.2)}
+.start,.again{width:100%;max-width:340px;padding:15px;border-radius:16px;background:var(--rose);color:#fff;font-weight:700;font-size:17px;margin-top:10px}
+.start:disabled{opacity:.4;cursor:default}
+.over{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:rgba(74,18,54,.45);backdrop-filter:blur(3px)}
+.card{width:100%;max-width:400px;padding:28px 22px 22px;border-radius:28px;background:#FFF8FA;text-align:center;box-shadow:0 30px 70px -20px rgba(74,18,54,.6)}
+.card h2{font:400 42px/1.1 'Marck Script',cursive;color:var(--deep)}
+.big{margin:10px 0 14px;font-weight:700;font-size:26px;letter-spacing:2px;text-transform:uppercase;color:var(--rose);word-break:break-word}
+.card a{display:inline-block;margin-top:12px;color:var(--mute);font-size:14px}
+.toast{position:fixed;left:50%;bottom:max(24px,calc(env(safe-area-inset-bottom) + 12px));transform:translateX(-50%);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.beat{animation:none}}
+.cols{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:8px}
+.col{display:flex;flex-direction:column;align-items:center;gap:6px;overflow-y:auto;min-height:0}
+.col h3{font-size:13px;color:var(--mute);font-weight:700}
+.col .try{width:100%;justify-content:space-between;padding:6px 14px;font-size:15px}
+.turn{font-weight:700;color:var(--deep);text-align:center}
+.mine{margin:6px auto 0;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.7);font-size:13px;color:var(--mute)}
+.pad button:disabled{opacity:.4;cursor:default}
+html,body,button,input,a{touch-action:manipulation}
+body{-webkit-user-select:none;user-select:none}
+body{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+#view,.mid{min-height:0}
+.range,.mine,.disp,.pad,.start{flex-shrink:0}
+.cols{grid-template-rows:minmax(0,1fr);min-height:72px}
+.disp{min-height:clamp(48px,9dvh,78px);font-size:clamp(40px,8dvh,72px)}
+.pad button{height:clamp(42px,6.5dvh,54px)}
+.start{margin-top:8px}
+#sceneBox{width:100%;height:min(40vh,calc((min(100vw,520px) - 20px)*.867));height:min(40dvh,calc((min(100vw,520px) - 20px)*.867));flex-shrink:0;margin-top:2px}
+#sceneBox[hidden]{display:none}
+#scene{display:block;width:100%;height:100%}
+.die .q{grid-area:1/1/4/4;display:grid;place-items:center;font:700 44px Manrope,sans-serif;color:#E7B1C6}
+#ui{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+textarea{width:100%;padding:12px 14px;border:1.5px solid #F3B6CC;border-radius:14px;background:#fff;font:600 16px Manrope,sans-serif;color:var(--ink);resize:none;-webkit-user-select:text;user-select:text}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips button{padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.85);color:var(--deep);font-size:13px;font-weight:700}
+.dierow{display:flex;align-items:center;gap:14px;justify-content:center;min-height:96px}
+.die{width:84px;height:84px;padding:12px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);border-radius:20px;background:#fff;box-shadow:0 8px 20px -10px rgba(142,15,69,.6),0 3px 0 rgba(142,15,69,.2)}
+.die i{display:block}.die i.p{margin:2px;border-radius:50%;background:var(--rose)}
+.die.roll{animation:roll .6s ease-out}
+@keyframes roll{0%{transform:rotate(-200deg) scale(.6)}60%{transform:rotate(25deg) scale(1.1)}100%{transform:none}}
+.turn{font-weight:700;color:var(--deep);font-size:18px}
+.task{margin:10px 0 16px;font-weight:700;font-size:22px;color:var(--deep);word-break:break-word}
+@media(prefers-reduced-motion:reduce){.die.roll{animation:none}}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;flex-shrink:0}
+.fields h3{margin-bottom:6px;text-align:center;font-size:13px;color:var(--mute);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:8px;border-radius:20px;background:rgba(255,255,255,.55)}
+.grid.big{width:100%;max-width:320px;gap:8px;padding:14px}
+.cell{position:relative;aspect-ratio:1;display:grid;place-items:center;border-radius:14px}
+button.cell:disabled{cursor:default}
+.cell .c{width:82%;height:64%;border-radius:55% 45% 60% 40%/60% 50% 50% 40%;background:radial-gradient(ellipse at 35% 30%,#FFF1BE,#F6C453 70%,#E3A62C);box-shadow:0 3px 0 rgba(160,110,20,.35);transform:rotate(-12deg);transition:transform .15s}
+.cell:nth-child(3n+2) .c{transform:rotate(8deg)}.cell:nth-child(3n) .c{transform:rotate(-30deg)}
+button.cell:not(:disabled):active .c{transform:scale(.88)}
+.cell.sel{background:rgba(194,24,91,.16);box-shadow:inset 0 0 0 2px var(--rose)}
+.cell .b{position:absolute;top:0;right:2px;font-size:15px}
+.cell .em{font-size:clamp(24px,8vw,34px)}
+.cell .dot{width:10px;height:10px;border-radius:50%;background:rgba(142,15,69,.2)}
+.big2{font-size:64px;line-height:1.1}
+.task{margin:10px 0 16px;font-weight:700;font-size:22px;color:var(--deep);word-break:break-word}
+.ttt{display:grid;padding:8px;border-radius:20px;background:rgba(194,24,91,.14);flex-shrink:0}
+.t{aspect-ratio:1;display:grid;place-items:center;background:#fff;border:0;padding:var(--p,16%)}
+button.t{cursor:pointer}
+.t svg{width:100%;height:100%;display:block}
+.t.win{background:#FFD1E1;box-shadow:inset 0 0 0 2px var(--rose)}
+.t.lm{background:#FFF1BE}
+.btn2{width:100%;max-width:340px;padding:12px;border:1.5px solid var(--rose);border-radius:16px;color:var(--rose);font-weight:700}
+.sym{font-weight:700}.sx{color:#C2185B}.so{color:#6D5BFF}
+
+/* игра по центру (чуть ниже) */
+#ui{justify-content:center}#ui::before{content:"";flex:none;height:3vh}@media(max-height:760px){#ui::before{display:none}}
+</style>
+<link rel="stylesheet" href="gamehead.css?v=9">
+<style>header #inv.has{display:none}</style>
+<link rel="stylesheet" href="gamekit.css?v=7">
+<link rel="stylesheet" href="bg.css?v=4">
+</head>
+<body>
+<header>
+  <a class="chip" href="index.html" aria-label="Игры">←<span class="bk"> Игры</span></a>
+  <span class="chip" id="me"></span>
+  <button class="chip" id="inv">Пригласить</button>
+</header>
+<div id="view"><div id="ui"></div></div>
+<div class="toast" id="toast"></div>
+<script src="fx.js?v=4"></script>
+<script src="gamekit.js?v=6"></script>
+<script>
+document.addEventListener('gesturestart', e => e.preventDefault());
+const $ = s => document.querySelector(s), view = $('#view'), ui = $('#ui');
+const me = 1, other = 2;
+$('#me').textContent = 'Вы против бота 🤖';
+Kit.nm = p => p === 1 ? 'Вы' : 'Бот'; Kit.av = p => p === 1 ? '🙂' : '🤖'; window.pn = p => p === 1 ? 'Вы' : 'Бот';
+let toastT; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2000); };
+$('#inv').textContent = 'С партнёром 💞'; $('#inv').onclick = () => { location.href = 'index.html'; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const SX = '<svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="#C2185B" stroke-width="3" stroke-linecap="round" fill="none"/></svg>';
+const SO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" stroke="#2EC4B6" stroke-width="3" fill="none"/></svg>';
+{
+  let S = { phase: 'mode' }, botT = 0;
+  const ref = { transaction(fn) {
+    const r = fn(JSON.parse(JSON.stringify(S))); if (r === undefined) return;
+    S = r; render(); botMove();
+  } };
+  /* «5 в ряд»: поле 10×10. Партии, начатые на старом поле 13×13 (169 клеток), доигрываются на нём. */
+  const dims = (m, b) => m === 3 ? { n: 3, k: 3 } : (b && b.length === 169 ? { n: 13, k: 5 } : { n: 10, k: 5 });
+  function winLine(b, i, n, k, sym) {
+    const r = Math.floor(i / n), c = i % n;
+    for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+      const cells = [i];
+      for (const sg of [1, -1]) { let rr = r + dr * sg, cc = c + dc * sg; while (rr >= 0 && rr < n && cc >= 0 && cc < n && b[rr * n + cc] === sym) { cells.push(rr * n + cc); rr += dr * sg; cc += dc * sg; } }
+      if (cells.length >= k) return cells;
+    }
+    return null;
+  }
+  function render() {
+    const p = S.phase, sc = `Счёт: ${pn(1)} — ${Kit.num(S.w1)}, ${pn(2)} — ${Kit.num(S.w2)}`;
+    if (p === 'mode') {
+      const X = (x, y, c) => `<path d="M${x - 7} ${y - 7}l14 14M${x + 7} ${y - 7}l-14 14" stroke="${c || '#C2185B'}" stroke-width="5" stroke-linecap="round"/>`, O = (x, y) => `<circle cx="${x}" cy="${y}" r="8" fill="none" stroke="#1DA597" stroke-width="5"/>`;
+      const m3 = `<svg viewBox="0 0 120 120"><path d="M40 8v104M80 8v104M8 40h104M8 80h104" stroke="#fff" stroke-width="5" stroke-linecap="round"/>${X(20, 20)}${O(60, 20)}${O(20, 60)}${X(60, 60)}${X(100, 100)}${O(100, 20)}<path d="M12 12L108 108" stroke="#8E0F45" stroke-width="4" stroke-linecap="round" opacity=".55"/></svg>`;
+      let d5 = ''; for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) d5 += `<circle cx="${12 + j * 16}" cy="${12 + i * 16}" r="2.4" fill="#fff"/>`;
+      const m5 = `<svg viewBox="0 0 120 120">${d5}${[0, 1, 2, 3, 4].map(i => X(28 + i * 16, 28 + i * 16)).join('')}${O(60, 28)}${O(92, 44)}${O(44, 76)}${O(76, 92)}<path d="M22 22L86 86" stroke="#8E0F45" stroke-width="3" stroke-linecap="round" opacity=".5"/></svg>`;
+      ui.innerHTML = `<div class="mid"><h1 class="k-ttl">Крестики-нолики</h1><p class="hint">Выберите поле</p><div class="k-modes">
+        <button class="k-mode" data-act="mode" data-m="3"><span class="mini">${m3}</span><b>3 в ряд</b><small>Быстрая партия</small><u>~1 мин</u></button>
+        <button class="k-mode" data-act="mode" data-m="5"><span class="mini">${m5}</span><b>5 в ряд</b><small>Большое поле 10×10</small><u>~5 мин</u></button></div></div>`;
+      return;
+    }
+    const { n } = dims(S.mode, S.b), b = S.b || '', line = S.line || [], myTurn = p === 'play' && S.turn === me, mark = me === 1 ? '<span class="sym sx">✕</span>' : '<span class="sym so">○</span>';
+    const cells = [...Array(n * n).keys()].map(i => {
+      const ch = b[i], cls = `t ${line.includes(i) ? 'win' : ''} ${S.last === i && !line.length ? 'lm' : ''}`;
+      if (ch === 'X') return `<div class="${cls}" data-i="${i}">${SX}</div>`;
+      if (ch === 'O') return `<div class="${cls}" data-i="${i}">${SO}</div>`;
+      return myTurn ? `<button class="${cls}" data-act="mv" data-i="${i}" aria-label="Клетка ${i + 1}"></button>` : `<div class="${cls}" data-i="${i}"></div>`;
+    }).join('');
+    const won = p === 'over' && S.res === 'win' + me;
+    const status = p === 'over' ? (S.res === 'draw' ? 'Ничья! 🤝' : won ? 'Вы победили! 🎉' : `Победа: ${esc(Kit.nm(other))}`) : myTurn ? 'Ваш ход ✨' : 'Ход бота…';
+    const style = `grid-template-columns:repeat(${n},1fr);` + (n === 3 ? 'width:min(100%,340px);gap:12px;--p:18%' : 'width:min(100%,min(520px,58dvh));gap:3px;--p:14%');
+    const pl = q => `<span class="k-p ${p === 'play' && S.turn === q ? 'act' : ''}"><i>${esc(Kit.av(q))}</i><span>${esc(Kit.nm(q))}</span> <b class="sym ${q === 1 ? 'sx' : 'so'}">${q === 1 ? '✕' : '○'}</b>${S.games ? `<em class="k-w">${S['w' + q] || 0}</em>` : ''}</span>`;
+    clearTimeout(overT); if (p !== 'over') showOver = false;
+    const ov = p === 'over' && showOver ? `<div class="over"><div class="card" id="ovc"><div class="big2">${S.res === 'draw' ? '🤝' : won ? '🎉' : '💌'}</div><h2 class="k-h2">${S.res === 'draw' ? 'Ничья' : won ? 'Вы победили!' : 'Победил ' + esc(Kit.nm(other))}</h2><button class="again start" data-act="again">Играть ещё</button><a class="home" href="index.html">На главную</a></div></div>` : '';
+    ui.innerHTML = `<div class="k-pl">${pl(1)}${pl(2)}</div><div class="ttt ${n === 3 ? '' : 'n13'}" style="${style}">${cells}<svg class="wl"></svg></div>` +
+      `<div class="k-pill" id="st">${status}</div>` + ov;
+    if (p === 'over' && !showOver) overT = setTimeout(() => { showOver = true; render(); }, S.res === 'draw' ? 500 : 1300);
+    drawWin(line);
+    if (won && showOver && wonKey !== S.games) { wonKey = S.games; const el = document.getElementById('ovc'); if (el) { const r = el.getBoundingClientRect(); setTimeout(() => Kit.burst(r.left + r.width / 2, r.top + r.height / 2, 40), 350); } }
+  }
+  let wonKey = -1, showOver = false, overT;
+  function drawWin(line) {
+    const bd = ui.querySelector('.ttt'), svg = bd && bd.querySelector('.wl'); if (!svg || !line || line.length < 2) return;
+    const a = bd.querySelector('[data-i="' + Math.min(...line) + '"]'), z = bd.querySelector('[data-i="' + Math.max(...line) + '"]'); if (!a || !z) return;
+    const x1 = a.offsetLeft + a.offsetWidth / 2, y1 = a.offsetTop + a.offsetHeight / 2, x2 = z.offsetLeft + z.offsetWidth / 2, y2 = z.offsetTop + z.offsetHeight / 2, L = Math.hypot(x2 - x1, y2 - y1);
+    svg.setAttribute('viewBox', '0 0 ' + bd.clientWidth + ' ' + bd.clientHeight);
+    svg.innerHTML = `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${Math.max(5, a.offsetWidth * .14)}" style="--L:${L}"/>`;
+  }
+  render();
+
+  /* ---------- бот ---------- */
+  const LINES3 = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  function win3(b, s) { return LINES3.some(l => l.every(i => b[i] === s)); }
+  function mm(b, turn) { // оценка для 'O' (бот): +1 победа, -1 поражение
+    if (win3(b, 'O')) return 1; if (win3(b, 'X')) return -1; if (!b.includes('.')) return 0;
+    let best = turn === 'O' ? -2 : 2;
+    for (let i = 0; i < 9; i++) if (b[i] === '.') {
+      const v = mm(b.slice(0, i) + turn + b.slice(i + 1), turn === 'O' ? 'X' : 'O');
+      best = turn === 'O' ? Math.max(best, v) : Math.min(best, v);
+    }
+    return best;
+  }
+  function pick3(b) {
+    const e = [...Array(9).keys()].filter(i => b[i] === '.');
+    if (Math.random() < .2) return e[Math.floor(Math.random() * e.length)]; // иногда «зевает», чтобы можно было выиграть
+    let best = -2, mv = [];
+    for (const i of e) { const v = mm(b.slice(0, i) + 'O' + b.slice(i + 1), 'X'); if (v > best) { best = v; mv = [i]; } else if (v === best) mv.push(i); }
+    return mv[Math.floor(Math.random() * mv.length)];
+  }
+  function pick5(b, n, k) {
+    const e = [...Array(n * n).keys()].filter(i => b[i] === '.');
+    if (e.length === n * n) return Math.floor(n / 2) * n + Math.floor(n / 2) - (Math.random() < .5 ? 0 : 1);
+    for (const sym of ['O', 'X']) for (const i of e) if (winLine(b.slice(0, i) + sym + b.slice(i + 1), i, n, k, sym)) return i; // выиграть сам или не дать выиграть
+    const val = (c, o) => c >= k - 1 ? (o === 2 ? 4000 : o === 1 ? 600 : 0) : c === k - 2 ? (o === 2 ? 300 : o === 1 ? 40 : 0) : c === k - 3 ? (o === 2 ? 25 : o === 1 ? 5 : 0) : 1;
+    const score = (i, sym) => {
+      const r = Math.floor(i / n), c = i % n; let s = 0;
+      for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+        let cnt = 1, open = 0;
+        for (const sg of [1, -1]) { let rr = r + dr * sg, cc = c + dc * sg; while (rr >= 0 && rr < n && cc >= 0 && cc < n && b[rr * n + cc] === sym) { cnt++; rr += dr * sg; cc += dc * sg; } if (rr >= 0 && rr < n && cc >= 0 && cc < n && b[rr * n + cc] === '.') open++; }
+        s += val(cnt, open);
+      }
+      return s;
+    };
+    let best = -1, mv = [];
+    for (const i of e) {
+      const r = Math.floor(i / n), c = i % n, ctr = 3 - (Math.abs(r - (n - 1) / 2) + Math.abs(c - (n - 1) / 2)) / 3;
+      const v = score(i, 'O') * 1.05 + score(i, 'X') + ctr + Math.random();
+      if (v > best + 1e-9) { best = v; mv = [i]; } else if (Math.abs(v - best) < 1e-9) mv.push(i);
+    }
+    return mv[Math.floor(Math.random() * mv.length)];
+  }
+  function botPlay(i) {
+    ref.transaction(s => {
+      if (!s || s.phase !== 'play' || s.turn !== 2 || s.b[i] !== '.') return;
+      const { n, k } = dims(s.mode, s.b), b = s.b.slice(0, i) + 'O' + s.b.slice(i + 1), t = { ...s, b, last: i };
+      const line = winLine(b, i, n, k, 'O');
+      if (line) { t.phase = 'over'; t.res = 'win2'; t.line = line; t.w2 = (s.w2 || 0) + 1; t.games = (s.games || 0) + 1; }
+      else if (!b.includes('.')) { t.phase = 'over'; t.res = 'draw'; t.games = (s.games || 0) + 1; }
+      else t.turn = 1;
+      return t;
+    });
+  }
+  function botMove() {
+    if (botT || !S || S.phase !== 'play' || S.turn !== 2) return;
+    botT = setTimeout(() => {
+      botT = 0; if (!S || S.phase !== 'play' || S.turn !== 2) return;
+      const { n, k } = dims(S.mode, S.b); botPlay(n === 3 ? pick3(S.b) : pick5(S.b, n, k));
+    }, 550 + Math.random() * 450);
+  }
+
+  function pickMode(m) {
+    ref.transaction(s => {
+      s = s || {}; if (s.phase && s.phase !== 'mode') return; const { n } = dims(m);
+      return { w1: s.w1 || 0, w2: s.w2 || 0, games: s.games || 0, phase: 'play', mode: m, b: '.'.repeat(n * n), turn: 1 + ((s.games || 0) % 2) };
+    });
+  }
+  function move(i) {
+    ref.transaction(s => {
+      if (!s || s.phase !== 'play' || s.turn !== me || s.b[i] !== '.') return;
+      const { n, k } = dims(s.mode, s.b), sym = me === 1 ? 'X' : 'O', b = s.b.slice(0, i) + sym + s.b.slice(i + 1), t = { ...s, b, last: i };
+      const line = winLine(b, i, n, k, sym);
+      if (line) { t.phase = 'over'; t.res = 'win' + me; t.line = line; t['w' + me] = (s['w' + me] || 0) + 1; t.games = (s.games || 0) + 1; }
+      else if (!b.includes('.')) { t.phase = 'over'; t.res = 'draw'; t.games = (s.games || 0) + 1; }
+      else t.turn = 3 - me;
+      return t;
+    });
+  }
+  function again() {
+    ref.transaction(s => {
+      if (!s || s.phase !== 'over') return; const { n } = dims(s.mode), t = { ...s, phase: 'play', b: '.'.repeat(n * n), turn: 1 + ((s.games || 0) % 2) };
+      delete t.line; delete t.res; delete t.last; return t;
+    });
+  }
+  function modes() {
+    ref.transaction(s => {
+      if (!s || s.phase !== 'over') return; const t = { ...s, phase: 'mode' }; delete t.b; delete t.line; delete t.res; delete t.last; delete t.turn; return t;
+    });
+  }
+  view.onclick = e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return; const a = b.dataset.act;
+    if (a === 'mode') pickMode(+b.dataset.m);
+    else if (a === 'mv') move(+b.dataset.i);
+    else if (a === 'again') again();
+    else if (a === 'modes') modes();
+  };
+}
+</script>
+<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b768ba0e7ece4c259e179c15b129aa55"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
