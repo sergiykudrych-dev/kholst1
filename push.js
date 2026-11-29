@@ -127,6 +127,7 @@ ${li(3, 'Нажмите <b>«Добавить»</b>')}</ol>
   }
   Push.state = function () {
     if (!VAPID()) return 'off';
+    try { if (window.Telegram && Telegram.WebApp && Telegram.WebApp.initData) return 'off'; } catch (e) {}   /* в Telegram уведомления приходят от бота — кнопка не нужна */
     if (isIOS && !standalone()) return 'install';
     if (!canPush()) return 'nosupport';
     if (Notification.permission === 'denied') return 'denied';
