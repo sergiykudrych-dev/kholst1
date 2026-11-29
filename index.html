@@ -170,8 +170,8 @@ h1{font:800 clamp(40px,12.5vw,58px)/1.02 Manrope,system-ui,sans-serif;letter-spa
 .mrow>i,#menu #bell .bell{flex:none;width:30px;text-align:center;font-style:normal;font-size:22px;line-height:1}.mrow>span:not(.st){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #menu #bell.notibtn{font-size:16px!important;top:auto;left:auto;right:auto;bottom:auto}#menu #bell .lbl{flex:1;min-width:0}#menu #bell .st{margin-left:auto;font-size:13px;color:#8A5570}#menu #bell.on .st{color:#1d9a5c}
 #menu #bell.notibtn.ask::after{top:12px;left:30px}
-.mrow+.mrow,.mrow+.mlang{margin-top:2px}.mlang{margin-top:6px;padding:10px 12px 6px;border-top:1px solid #F3D3E1}.ml{display:flex;align-items:center;gap:12px;color:#8A5570;font:700 13px Manrope,system-ui,sans-serif}.ml i{width:30px;text-align:center;font-style:normal;font-size:20px}
-.mlb{display:flex;gap:6px;margin:8px 0 2px 42px}.mlb button{flex:1;height:40px;border:0;border-radius:12px;background:#FFF0F6;color:#8E0F45;font:800 14px Manrope,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}.mlb button.on{background:#C2185B;color:#fff}
+.mrow+.mrow,.mrow+.mlang{margin-top:2px}.mlang{margin-top:6px;padding:10px 12px 6px;border-top:1px solid #F3D3E1}.ml{display:flex;align-items:center;justify-content:center;gap:8px;color:#8A5570;font:700 13px Manrope,system-ui,sans-serif}.ml i{text-align:center;font-style:normal;font-size:20px}
+.mlb{display:flex;justify-content:center;gap:6px;margin:8px 0 2px}.mlb button{flex:1;height:40px;border:0;border-radius:12px;background:#FFF0F6;color:#8E0F45;font:800 14px Manrope,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}.mlb button.on{background:#C2185B;color:#fff}
 html.menu-lock,html.menu-lock body{overflow:hidden}
 html body.hasbell main,html body main{padding-top:max(72px,calc(env(safe-area-inset-top) + 58px))}
 #ndlg{max-height:calc(100svh - 32px);overflow:auto}#ndlg h2{font:400 clamp(30px,9vw,38px)/1.1 'Marck Script',cursive;color:var(--deep);margin:0 34px 12px 0}
@@ -192,7 +192,7 @@ html body.hasbell main,html body main{padding-top:max(72px,calc(env(safe-area-in
     <button class="mrow" id="who" type="button"></button>
     <button class="mrow" id="bell" type="button" data-row="1" hidden></button>
     <button class="mrow" id="st" type="button"><i aria-hidden="true">📊</i><span>Статистика</span></button>
-    <div class="mlang" data-noi18n><span class="ml"><i aria-hidden="true">🌐</i> Мова / Language</span><div class="mlb" id="langm" role="group" aria-label="Мова / Language"><button type="button" data-l="ru">RU</button><button type="button" data-l="uk">UA</button><button type="button" data-l="en">EN</button></div></div>
+    <div class="mlang" data-noi18n><span class="ml"><i aria-hidden="true">🌐</i> Мова</span><div class="mlb" id="langm" role="group" aria-label="Мова"><button type="button" data-l="ru">RU</button><button type="button" data-l="uk">UA</button><button type="button" data-l="en">EN</button></div></div>
   </nav>
   <h1>Во что сыграем?<span class="h1s">Игры для двоих онлайн</span></h1>
   <p class="lead">Выберите игру <b>→</b> отправьте ссылку <b>→</b> играйте</p>
