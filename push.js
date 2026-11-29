@@ -93,7 +93,7 @@ ${li(3, 'Нажмите <b>«Добавить»</b>')}</ol>
     else dlg.innerHTML = x + (forPush ? '<h2>Уведомления</h2><p class="pl">🔔 На iPhone уведомления приходят, когда сайт установлен как приложение. Это займёт 10 секунд:</p>' + steps().replace(/^<p class="pl">.*?<\/p>/, '') + '<p class="pl" style="margin-top:12px">Потом откройте игру с иконки и нажмите 🔔 вверху.</p>' : '<h2>Как приложение</h2>' + steps());
     dlg.showModal(); try { document.activeElement.blur(); } catch (e) {}
   };
-  function paintInst() { if (instEl) instEl.hidden = standalone(); }
+  function paintInst() { let tg = false; try { tg = !!(window.Telegram && Telegram.WebApp && Telegram.WebApp.initData); } catch (e) {} if (instEl) instEl.hidden = standalone() || tg; }   /* в Telegram установка не нужна */
   Push.installButton = function (el) {
     instEl = el; if (!el) return;
     el.onclick = () => Push.openInstall(); paintInst();
