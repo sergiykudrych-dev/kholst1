@@ -167,6 +167,7 @@ function draw() {
     if (e.x) { const q = document.createElement('div'); q.className = 'qt'; q.textContent = '«' + e.x + '»'; tx.appendChild(q); }
     if (e.c) { const cd = document.createElement('span'); cd.className = 'cd'; cd.textContent = ' · код ' + e.c; tx.appendChild(cd); }
     if (chg.has(e.k)) { const cg = document.createElement('div'); cg.className = 'chg'; cg.textContent = '⚠ код сменился: ' + chg.get(e.k) + ' → ' + e.c; tx.appendChild(cg); }
+    if (e.u && /^[\w-]{3,60}$/.test(e.u)) { const wl = document.createElement('a'); wl.className = 'wl'; wl.textContent = '✉ Написать'; wl.href = 'panel.html?to=' + encodeURIComponent(e.u) + '&n=' + encodeURIComponent(e.n || ''); wl.style.cssText = 'margin-left:8px;font-size:12px;font-weight:700;color:inherit;opacity:.7;white-space:nowrap'; tx.appendChild(wl); }
     r.append(tm, tx); L.appendChild(r);
   });
   if (list.length > shown.length) { const m = document.createElement('div'); m.className = 'cnt'; m.textContent = 'Показаны последние 400 из ' + list.length + '. Сузьте период или поиск.'; L.appendChild(m); }

@@ -71,6 +71,11 @@ button.go{width:100%;padding:15px;border:0;border-radius:16px;background:var(--r
 .msg{padding:18px;border-radius:20px;background:var(--card);text-align:center}
 .msg p{margin-top:6px;color:var(--mute);font-size:14px}
 
+.card textarea{width:100%;min-height:110px;margin:6px 0;padding:11px 12px;border:1.5px solid #E8B7CB;border-radius:12px;font:500 16px Manrope,system-ui,sans-serif;background:#fff;color:var(--ink);resize:vertical}
+.pl{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #F3D5E1;font-size:15px}.pl input{flex:none;width:20px;height:20px;margin:0}.pl b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl small{color:var(--mute);flex:none}
+.bd{flex:none;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:800;background:#F7D3E0;color:var(--deep)}.bd.no{background:#eee;color:#888}
+.sendb{min-height:50px;border:0;border-radius:14px;background:var(--rose);color:#fff;font:800 16px Manrope,system-ui,sans-serif;cursor:pointer}.sendb:disabled{opacity:.5}
+.lk{min-height:44px;border:1.5px solid var(--rose);border-radius:12px;background:#fff;color:var(--rose);font:700 14px Manrope,system-ui,sans-serif;cursor:pointer}
 </style>
 <link rel="stylesheet" href="bg.css?v=4">
 </head>
@@ -80,10 +85,11 @@ button.go{width:100%;padding:15px;border:0;border-radius:16px;background:var(--r
 <h1>Панель владельца</h1>
 <p class="sub" style="margin-bottom:10px"><a href="activity.html" style="color:var(--deep);font-weight:800">Журнал действий →</a> &nbsp; <a href="clear.html" style="color:#b00020;font-weight:800">Очистка данных →</a></p>
 <div class="hd"><p class="sub" id="sub">Сколько людей играет и во что</p><button type="button" class="rf" id="rf" hidden>↻ Обновить</button></div>
-<div id="tabs" class="tabs" role="tablist" hidden><button type="button" role="tab" data-t="main" aria-selected="true" class="on">Главное</button><button type="button" role="tab" data-t="stats" aria-selected="false">Статистика</button><button type="button" role="tab" data-t="games" aria-selected="false">Игры</button><button type="button" role="tab" data-t="ads" aria-selected="false">Реклама</button><button type="button" role="tab" data-t="fb" aria-selected="false">Отзывы<span id="fbbadge" hidden style="margin-left:5px;padding:1px 7px;border-radius:99px;background:#C2185B;color:#fff;font-size:12px"></span></button></div>
+<div id="tabs" class="tabs" role="tablist" hidden><button type="button" role="tab" data-t="main" aria-selected="true" class="on">Главное</button><button type="button" role="tab" data-t="stats" aria-selected="false">Статистика</button><button type="button" role="tab" data-t="games" aria-selected="false">Игры</button><button type="button" role="tab" data-t="ads" aria-selected="false">Реклама</button><button type="button" role="tab" data-t="msg" aria-selected="false">Сообщения</button><button type="button" role="tab" data-t="fb" aria-selected="false">Отзывы<span id="fbbadge" hidden style="margin-left:5px;padding:1px 7px;border-radius:99px;background:#C2185B;color:#fff;font-size:12px"></span></button></div>
 <div id="out" class="pane"><div class="msg">Загружаем…</div></div>
 <div id="p-stats" class="pane" hidden></div>
 <div id="p-fb" class="pane" hidden></div>
+<div id="p-msg" class="pane" hidden></div>
 <div id="p-games" class="pane" hidden></div>
 <div id="p-ads" class="pane" hidden><div id="partner"></div><div id="links"></div><div id="adm"></div></div>
 <p class="note" id="ver"></p>
@@ -136,10 +142,10 @@ async function resetCounters() {
 let ST_RANGE = 'today', SRC_RANGE = 'week', GAME_RANGE = 'month', PR_RANGE = 'week', SHOW_ALL = false, TAB = 'main';
 try { TAB = localStorage.getItem('kh_tab') || 'main'; } catch (e) {}
 function showTab(t) {
-  if (!['main', 'stats', 'games', 'ads', 'fb'].includes(t)) t = 'main';
+  if (!['main', 'stats', 'games', 'ads', 'fb', 'msg'].includes(t)) t = 'main';
   TAB = t; try { localStorage.setItem('kh_tab', t); } catch (e) {}
   document.querySelectorAll('#tabs button').forEach(b => { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
-  $('#out').hidden = t !== 'main'; $('#p-stats').hidden = t !== 'stats'; $('#p-fb').hidden = t !== 'fb'; if (t === 'fb') loadFb(); $('#p-games').hidden = t !== 'games'; $('#p-ads').hidden = t !== 'ads';
+  $('#out').hidden = t !== 'main'; $('#p-stats').hidden = t !== 'stats'; $('#p-fb').hidden = t !== 'fb'; if (t === 'fb') loadFb(); $('#p-games').hidden = t !== 'games'; $('#p-ads').hidden = t !== 'ads'; $('#p-msg').hidden = t !== 'msg'; if (t === 'msg') renderMsg();
 }
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.t));
 
@@ -149,6 +155,88 @@ const GNAME = { paint: 'Рисование', word: 'Слово', number: 'Чис
 let FB = null, FBERR = '';
 const fbSeen = () => { try { return +localStorage.getItem('kh_fbseen') || 0; } catch (e) { return 0; } };
 function fbTime(t) { const d = new Date(t), p = n => String(n).padStart(2, '0'); return p(d.getDate()) + '.' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+
+/* ---------- Сообщения людям ---------- */
+const BOT_URL = (window.TG_AUTH_URL || '').replace(/\/auth$/, '');
+let MSG = { mode: 'today', people: null, all: null, sel: new Set(), q: '', reach: {}, busy: false, note: '', title: 'Twosome', text: '', link: '', sure: false };
+const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+async function msgPost(path, body) {
+  const tok = await firebase.auth().currentUser.getIdToken();
+  const r = await fetch(BOT_URL + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ idToken: tok }, body)) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status)); return j;
+}
+async function loadPeople() {
+  const db = firebase.database(), days = [], now = new Date();
+  for (let i = 0; i < 7; i++) days.push(new Date(now - i * 864e5).toISOString().slice(0, 10));
+  const snaps = await Promise.all(days.map(d => db.ref('activity/' + d).once('value').catch(() => null)));
+  const m = new Map(), today = days[0];
+  snaps.forEach((sn, i) => { if (!sn) return; sn.forEach(c => { const x = c.val(); if (!x || !x.u || !/^[\w-]{3,60}$/.test(x.u)) return;
+    const p = m.get(x.u) || { u: x.u, n: '', t: 0, today: false }; if (x.n && x.n !== 'без имени') p.n = x.n; else if (!p.n) p.n = '';
+    if (x.t > p.t) p.t = x.t; if (i === 0) p.today = true; m.set(x.u, p); }); });
+  MSG.people = [...m.values()].sort((a, b) => b.t - a.t);
+  try { const sn = await db.ref('stats/seen').once('value'); MSG.all = Object.keys(sn.val() || {}).filter(u => /^[\w-]{3,60}$/.test(u)); } catch (e) { MSG.all = MSG.people.map(p => p.u); }
+}
+const msgTargets = () => !MSG.people ? [] : MSG.mode === 'today' ? MSG.people.filter(p => p.today).map(p => p.u) : MSG.mode === 'all' ? MSG.all.slice() : [...MSG.sel];
+const viaLabel = v => v === 'telegram' ? 'Telegram' : v === 'push' ? 'Push' : 'нет канала';
+async function msgReach() {
+  const t = msgTargets().filter(u => !(u in MSG.reach)); if (!t.length) return;
+  MSG.busy = true; MSG.note = 'Проверяем, кому дойдёт…'; renderMsg();
+  try { for (let i = 0; i < t.length; i += 8) { const r = await msgPost('/admin/reach', { uids: t.slice(i, i + 8) }); r.results.forEach(x => MSG.reach[x.uid] = x.via || 'none'); MSG.note = 'Проверено ' + Math.min(i + 8, t.length) + ' из ' + t.length; renderMsg(); } MSG.note = ''; }
+  catch (e) { MSG.note = e.message === 'owner only' ? 'Нет доступа: войдите в панель как владелец.' : 'Не удалось проверить (' + e.message + '). Worker бота обновлён и запущен?'; }
+  MSG.busy = false; renderMsg();
+}
+async function msgSend() {
+  const t = msgTargets(); if (!t.length || !MSG.text.trim()) return;
+  MSG.busy = true; MSG.sure = false; const sum = { telegram: 0, push: 0, fail: 0, none: 0 };
+  try {
+    for (let i = 0; i < t.length; i += 8) {
+      MSG.note = 'Отправляем… ' + Math.min(i + 8, t.length) + ' из ' + t.length; renderMsg();
+      const r = await msgPost('/admin/send', { uids: t.slice(i, i + 8), title: MSG.title, text: MSG.text, link: MSG.link });
+      r.results.forEach(x => { MSG.reach[x.uid] = x.via || 'none'; if (x.ok) sum[x.via]++; else if (x.err === 'no channel') sum.none++; else sum.fail++; });
+    }
+    MSG.note = '✓ Готово. Telegram: ' + sum.telegram + ' · Push: ' + sum.push + ' · не дошло: ' + sum.fail + ' · нет канала: ' + sum.none;
+  } catch (e) { MSG.note = 'Ошибка отправки (' + e.message + '). Часть сообщений могла уйти.'; }
+  MSG.busy = false; renderMsg();
+}
+async function renderMsg() {
+  const box = $('#p-msg'); if (!box || TAB !== 'msg') return;
+  if (!MSG.people) { box.textContent = ''; const c = mk('div', 'card'); c.appendChild(mk('span', 'ct', 'Сообщения людям')); c.appendChild(mk('p', 'pc', 'Загружаем список…')); box.appendChild(c); try { await loadPeople(); } catch (e) { c.lastChild.textContent = 'Не удалось загрузить: ' + e.message; return; } }
+  const keep = document.activeElement && document.activeElement.id, ss = document.activeElement && document.activeElement.selectionStart;
+  box.textContent = '';
+  const c1 = mk('div', 'card'); c1.appendChild(mk('span', 'ct', 'Сообщение'));
+  const ti = mk('input'); ti.id = 'mt'; ti.type = 'text'; ti.maxLength = 60; ti.placeholder = 'Заголовок'; ti.value = MSG.title; ti.oninput = () => { MSG.title = ti.value; };
+  const tx = mk('textarea'); tx.id = 'mx'; tx.maxLength = 400; tx.placeholder = 'Текст сообщения (до 400 знаков)'; tx.value = MSG.text; tx.oninput = () => { MSG.text = tx.value; MSG.sure = false; cnt.textContent = tx.value.length + ' / 400'; sb.disabled = MSG.busy || !tx.value.trim() || !msgTargets().length; sb.textContent = 'Отправить'; };
+  const cnt = mk('p', 'pc', MSG.text.length + ' / 400');
+  const li = mk('input'); li.id = 'ml'; li.type = 'url'; li.placeholder = 'Ссылка (необязательно, только twosome.games)'; li.value = MSG.link; li.oninput = () => { MSG.link = li.value.trim(); };
+  c1.append(ti, tx, cnt, li); box.appendChild(c1);
+  const c2 = mk('div', 'card'); c2.appendChild(mk('span', 'ct', 'Кому'));
+  const nT = MSG.people.filter(p => p.today).length, sg = mk('div', 'sg');
+  [['today', 'Активные сегодня · ' + nT], ['pick', 'Выбрать'], ['all', 'Все · ' + MSG.all.length]].forEach(([k, l]) => { const b = mk('button', MSG.mode === k ? 'on' : '', l); b.type = 'button'; b.onclick = () => { MSG.mode = k; MSG.sure = false; renderMsg(); }; sg.appendChild(b); });
+  c2.appendChild(sg);
+  c2.appendChild(mk('p', 'pc', MSG.mode === 'today' ? 'Все, кто заходил или играл сегодня (из журнала действий).' : MSG.mode === 'pick' ? 'Кто был за последние 7 дней. Отметьте нужных.' : 'Все, кого сайт видел за всё время. Telegram-вошедшим уйдёт сообщение от бота, остальным — push, если они включили уведомления.'));
+  if (MSG.mode !== 'all') {
+    if (MSG.mode === 'pick') { const si = mk('input'); si.type = 'search'; si.placeholder = 'Найти по нику'; si.value = MSG.q; si.oninput = () => { MSG.q = si.value; const pos = si.selectionStart; renderMsg().then(() => { const n = document.querySelector('#p-msg input[type=search]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }); }; c2.appendChild(si); }
+    const qq = MSG.q.trim().toLowerCase();
+    const list = MSG.mode === 'today' ? MSG.people.filter(p => p.today) : MSG.people.filter(p => !qq || (p.n || '').toLowerCase().includes(qq) || MSG.sel.has(p.u));
+    if (!list.length) c2.appendChild(mk('p', 'pc', 'Пока никого нет.'));
+    list.slice(0, 80).forEach(p => {
+      const row = mk('label', 'pl'), cb = mk('input'); cb.type = 'checkbox'; cb.checked = MSG.mode === 'today' ? true : MSG.sel.has(p.u); cb.disabled = MSG.mode === 'today';
+      cb.onchange = () => { cb.checked ? MSG.sel.add(p.u) : MSG.sel.delete(p.u); MSG.sure = false; renderMsg(); };
+      const nm = mk('b', '', p.n || ('без имени · ' + p.u.slice(-4))), v = MSG.reach[p.u], bd = mk('span', 'bd' + (v === 'none' ? ' no' : ''), v ? viaLabel(v === 'none' ? null : v) : '?');
+      row.append(cb, nm, bd); c2.appendChild(row);
+    });
+  }
+  const tg = msgTargets(), rc = tg.filter(u => MSG.reach[u]).length, cT = tg.filter(u => MSG.reach[u] === 'telegram').length, cP = tg.filter(u => MSG.reach[u] === 'push').length;
+  c2.appendChild(mk('p', 'pc', 'Получателей: ' + tg.length + (rc ? ' · Telegram: ' + cT + ' · Push: ' + cP + ' · нет канала: ' + tg.filter(u => MSG.reach[u] === 'none').length : '')));
+  const ck = mk('button', 'lk', rc >= tg.length && tg.length ? 'Проверено' : 'Проверить, кому дойдёт'); ck.type = 'button'; ck.disabled = MSG.busy || !tg.length; ck.onclick = msgReach; c2.appendChild(ck);
+  var sb = mk('button', 'sendb', MSG.sure ? 'Точно отправить ' + tg.length + '? Нажмите ещё раз' : 'Отправить'); sb.type = 'button'; sb.disabled = MSG.busy || !tg.length || !MSG.text.trim();
+  sb.onclick = () => { if (!MSG.sure) { MSG.sure = true; sb.textContent = 'Точно отправить ' + tg.length + '? Нажмите ещё раз'; return; } msgSend(); };
+  c2.appendChild(sb); if (MSG.note) c2.appendChild(mk('p', 'pc', MSG.note));
+  c2.appendChild(mk('p', 'pc', 'Сообщения уходят только тем, у кого есть связь: вошёл через Telegram (бот напишет сам) или включил уведомления на сайте. Не злоупотребляйте: людям это приходит на телефон.'));
+  box.appendChild(c2);
+  if (keep) { const f = document.getElementById(keep); if (f) { f.focus(); try { f.setSelectionRange(ss, ss); } catch (e) {} } }
+}
+
 function renderFb() {
   const box = $('#p-fb'); if (!box) return; box.textContent = '';
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
@@ -298,7 +386,11 @@ ${me ? '<div class="ok">✓ Ваши заходы с этого устройст
       location.reload();
     } catch (e) { b.textContent = 'Нет доступа'; }
   });
-  showTab(TAB);
+  const qs = new URLSearchParams(location.search), to = qs.get('to');
+  if (to && /^[\w-]{3,60}$/.test(to)) {
+    MSG.mode = 'pick'; MSG.sel.add(to);
+    loadPeople().then(() => { if (!MSG.people.some(p => p.u === to)) MSG.people.unshift({ u: to, n: (qs.get('n') || '').slice(0, 40), t: Date.now(), today: false }); if (!MSG.all.includes(to)) MSG.all.push(to); showTab('msg'); }).catch(() => showTab('msg'));
+  } else showTab(TAB);
 }
 
 

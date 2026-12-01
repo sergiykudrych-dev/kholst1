@@ -67,6 +67,22 @@ const adminDb = async (env, path, method = 'GET', body) => {
   if (!r.ok) throw new Error('db ' + r.status);
   return r.json();
 };
+
+/* Токен для отправки push через Firebase Cloud Messaging (тот же сервисный аккаунт, другая область доступа). */
+let fcmCache = null;
+async function fcmToken(env) {
+  if (fcmCache && fcmCache.exp > Date.now() + 60e3) return fcmCache.token;
+  const now = Math.floor(Date.now() / 1000);
+  const assertion = await signJwt({ iss: env.FB_CLIENT_EMAIL, aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600, scope: 'https://www.googleapis.com/auth/firebase.messaging' }, env);
+  const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: 'grant_type=' + encodeURIComponent('urn:ietf:params:oauth:grant-type:jwt-bearer') + '&assertion=' + assertion });
+  const j = r.ok ? await r.json() : null;
+  if (!j || !j.access_token) throw new Error('fcm token ' + r.status);
+  fcmCache = { token: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000 };
+  return fcmCache.token;
+}
+const FB_PROJECT = 'kholst-1f465';
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 /* Сколько ждать между сообщениями одной паре и сколько всего можно отправить за час */
 const GAP = { invite: 20e3, friend: 864e5, accepted: 864e5 }, PER_HOUR = 20;
 
@@ -201,6 +217,60 @@ export default {
       else { text = who + ' принял(а) вашу заявку: теперь вы друзья ✓'; link += '?from=tginvite'; btn = 'Играть'; }
       const r = await api('sendMessage', { chat_id: Number(chat), text, reply_markup: { inline_keyboard: [[{ text: btn, web_app: { url: link } }]] } });
       return out(r.ok ? 200 : 502, r.ok ? null : 'telegram ' + r.status);
+    }
+
+
+    /* Сообщения людям из панели владельца: /admin/reach (кому можно написать) и /admin/send (отправить).
+       Telegram — тем, кто вошёл через Telegram; push — тем, кто включил уведомления в браузере. Владельца проверяем по доступу к stats (его читает только владелец). */
+    if (url.pathname === '/admin/reach' || url.pathname === '/admin/send') {
+      const origin = req.headers.get('origin') || '';
+      const cors = { 'access-control-allow-origin': ORIGINS.includes(origin) ? origin : ORIGINS[0], 'access-control-allow-headers': 'content-type', 'vary': 'origin' };
+      if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+      const reply = (code, body) => new Response(JSON.stringify(Object.assign({ ok: code === 200 }, body)), { status: code, headers: Object.assign({ 'content-type': 'application/json' }, cors) });
+      if (req.method !== 'POST') return reply(404, { error: 'off' });
+      let b = null; try { b = await req.json(); } catch (e) { return reply(400, { error: 'json' }); }
+      const { idToken } = b || {}, uids = Array.isArray(b && b.uids) ? b.uids : [];
+      if (!idToken || !uids.length || uids.length > 8 || !uids.every(u => /^[\w-]{3,60}$/.test(String(u)))) return reply(400, { error: 'args' });
+      try { const own = await fetch(DB + '/stats/total.json?auth=' + encodeURIComponent(idToken)); if (!own.ok) return reply(403, { error: 'owner only' }); } catch (e) { return reply(503, { error: 'check' }); }
+      const route = async uid => {
+        let chat = /^tg_\d{1,15}$/.test(uid) ? uid.slice(3) : null;
+        if (!chat) { try { const c = await adminDb(env, 'tgchat/' + uid); chat = c && /^\d{1,15}$/.test(String(c)) ? String(c) : null; } catch (e) {} }
+        if (chat) return { via: 'telegram', chat };
+        let toks = [];
+        try { const pr = (await adminDb(env, 'push/' + uid)) || {}; toks = Object.entries(pr).filter(([, v]) => v && v.t).sort((a, c) => (c[1].at || 0) - (a[1].at || 0)).slice(0, 3).map(([k, v]) => ({ k, t: v.t })); } catch (e) {}
+        return toks.length ? { via: 'push', toks } : { via: null };
+      };
+      if (url.pathname === '/admin/reach') {
+        const res = []; for (const uid of uids) { const r = await route(String(uid)); res.push({ uid, via: r.via }); }
+        return reply(200, { results: res });
+      }
+      const title = String(b.title || 'Twosome').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 60) || 'Twosome';
+      const text = String(b.text || '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, 400);
+      if (!text) return reply(400, { error: 'empty' });
+      let link = 'https://twosome.games/'; if (/^https:\/\/(www\.)?twosome\.games(\/[\w\-./?=&%#]*)?$/.test(String(b.link || ''))) link = String(b.link);
+      const res = [];
+      for (const uid of uids) {
+        const r = await route(String(uid)); let ok = false, err = null;
+        try {
+          if (r.via === 'telegram') {
+            const sep = link.includes('?') ? '&' : '?';
+            const tr = await api('sendMessage', { chat_id: Number(r.chat), parse_mode: 'HTML', text: '<b>' + esc(title) + '</b>\n' + esc(text), reply_markup: { inline_keyboard: [[{ text: 'Открыть', web_app: { url: link + sep + 'from=tgmsg' } }]] } });
+            ok = tr.ok; if (!ok) err = tr.status === 403 ? 'blocked' : 'telegram ' + tr.status;
+          } else if (r.via === 'push') {
+            const at = await fcmToken(env);
+            for (const t of r.toks) {
+              const fr = await fetch('https://fcm.googleapis.com/v1/projects/' + FB_PROJECT + '/messages:send', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + at },
+                body: JSON.stringify({ message: { token: t.t, data: { title, body: text, url: link, tag: 'admin' }, webpush: { headers: { Urgency: 'high', TTL: '86400' } } } }) });
+              if (fr.ok) ok = true;
+              else if (fr.status === 404 || fr.status === 400) { try { await adminDb(env, 'push/' + uid + '/' + t.k, 'PUT', null); } catch (e) {} }   /* токен устарел — убираем */
+              else err = 'fcm ' + fr.status;
+            }
+            if (!ok && !err) err = 'expired';
+          } else err = 'no channel';
+        } catch (e) { err = 'error'; }
+        res.push({ uid, via: r.via, ok, err });
+      }
+      return reply(200, { results: res });
     }
 
     if (url.pathname === '/hook' && req.method === 'POST') {

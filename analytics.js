@@ -80,8 +80,7 @@
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ID);
     document.head.appendChild(s);
     gtag('event', 'page_view', { page_title: document.title, page_location: cleanUrl(), page_path: location.pathname });
-    own('page_view');
-    queue.splice(0).forEach(e => { gtag('event', e[0], e[1]); own(e[0], e[1]); });
+    queue.splice(0).forEach(e => { gtag('event', e[0], e[1]); });
   }
 
   const T = window.Track = {
@@ -89,9 +88,10 @@
     status,
     event(name, params) {
       act(name, Object.assign({ screen: pageName() }, params || {}));   /* журнал владельца ведётся всегда, независимо от согласия на Google Analytics */
-      if (!ID || status() === 'denied') return;
       const p = Object.assign({ screen: pageName() }, params || {});
-      if (loaded) { gtag('event', name, p); own(name, p); } else if (queue.length < 50) queue.push([name, p]);
+      if (status() !== 'denied') own(name, p);   /* свои обезличенные счётчики для панели: не зависят от согласия на Google Analytics (только «Отказаться» их отключает) */
+      if (!ID || status() === 'denied') return;
+      if (loaded) gtag('event', name, p); else if (queue.length < 50) queue.push([name, p]);
     },
     set(v) {
       store.set(v);
@@ -118,7 +118,8 @@
   }
 
   const start = () => {
-    setTimeout(() => { if (!GAMES.includes(pageName())) act('page_view'); }, 1500);   /* заход на страницу — в журнал владельца всегда (ник к этому моменту уже известен) */
+    setTimeout(() => { if (!GAMES.includes(pageName())) act('page_view'); }, 1500);
+    if (status() !== 'denied') setTimeout(() => own('page_view'), 1600);   /* просмотр страницы и «новый человек» считаем и без согласия на GA */   /* заход на страницу — в журнал владельца всегда (ник к этому моменту уже известен) */
     if (!ID) return;
     if (status() === 'granted') load(); else if (status() === null && pageName() !== 'privacy') {
       const show = () => { if (document.querySelector('.pf-ov')) return setTimeout(show, 700); banner(); };   /* не поверх окна «Как вас зовут?» */
