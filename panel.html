@@ -72,7 +72,7 @@ button.go{width:100%;padding:15px;border:0;border-radius:16px;background:var(--r
 .msg p{margin-top:6px;color:var(--mute);font-size:14px}
 
 .card textarea{width:100%;min-height:110px;margin:6px 0;padding:11px 12px;border:1.5px solid #E8B7CB;border-radius:12px;font:500 16px Manrope,system-ui,sans-serif;background:#fff;color:var(--ink);resize:vertical}
-.pl{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #F3D5E1;font-size:15px}.pl input{flex:none;width:20px;height:20px;margin:0}.pl b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl small{color:var(--mute);flex:none}
+.plw{max-height:300px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin-top:6px}.pl{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #F3D5E1;font-size:15px}.pl input{flex:none;width:20px;height:20px;margin:0}.pl b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl small{color:var(--mute);flex:none}
 .bd{flex:none;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:800;background:#F7D3E0;color:var(--deep)}.bd.no{background:#eee;color:#888}
 .sendb{min-height:50px;border:0;border-radius:14px;background:var(--rose);color:#fff;font:800 16px Manrope,system-ui,sans-serif;cursor:pointer}.sendb:disabled{opacity:.5}
 .lk{min-height:44px;border:1.5px solid var(--rose);border-radius:12px;background:#fff;color:var(--rose);font:700 14px Manrope,system-ui,sans-serif;cursor:pointer}
@@ -85,11 +85,12 @@ button.go{width:100%;padding:15px;border:0;border-radius:16px;background:var(--r
 <h1>Панель владельца</h1>
 <p class="sub" style="margin-bottom:10px"><a href="activity.html" style="color:var(--deep);font-weight:800">Журнал действий →</a> &nbsp; <a href="clear.html" style="color:#b00020;font-weight:800">Очистка данных →</a></p>
 <div class="hd"><p class="sub" id="sub">Сколько людей играет и во что</p><button type="button" class="rf" id="rf" hidden>↻ Обновить</button></div>
-<div id="tabs" class="tabs" role="tablist" hidden><button type="button" role="tab" data-t="main" aria-selected="true" class="on">Главное</button><button type="button" role="tab" data-t="stats" aria-selected="false">Статистика</button><button type="button" role="tab" data-t="games" aria-selected="false">Игры</button><button type="button" role="tab" data-t="ads" aria-selected="false">Реклама</button><button type="button" role="tab" data-t="msg" aria-selected="false">Сообщения</button><button type="button" role="tab" data-t="fb" aria-selected="false">Отзывы<span id="fbbadge" hidden style="margin-left:5px;padding:1px 7px;border-radius:99px;background:#C2185B;color:#fff;font-size:12px"></span></button></div>
+<div id="tabs" class="tabs" role="tablist" hidden><button type="button" role="tab" data-t="main" aria-selected="true" class="on">Главное</button><button type="button" role="tab" data-t="stats" aria-selected="false">Статистика</button><button type="button" role="tab" data-t="games" aria-selected="false">Игры</button><button type="button" role="tab" data-t="ads" aria-selected="false">Реклама</button><button type="button" role="tab" data-t="msg" aria-selected="false">Сообщения</button><button type="button" role="tab" data-t="news" aria-selected="false">🔔 Новости</button><button type="button" role="tab" data-t="fb" aria-selected="false">Отзывы<span id="fbbadge" hidden style="margin-left:5px;padding:1px 7px;border-radius:99px;background:#C2185B;color:#fff;font-size:12px"></span></button></div>
 <div id="out" class="pane"><div class="msg">Загружаем…</div></div>
 <div id="p-stats" class="pane" hidden></div>
 <div id="p-fb" class="pane" hidden></div>
 <div id="p-msg" class="pane" hidden></div>
+<div id="p-news" class="pane" hidden></div>
 <div id="p-games" class="pane" hidden></div>
 <div id="p-ads" class="pane" hidden><div id="partner"></div><div id="links"></div><div id="adm"></div></div>
 <p class="note" id="ver"></p>
@@ -142,10 +143,10 @@ async function resetCounters() {
 let ST_RANGE = 'today', SRC_RANGE = 'week', GAME_RANGE = 'month', PR_RANGE = 'week', SHOW_ALL = false, TAB = 'main';
 try { TAB = localStorage.getItem('kh_tab') || 'main'; } catch (e) {}
 function showTab(t) {
-  if (!['main', 'stats', 'games', 'ads', 'fb', 'msg'].includes(t)) t = 'main';
+  if (!['main', 'stats', 'games', 'ads', 'fb', 'msg', 'news'].includes(t)) t = 'main';
   TAB = t; try { localStorage.setItem('kh_tab', t); } catch (e) {}
   document.querySelectorAll('#tabs button').forEach(b => { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
-  $('#out').hidden = t !== 'main'; $('#p-stats').hidden = t !== 'stats'; $('#p-fb').hidden = t !== 'fb'; if (t === 'fb') loadFb(); $('#p-games').hidden = t !== 'games'; $('#p-ads').hidden = t !== 'ads'; $('#p-msg').hidden = t !== 'msg'; if (t === 'msg') renderMsg();
+  $('#out').hidden = t !== 'main'; $('#p-stats').hidden = t !== 'stats'; $('#p-fb').hidden = t !== 'fb'; if (t === 'fb') loadFb(); $('#p-games').hidden = t !== 'games'; $('#p-ads').hidden = t !== 'ads'; $('#p-msg').hidden = t !== 'msg'; if (t === 'msg') renderMsg(); $('#p-news').hidden = t !== 'news'; if (t === 'news') renderNews();
 }
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.t));
 
@@ -198,11 +199,10 @@ async function msgSend() {
   } catch (e) { MSG.note = 'Ошибка отправки (' + e.message + '). Часть сообщений могла уйти.'; }
   MSG.busy = false; renderMsg();
 }
-const NL = { uk: { t: '', b: '' }, en: { t: '', b: '' } };
+const NL = { ru: { t: '', b: '' }, uk: { t: '', b: '' }, en: { t: '', b: '' } };
 let NEWSLIST = null, NEWSSURE = false, NEWSNOTE = '';
 async function loadNews() { try { const sn = await firebase.database().ref('news').once('value'); const v = sn.val() || {}; NEWSLIST = Object.keys(v).map(k => ({ id: k, d: v[k].d || '', t: v[k].t || '', b: v[k].b || '' })).sort((a, b) => b.id - a.id); } catch (e) { NEWSLIST = []; } }
 async function renderMsg() {
-  if (NEWSLIST === null) { NEWSLIST = []; loadNews().then(() => renderMsg()); }
   const box = $('#p-msg'); if (!box || TAB !== 'msg') return;
   if (!MSG.people) { box.textContent = ''; const c = mk('div', 'card'); c.appendChild(mk('span', 'ct', 'Сообщения людям')); c.appendChild(mk('p', 'pc', 'Загружаем список…')); box.appendChild(c); try { await loadPeople(); } catch (e) { c.lastChild.textContent = 'Не удалось загрузить: ' + e.message; return; } }
   const keep = document.activeElement && document.activeElement.id, ss = document.activeElement && document.activeElement.selectionStart;
@@ -223,11 +223,13 @@ async function renderMsg() {
     const qq = MSG.q.trim().toLowerCase();
     const list = MSG.mode === 'today' ? MSG.people.filter(p => p.today) : MSG.people.filter(p => !qq || (p.n || '').toLowerCase().includes(qq) || MSG.sel.has(p.u));
     if (!list.length) c2.appendChild(mk('p', 'pc', 'Пока никого нет.'));
+    const lw = mk('div', 'plw'); c2.appendChild(lw);
+    if (list.length > 6 || qq) lw.appendChild(mk('p', 'pc', 'Показано: ' + Math.min(list.length, 80) + ' из ' + list.length + (list.length > 80 ? ' — уточните поиск' : '')));
     list.slice(0, 80).forEach(p => {
       const row = mk('label', 'pl'), cb = mk('input'); cb.type = 'checkbox'; cb.checked = MSG.mode === 'today' ? true : MSG.sel.has(p.u); cb.disabled = MSG.mode === 'today';
       cb.onchange = () => { cb.checked ? MSG.sel.add(p.u) : MSG.sel.delete(p.u); MSG.sure = false; renderMsg(); };
       const nm = mk('b', '', p.n || ('без имени · ' + p.u.slice(-4))), v = MSG.reach[p.u], bd = mk('span', 'bd' + (v === 'none' ? ' no' : ''), v ? viaLabel(v === 'none' ? null : v) : '?');
-      row.append(cb, nm, bd); c2.appendChild(row);
+      row.append(cb, nm, bd); lw.appendChild(row);
     });
   }
   const tg = msgTargets(), rc = tg.filter(u => MSG.reach[u]).length, cT = tg.filter(u => MSG.reach[u] === 'telegram').length, cP = tg.filter(u => MSG.reach[u] === 'push').length;
@@ -239,16 +241,36 @@ async function renderMsg() {
   c2.appendChild(mk('p', 'pc', 'Сообщения уходят только тем, у кого есть связь: вошёл через Telegram (бот напишет сам) или включил уведомления на сайте. Не злоупотребляйте: людям это приходит на телефон.'));
   box.appendChild(c2);
   if (keep) { const f = document.getElementById(keep); if (f) { f.focus(); try { f.setSelectionRange(ss, ss); } catch (e) {} } }
-  const c3 = mk('div', 'card'); c3.appendChild(mk('span', 'ct', '🔔 Колокольчик на сайте'));
-  c3.appendChild(mk('p', 'pc', 'Русский текст берётся из полей сверху (заголовок и текст). Ниже можно добавить украинский и английский; если пусто, этим людям покажется русский. Ссылка не используется.'));
-  ['uk', 'en'].forEach(L => { const a = mk('input'); a.type = 'text'; a.maxLength = 60; a.placeholder = (L === 'uk' ? 'Заголовок по-украински' : 'Title in English'); a.value = NL[L].t; a.oninput = () => { NL[L].t = a.value; }; const b = mk('textarea'); b.maxLength = 400; b.placeholder = (L === 'uk' ? 'Текст по-украински' : 'Text in English'); b.value = NL[L].b; b.oninput = () => { NL[L].b = b.value; }; c3.append(a, b); });
-  const pb = mk('button', 'sendb', NEWSSURE ? 'Точно опубликовать? Нажмите ещё раз' : 'Опубликовать в колокольчик'); pb.type = 'button'; pb.disabled = MSG.busy || !MSG.text.trim() || !MSG.title.trim();
-  pb.onclick = async () => { if (!NEWSSURE) { NEWSSURE = true; renderMsg(); return; } NEWSSURE = false; NEWSNOTE = 'Публикуем…'; renderMsg();
-    try { const now = Date.now(); await firebase.database().ref('news/' + now).set({ d: new Date(now).toISOString().slice(0, 10), t: MSG.title.trim().slice(0, 60), b: MSG.text.trim().slice(0, 400), ...(NL.uk.t.trim() && NL.uk.b.trim() ? { uk: { t: NL.uk.t.trim().slice(0, 60), b: NL.uk.b.trim().slice(0, 400) } } : {}), ...(NL.en.t.trim() && NL.en.b.trim() ? { en: { t: NL.en.t.trim().slice(0, 60), b: NL.en.b.trim().slice(0, 400) } } : {}) }); NL.uk = { t: '', b: '' }; NL.en = { t: '', b: '' }; NEWSNOTE = '✓ Опубликовано. Люди увидят красную точку на 🔔.'; await loadNews(); }
-    catch (e) { NEWSNOTE = 'Не удалось (' + e.message + '). Добавьте в правила Firebase блок news (см. firebase-rules.txt).'; } renderMsg(); };
+}
+
+function renderNews() {
+  const box = $('#p-news'); if (!box || TAB !== 'news') return;
+  if (NEWSLIST === null) { NEWSLIST = []; loadNews().then(() => renderNews()); }
+  const keep = document.activeElement && document.activeElement.id, ss = document.activeElement && document.activeElement.selectionStart;
+  box.textContent = '';
+  const c3 = mk('div', 'card'); c3.appendChild(mk('span', 'ct', '🔔 Новость в колокольчик'));
+  c3.appendChild(mk('p', 'pc', 'Появится в колокольчике «Что нового» на главной у всех. Русский обязателен; украинский и английский по желанию: если пусто, этим людям покажется русский.'));
+  const LB = { ru: 'По-русски', uk: 'По-украински', en: 'In English' };
+  ['ru', 'uk', 'en'].forEach(L => {
+    c3.appendChild(mk('span', 'ct', LB[L]));
+    const a = mk('input'); a.id = 'nt' + L; a.type = 'text'; a.maxLength = 60; a.placeholder = 'Заголовок'; a.value = NL[L].t; a.oninput = () => { NL[L].t = a.value; NEWSSURE = false; upd(); };
+    const b = mk('textarea'); b.id = 'nb' + L; b.maxLength = 400; b.placeholder = 'Текст (до 400 знаков)'; b.value = NL[L].b; b.oninput = () => { NL[L].b = b.value; NEWSSURE = false; upd(); };
+    c3.append(a, b);
+  });
+  const pb = mk('button', 'sendb', NEWSSURE ? 'Точно опубликовать? Нажмите ещё раз' : 'Опубликовать в колокольчик'); pb.type = 'button';
+  const upd = () => { pb.disabled = !NL.ru.t.trim() || !NL.ru.b.trim(); pb.textContent = NEWSSURE ? 'Точно опубликовать? Нажмите ещё раз' : 'Опубликовать в колокольчик'; }; upd();
+  const pk = L => NL[L].t.trim() && NL[L].b.trim() ? { t: NL[L].t.trim().slice(0, 60), b: NL[L].b.trim().slice(0, 400) } : null;
+  pb.onclick = async () => { if (!NEWSSURE) { NEWSSURE = true; upd(); return; } NEWSSURE = false; NEWSNOTE = 'Публикуем…'; renderNews();
+    try { const now = Date.now(), r = pk('ru'), u = pk('uk'), e = pk('en'); await firebase.database().ref('news/' + now).set({ d: new Date(now).toISOString().slice(0, 10), t: r.t, b: r.b, ...(u ? { uk: u } : {}), ...(e ? { en: e } : {}) });
+      ['ru', 'uk', 'en'].forEach(L => NL[L] = { t: '', b: '' }); NEWSNOTE = '✓ Опубликовано. Люди увидят красную точку на 🔔.'; await loadNews(); }
+    catch (er) { NEWSNOTE = 'Не удалось (' + er.message + '). Добавьте в правила Firebase блок news (см. firebase-rules.txt).'; } renderNews(); };
   c3.appendChild(pb); if (NEWSNOTE) c3.appendChild(mk('p', 'pc', NEWSNOTE));
-  (NEWSLIST || []).forEach(n => { const r = mk('div', 'pl'); r.appendChild(mk('b', '', n.t + ' · ' + n.d)); const x = mk('button', 'lk', 'Удалить'); x.type = 'button'; x.onclick = async () => { if (x.dataset.s !== '1') { x.dataset.s = '1'; x.textContent = 'Точно?'; return; } try { await firebase.database().ref('news/' + n.id).remove(); await loadNews(); } catch (e) { NEWSNOTE = 'Не удалось удалить (' + e.message + ')'; } renderMsg(); }; r.appendChild(x); c3.appendChild(r); });
   box.appendChild(c3);
+  const c4 = mk('div', 'card'); c4.appendChild(mk('span', 'ct', 'Опубликовано'));
+  if (!(NEWSLIST || []).length) c4.appendChild(mk('p', 'pc', 'Пока ничего.'));
+  (NEWSLIST || []).forEach(n => { const r = mk('div', 'pl'); r.appendChild(mk('b', '', n.t + ' · ' + n.d)); const x = mk('button', 'lk', 'Удалить'); x.type = 'button'; x.onclick = async () => { if (x.dataset.s !== '1') { x.dataset.s = '1'; x.textContent = 'Точно?'; return; } try { await firebase.database().ref('news/' + n.id).remove(); await loadNews(); } catch (e) { NEWSNOTE = 'Не удалось удалить (' + e.message + ')'; } renderNews(); }; r.appendChild(x); c4.appendChild(r); });
+  box.appendChild(c4);
+  if (keep) { const f = document.getElementById(keep); if (f) { f.focus(); try { f.setSelectionRange(ss, ss); } catch (e) {} } }
 }
 
 function renderFb() {
