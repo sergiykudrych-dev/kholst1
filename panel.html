@@ -117,7 +117,7 @@ const TR = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 
 const mkSlug = s => { let r = String(s || '').toLowerCase().split('').map(c => TR[c] !== undefined ? TR[c] : c).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24).replace(/-+$/, ''); if (/^(ig|th|tt|tg)$/.test(r)) r += '-ad'; return r.length >= 2 ? r : ''; };
 const getBase = () => { try { return JSON.parse(localStorage.getItem('kh_base') || '{}'); } catch (e) { return {}; } };
 function adjust(daily) { const base = getBase(), r = {}; for (const d in daily) { r[d] = Object.assign({}, daily[d]); const b = base[d]; if (b) for (const k in b) if (r[d][k] != null) r[d][k] = Math.max(0, r[d][k] - b[k]); } return r; }
-let RMSG = '';
+let RMSG = '', SEEN = 0;
 async function resetCounters() {
   /* 1) настоящий сброс: стираем счётчики в базе (нужны обновлённые правила Firebase: у stats есть .write для владельца) */
   try {
@@ -233,7 +233,7 @@ ${me ? '<div class="ok">✓ Ваши заходы с этого устройст
   const baseTot = +(() => { try { return localStorage.getItem('kh_base_tot'); } catch (e) { return 0; } })() || 0;
   $('#p-stats').innerHTML = `<div class="card"><div class="ch"><span class="ct">Период</span><div class="sg">${[['today', 'Сегодня'], ['week', '7 дней'], ['month', '30 дней']].map(([r, n]) => `<button type="button" data-s="${r}" class="${ST_RANGE === r ? 'on' : ''}">${n}</button>`).join('')}</div></div>
 <p class="pc" style="margin:0">Все цифры ${SL}. Ваши заходы с устройств, где вы открывали панель, не считаются. Дни по времени UTC.</p></div>` +
-    SEC('Посетители', 'Кто заходил на сайт.', T('p_all', 'человек зашло', 'один человек считается раз в день') + T('v_all', 'открытий сайта', 'один человек может зайти несколько раз') + T('newusers', 'новых игроков', 'пришли впервые') + `<div class="k"><b>${fmt(Math.max(0, total - baseTot))}</b><span>всего разных людей</span><small style="display:block;margin-top:3px;opacity:.75">с начала подсчёта</small></div>`) +
+    SEC('Посетители', 'Кто заходил на сайт.', T('p_all', 'человек зашло', 'один человек считается раз в день') + T('v_all', 'открытий сайта', 'один человек может зайти несколько раз') + T('newusers', 'новых игроков', 'пришли впервые') + `<div class="k"><b>${fmt(Math.max(SEEN, total - baseTot))}</b><span>всего разных людей</span><small style="display:block;margin-top:3px;opacity:.75">за всё время, сброс не стирает</small></div>`) +
     SEC('Игры и комнаты', 'Сколько дошло до игры вдвоём.', T('room_created', 'комнат создано') + T('partner_joined', 'второй игрок зашёл') + T('game_complete', 'партий доиграно') + T('feedback_sent', 'оставили отзыв', 'после партии') + T('views', 'открытий страниц')) +
     SEC('Вход и профиль', 'Как люди сохраняют профиль: через Google или через Telegram.', T('auth_pick_google', 'выбрали Google', 'нажали кнопку входа') + T('auth_pick_tg', 'выбрали Telegram', 'нажали кнопку входа') + T('saved_google', 'вошли через Google', 'вход завершён') + T('saved_tg', 'вошли через Telegram', 'на сайте или из приложения Telegram') + T('profile_saved', 'сохранили профиль', 'любым способом') + T('name_set', 'выбрали имя')) +
     SEC('Друзья и приглашения', 'Как люди зовут друг друга.', T('invite_sent', 'приглашений другу') + T('lobby_invite', 'нажали «Отправить приглашение»') + T('code_shared', 'поделились кодом') + T('friend_added', 'подружились')) +
@@ -389,8 +389,8 @@ function adAdmin() {
   async function load() {
     const db = firebase.database();
     await firebase.auth().currentUser.getIdToken(true);
-    const [daily, total] = await Promise.all([db.ref('stats/daily').once('value'), db.ref('stats/total/users').once('value')]);
-    RAW = daily.val() || {}; TOT = total.val() || 0; render(RAW, TOT);
+    const [daily, total, seen] = await Promise.all([db.ref('stats/daily').once('value'), db.ref('stats/total/users').once('value'), db.ref('stats/seen').once('value')]);
+    SEEN = seen.numChildren(); RAW = daily.val() || {}; TOT = total.val() || 0; render(RAW, TOT);
     loadFb(TAB !== 'fb').then(() => { if (TAB === 'fb') renderFb(); });
     if (first) { first = false; adAdmin(); }
     const t = new Date(); $('#sub').textContent = 'Обновлено в ' + t.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
