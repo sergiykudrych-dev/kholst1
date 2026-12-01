@@ -198,7 +198,11 @@ async function msgSend() {
   } catch (e) { MSG.note = 'Ошибка отправки (' + e.message + '). Часть сообщений могла уйти.'; }
   MSG.busy = false; renderMsg();
 }
+const NL = { uk: { t: '', b: '' }, en: { t: '', b: '' } };
+let NEWSLIST = null, NEWSSURE = false, NEWSNOTE = '';
+async function loadNews() { try { const sn = await firebase.database().ref('news').once('value'); const v = sn.val() || {}; NEWSLIST = Object.keys(v).map(k => ({ id: k, d: v[k].d || '', t: v[k].t || '', b: v[k].b || '' })).sort((a, b) => b.id - a.id); } catch (e) { NEWSLIST = []; } }
 async function renderMsg() {
+  if (NEWSLIST === null) { NEWSLIST = []; loadNews().then(() => renderMsg()); }
   const box = $('#p-msg'); if (!box || TAB !== 'msg') return;
   if (!MSG.people) { box.textContent = ''; const c = mk('div', 'card'); c.appendChild(mk('span', 'ct', 'Сообщения людям')); c.appendChild(mk('p', 'pc', 'Загружаем список…')); box.appendChild(c); try { await loadPeople(); } catch (e) { c.lastChild.textContent = 'Не удалось загрузить: ' + e.message; return; } }
   const keep = document.activeElement && document.activeElement.id, ss = document.activeElement && document.activeElement.selectionStart;
@@ -235,6 +239,16 @@ async function renderMsg() {
   c2.appendChild(mk('p', 'pc', 'Сообщения уходят только тем, у кого есть связь: вошёл через Telegram (бот напишет сам) или включил уведомления на сайте. Не злоупотребляйте: людям это приходит на телефон.'));
   box.appendChild(c2);
   if (keep) { const f = document.getElementById(keep); if (f) { f.focus(); try { f.setSelectionRange(ss, ss); } catch (e) {} } }
+  const c3 = mk('div', 'card'); c3.appendChild(mk('span', 'ct', '🔔 Колокольчик на сайте'));
+  c3.appendChild(mk('p', 'pc', 'Русский текст берётся из полей сверху (заголовок и текст). Ниже можно добавить украинский и английский; если пусто, этим людям покажется русский. Ссылка не используется.'));
+  ['uk', 'en'].forEach(L => { const a = mk('input'); a.type = 'text'; a.maxLength = 60; a.placeholder = (L === 'uk' ? 'Заголовок по-украински' : 'Title in English'); a.value = NL[L].t; a.oninput = () => { NL[L].t = a.value; }; const b = mk('textarea'); b.maxLength = 400; b.placeholder = (L === 'uk' ? 'Текст по-украински' : 'Text in English'); b.value = NL[L].b; b.oninput = () => { NL[L].b = b.value; }; c3.append(a, b); });
+  const pb = mk('button', 'sendb', NEWSSURE ? 'Точно опубликовать? Нажмите ещё раз' : 'Опубликовать в колокольчик'); pb.type = 'button'; pb.disabled = MSG.busy || !MSG.text.trim() || !MSG.title.trim();
+  pb.onclick = async () => { if (!NEWSSURE) { NEWSSURE = true; renderMsg(); return; } NEWSSURE = false; NEWSNOTE = 'Публикуем…'; renderMsg();
+    try { const now = Date.now(); await firebase.database().ref('news/' + now).set({ d: new Date(now).toISOString().slice(0, 10), t: MSG.title.trim().slice(0, 60), b: MSG.text.trim().slice(0, 400), ...(NL.uk.t.trim() && NL.uk.b.trim() ? { uk: { t: NL.uk.t.trim().slice(0, 60), b: NL.uk.b.trim().slice(0, 400) } } : {}), ...(NL.en.t.trim() && NL.en.b.trim() ? { en: { t: NL.en.t.trim().slice(0, 60), b: NL.en.b.trim().slice(0, 400) } } : {}) }); NL.uk = { t: '', b: '' }; NL.en = { t: '', b: '' }; NEWSNOTE = '✓ Опубликовано. Люди увидят красную точку на 🔔.'; await loadNews(); }
+    catch (e) { NEWSNOTE = 'Не удалось (' + e.message + '). Добавьте в правила Firebase блок news (см. firebase-rules.txt).'; } renderMsg(); };
+  c3.appendChild(pb); if (NEWSNOTE) c3.appendChild(mk('p', 'pc', NEWSNOTE));
+  (NEWSLIST || []).forEach(n => { const r = mk('div', 'pl'); r.appendChild(mk('b', '', n.t + ' · ' + n.d)); const x = mk('button', 'lk', 'Удалить'); x.type = 'button'; x.onclick = async () => { if (x.dataset.s !== '1') { x.dataset.s = '1'; x.textContent = 'Точно?'; return; } try { await firebase.database().ref('news/' + n.id).remove(); await loadNews(); } catch (e) { NEWSNOTE = 'Не удалось удалить (' + e.message + ')'; } renderMsg(); }; r.appendChild(x); c3.appendChild(r); });
+  box.appendChild(c3);
 }
 
 function renderFb() {

@@ -163,6 +163,10 @@
         }
       }
     },
+    "news": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'ВАША_ПОЧТА@gmail.com' && auth.token.email_verified === true"
+    },
     "ads": {
       ".read": "auth != null",
       ".write": "auth != null && auth.token.email === 'ВАША_ПОЧТА@gmail.com' && auth.token.email_verified === true"
@@ -354,6 +358,10 @@
           ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.val() === 1"
         }
       }
+    },
+    "news": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'ВАША_ПОЧТА@gmail.com' && auth.token.email_verified === true"
     },
     "ads": {
       ".read": "auth != null",
