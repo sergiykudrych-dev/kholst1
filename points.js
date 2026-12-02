@@ -114,7 +114,9 @@ ${msg ? `<p class="pt-note pt-warn">${esc(msg)}</p>` : ''}
   async function watch() {
     if (!(await adLoad())) throw new Error('load');
     adCtl = adCtl || window.Adsgram.init({ blockId: BLOCK });
-    const r = await adCtl.show();   /* Reward: успех только если реклама досмотрена; пропуск — ошибка */
+    let r;
+    try { r = await adCtl.show(); }   /* Reward: успех только если реклама досмотрена; пропуск — отказ-объект {error,done,state,description} */
+    catch (x) { const e = new Error(x && x.error ? 'noad' : 'skip'); e.info = x && (x.description || x.state) || ''; throw e; }
     if (r && r.done === false) throw new Error('skip');
   }
   const SKIP = { pair: 'С этим партнёром сегодня очки уже не начисляются (до 5 партий в сутки).', day: 'Дневной лимит очков достигнут: 10 в сутки.' };
@@ -138,7 +140,7 @@ ${msg ? `<p class="pt-note pt-warn">${esc(msg)}</p>` : ''}
           b.onclick = async () => {
             busy = true; fill();
             try { await watch(); const j = await call('/double'); if (j.ok) { P.data = j; paintChip(); msg = 'Очки удвоены ✓'; } else msg = j.error === 'cap' ? 'Дневной лимит очков достигнут.' : 'Не получилось начислить.'; }
-            catch (e) { msg = e && e.message === 'skip' ? 'Реклама не досмотрена, очки не удвоены.' : 'Реклама сейчас недоступна.'; }
+            catch (e) { msg = e && e.message === 'skip' ? 'Реклама не досмотрена, очки не удвоены.' : 'Реклама сейчас недоступна.' + (e && e.info ? ' (' + String(e.info).slice(0, 60) + ')' : ''); }
             busy = false; fill();
           };
           el.append(b);
