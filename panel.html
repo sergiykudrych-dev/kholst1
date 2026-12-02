@@ -44,7 +44,7 @@ h2{margin:22px 0 8px;font-size:15px;font-weight:800;color:var(--deep);text-trans
 .ct{font-size:18px;font-weight:800;color:var(--deep)}.ch{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .hero .lb{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--mute)}.hero .big{display:flex;align-items:baseline;gap:8px}.hero .big b{font-size:56px;line-height:1;font-weight:800;color:var(--deep)}.hero .big span{font-size:20px;font-weight:700}.hero .sm{display:flex;gap:20px;font-size:15px}
 .ok{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#DDF3E4;color:#14532D;font-size:13px;font-weight:700}
-.sg{display:flex;gap:2px;padding:2px;border-radius:12px;background:#F7D3E0}.sg button{min-height:44px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--deep);font:700 13px Manrope,system-ui,sans-serif;cursor:pointer}.sg button.on{background:var(--rose);color:#fff;font-weight:800}
+.sg{display:flex;gap:2px;padding:2px;border-radius:12px;background:#F7D3E0}.sg button{min-height:44px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--deep);font:700 13px Manrope,system-ui,sans-serif;cursor:pointer}.sg button.on{background:var(--rose);color:#fff;font-weight:800}.sg.eq button{flex:1;padding:0 6px}
 .fr span{min-width:0;overflow-wrap:anywhere;font-weight:700}.fr small,.rw small{font-size:13px;font-weight:500;color:var(--mute)}
 .fr2{display:grid;gap:6px;font-size:15px}.rw{display:flex;justify-content:space-between;gap:8px}.rw span{font-weight:700}.rw b{font-weight:800}
 .say{margin:0;padding:12px 14px;border-radius:14px;background:#FFE3EE;font-size:14px;line-height:1.45}
@@ -228,7 +228,8 @@ function renderPlayers() {
   if (PL.busy && !PL.list) c.appendChild(mk('p', 'pc', 'Загружаем…'));
   if (PL.err) c.appendChild(mk('p', 'pc', PL.err));
   if (PL.list) {
-    const sg = mk('div', 'sg'); [['new', 'Новые'], ['coins', 'По монетам'], ['country', 'По странам']].forEach(([k, l]) => { const b = mk('button', PL.sort === k ? 'on' : '', l); b.type = 'button'; b.onclick = () => { PL.sort = k; renderPlayers(); }; sg.appendChild(b); }); c.appendChild(sg);
+    const rb = mk('button', 'lk', PL.busy ? 'Обновляем…' : 'Обновить список'); rb.type = 'button'; rb.disabled = PL.busy; rb.onclick = loadPlayers; c.appendChild(rb);
+    const sg = mk('div', 'sg eq'); [['new', 'Новые'], ['coins', 'По монетам'], ['country', 'По странам']].forEach(([k, l]) => { const b = mk('button', PL.sort === k ? 'on' : '', l); b.type = 'button'; b.onclick = () => { PL.sort = k; renderPlayers(); }; sg.appendChild(b); }); c.appendChild(sg);
     const si = mk('input'); si.id = 'plq'; si.type = 'search'; si.placeholder = 'Найти по имени, коду или стране'; si.value = PL.q;
     si.oninput = () => { PL.q = si.value; const pos = si.selectionStart; renderPlayers(); const n = $('#plq'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } }; c.appendChild(si);
     const q = PL.q.trim().toLowerCase();
@@ -246,7 +247,6 @@ function renderPlayers() {
     });
     if (!rows.length) lw.appendChild(mk('p', 'pc', 'Никого не найдено.'));
     c.appendChild(lw);
-    const rb = mk('button', 'lk', PL.busy ? 'Обновляем…' : 'Обновить список'); rb.type = 'button'; rb.disabled = PL.busy; rb.onclick = loadPlayers; c.appendChild(rb);
     c.appendChild(mk('p', 'pc', 'Дата — первый визит, который увидела статистика сайта. Страна определяется по IP при заходе в игру: хранится только код страны.'));
   }
   box.appendChild(c);
