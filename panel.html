@@ -240,6 +240,23 @@ async function renderMsg() {
   c2.appendChild(sb); if (MSG.note) c2.appendChild(mk('p', 'pc', MSG.note));
   c2.appendChild(mk('p', 'pc', 'Сообщения уходят только тем, у кого есть связь: вошёл через Telegram (бот напишет сам) или включил уведомления на сайте. Не злоупотребляйте: людям это приходит на телефон.'));
   box.appendChild(c2);
+  /* Очки: начислить выбранным (только режим «Выбрать») */
+  const c4 = mk('div', 'card'); c4.appendChild(mk('span', 'ct', '🪙 Очки'));
+  const pi = mk('input'); pi.id = 'pp'; pi.type = 'number'; pi.inputMode = 'numeric'; pi.placeholder = 'Сколько (минус — списать)'; pi.value = MSG.pts || ''; pi.oninput = () => { MSG.pts = pi.value; MSG.psure = false; pbtn.textContent = ptxt(); pbtn.disabled = pdis(); };
+  const pn = Math.trunc(Number(MSG.pts)), pdis = () => MSG.mode !== 'pick' || !MSG.sel.size || !Number.isFinite(Math.trunc(Number(MSG.pts))) || !Math.trunc(Number(MSG.pts)) || MSG.busy;
+  const ptxt = () => MSG.psure ? 'Точно? Нажмите ещё раз' : 'Начислить выбранным (' + MSG.sel.size + ')';
+  const pbtn = mk('button', 'sendb', ptxt()); pbtn.type = 'button'; pbtn.disabled = pdis();
+  pbtn.onclick = async () => {
+    if (!MSG.psure) { MSG.psure = true; pbtn.textContent = ptxt(); return; }
+    MSG.psure = false; MSG.busy = true; MSG.pnote = 'Начисляем…'; renderMsg();
+    try { const u = [...MSG.sel], d = Math.trunc(Number(MSG.pts)), out = []; for (let i = 0; i < u.length; i += 8) { const r = await msgPost('/admin/points', { uids: u.slice(i, i + 8), delta: d }); out.push(...r.results); } MSG.pnote = 'Готово. Баланс: ' + out.map(x => x.balance).join(', '); }
+    catch (e) { MSG.pnote = 'Не вышло: ' + e.message; }
+    MSG.busy = false; renderMsg();
+  };
+  c4.append(pi, pbtn);
+  c4.appendChild(mk('p', 'pc', MSG.mode === 'pick' ? 'Выберите себя в списке выше (режим «Выбрать»), введите число и нажмите кнопку. Потолок 5000 за раз.' : 'Переключите «Кому» на «Выбрать» и отметьте человека, иначе кнопка выключена.'));
+  if (MSG.pnote) c4.appendChild(mk('p', 'pc', MSG.pnote));
+  box.appendChild(c4);
   if (keep) { const f = document.getElementById(keep); if (f) { f.focus(); try { f.setSelectionRange(ss, ss); } catch (e) {} } }
 }
 

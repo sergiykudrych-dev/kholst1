@@ -259,6 +259,25 @@ export default {
     /* Сообщения людям из панели владельца: /admin/reach (кому можно написать) и /admin/send (отправить).
        Telegram — тем, кто вошёл через Telegram; push — тем, кто включил уведомления в браузере. Владельца проверяем по доступу к stats (его читает только владелец). */
 
+
+    /* Владелец: начислить или списать очки выбранным игрокам (из панели). */
+    if (url.pathname === '/admin/points') {
+      const origin = req.headers.get('origin') || '';
+      const cors = { 'access-control-allow-origin': ORIGINS.includes(origin) ? origin : ORIGINS[0], 'access-control-allow-headers': 'content-type', 'vary': 'origin' };
+      if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+      const reply = (code, body) => new Response(JSON.stringify(Object.assign({ ok: code === 200 }, body)), { status: code, headers: Object.assign({ 'content-type': 'application/json' }, cors) });
+      if (req.method !== 'POST') return reply(404, { error: 'off' });
+      let b = null; try { b = await req.json(); } catch (e) { return reply(400, { error: 'json' }); }
+      const { idToken } = b || {}, uids = Array.isArray(b && b.uids) ? b.uids : [], delta = Math.trunc(Number(b && b.delta));
+      if (!idToken || !uids.length || uids.length > 8 || !uids.every(u => /^[\w-]{3,60}$/.test(String(u))) || !Number.isFinite(delta) || !delta || Math.abs(delta) > 5000) return reply(400, { error: 'args' });
+      try { const own = await fetch(DB + '/stats/total.json?auth=' + encodeURIComponent(idToken)); if (!own.ok) return reply(403, { error: 'owner only' }); } catch (e) { return reply(503, { error: 'check' }); }
+      try {
+        const res = [];
+        for (const u of uids) { const pt = await calcPoints(env, u), nb = Math.max(0, pt.balance + delta); await adminDb(env, 'points/' + u + '/balance', 'PUT', nb); res.push({ uid: u, balance: nb }); }
+        return reply(200, { results: res });
+      } catch (e) { return reply(503, { error: 'db' }); }
+    }
+
     /* Очки игрока и заказ подарка. Подлинность — по токену входа Firebase. */
     if (url.pathname === '/points' || url.pathname === '/order') {
       const origin = req.headers.get('origin') || '';
