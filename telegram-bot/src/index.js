@@ -81,26 +81,27 @@ async function fbUser(idToken) {
     return lk.ok ? ((await lk.json()).users || [])[0] || null : null;
   } catch (e) { return null; }
 }
+/* Баланс хранится в базе: points/<uid> = { balance, cursor, day, dayGot, pair, from }.
+   Worker дозачисляет в него новые партии из history/<uid> (t > cursor). Владелец может править balance в консоли Firebase. */
+const dayOf = t => new Date(t + 7200e3).toISOString().slice(0, 10);   /* сутки по Молдове (UTC+2) */
 async function calcPoints(env, uid) {
   const [hist, meta] = await Promise.all([adminDb(env, 'history/' + uid), adminDb(env, 'points/' + uid)]);
   const m = meta || {}, from = Number(m.from) || 0;
-  const days = {};
-  Object.values(hist || {}).forEach(h => {
-    if (!h || !h.opp || !h.t || h.t < from || h.opp === uid) return;
-    const d = new Date(h.t + 7200e3).toISOString().slice(0, 10);   /* сутки по Молдове (UTC+2) */
-    const v = h.res === 'win' ? 1 : h.res === 'loss' ? -1 : 0;
-    const x = days[d] || (days[d] = { pair: {}, list: [] });
-    x.pair[h.opp] = (x.pair[h.opp] || 0) + 1;
-    if (x.pair[h.opp] <= PAIR_CAP) x.list.push({ t: h.t, v });
+  let cursor = Number(m.cursor) || 0, balance = Math.max(0, Number(m.balance) || 0), day = m.day || '', dayGot = Number(m.dayGot) || 0, pair = m.pair && typeof m.pair === 'object' ? m.pair : {};
+  const fresh = Object.values(hist || {}).filter(h => h && h.opp && h.t && h.opp !== uid && h.t > cursor && h.t >= from).sort((x, y) => x.t - y.t);
+  fresh.forEach(h => {
+    const d = dayOf(h.t);
+    if (d !== day) { day = d; dayGot = 0; pair = {}; }
+    cursor = h.t;
+    const v = h.res === 'win' ? 1 : h.res === 'loss' ? -1 : 0, key = String(h.opp).replace(/[.#$\[\]\/]/g, '_').slice(0, 40);
+    pair[key] = (pair[key] || 0) + 1;
+    if (pair[key] > PAIR_CAP) return;
+    if (v > 0 && dayGot >= DAY_CAP) return;
+    dayGot += v; balance = Math.max(0, balance + v);
   });
-  let bal = 0, today = 0;
-  Object.keys(days).sort().forEach(d => {
-    const sum = days[d].list.reduce((a, e) => a + e.v, 0), got = Math.min(sum, DAY_CAP);
-    bal = Math.max(0, bal + got);
-    if (d === new Date(Date.now() + 7200e3).toISOString().slice(0, 10)) today = Math.max(0, got);
-  });
-  const spent = Number(m.spent) || 0;
-  return { earned: bal, spent, balance: Math.max(0, bal - spent), today, cap: DAY_CAP };
+  if (fresh.length) await adminDb(env, 'points/' + uid, 'PATCH', { balance, cursor, day, dayGot, pair });
+  const today = day === dayOf(Date.now()) ? Math.max(0, dayGot) : 0;
+  return { balance, today, cap: DAY_CAP };
 }
 
 /* Токен для отправки push через Firebase Cloud Messaging (тот же сервисный аккаунт, другая область доступа). */
@@ -275,8 +276,7 @@ export default {
         if (!g) return out(400, { error: 'gift' });
         const pt = await calcPoints(env, uid);
         if (pt.balance < g.c) return out(409, { error: 'low', ...pt });
-        const meta = (await adminDb(env, 'points/' + uid)) || {};
-        await adminDb(env, 'points/' + uid + '/spent', 'PUT', (Number(meta.spent) || 0) + g.c);
+        await adminDb(env, 'points/' + uid + '/balance', 'PUT', pt.balance - g.c);
         const id = String(Date.now());
         const nm = String((await adminDb(env, 'users/' + uid + '/name')) || u.displayName || '').slice(0, 40);
         await adminDb(env, 'orders/' + id, 'PUT', { uid, name: nm, gift: String(b.gift), cost: g.c, t: Date.now(), status: 'new' });
