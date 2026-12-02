@@ -20,7 +20,7 @@
   P.load = async function () {
     try { const j = await call('/points'); if (j.ok) { P.data = j; paintChip(); } return j; } catch (e) { return { ok: false }; }
   };
-  function paintChip() { const c = document.getElementById('ptsn'); if (c && P.data) c.textContent = P.data.balance; }
+  let paintChip = function () { const c = document.getElementById('ptsn'); if (c && P.data) c.textContent = P.data.balance; };
 
   let cssDone = false;
   function css() {
@@ -87,13 +87,39 @@ ${msg ? `<p class="pt-note pt-warn">${esc(msg)}</p>` : ''}
     P.load().then(j => { if (!ov.isConnected) return; if (j && j.ok) view(j); else view(P.data, 'Не получилось загрузить очки. Попробуйте позже.'); bind(); });
   };
 
-  /* Строка в меню */
+  /* Строка в меню и монетка на главной */
   function addRow() {
     const st = document.getElementById('st'); if (!st || document.getElementById('pts')) return;
     const b = document.createElement('button'); b.className = 'mrow'; b.id = 'pts'; b.type = 'button';
     b.innerHTML = '<i aria-hidden="true">🪙</i><span>Очки и подарки</span><span class="st" id="ptsn" style="flex:none;color:#8A5570;font-size:14px"></span>';
     st.before(b); b.onclick = () => P.open();
+    const row = document.querySelector('.toprow'), fr = document.getElementById('fr');
+    if (row && !document.getElementById('ptsb')) {
+      const c = document.createElement('button'); c.className = 'who'; c.id = 'ptsb'; c.type = 'button'; c.setAttribute('aria-label', 'Очки и подарки');
+      c.innerHTML = '🪙 <b id="ptsc" style="margin-left:4px">0</b>'; c.onclick = () => P.open();
+      fr ? fr.before(c) : row.append(c);
+    }
     P.load();
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addRow); else addRow();
+  const _paint = paintChip;
+  paintChip = function () { _paint(); const c = document.getElementById('ptsc'); if (c && P.data) c.textContent = P.data.balance; };
+
+  /* Строка с очками в окне конца партии (только игры с победой/поражением) */
+  let lastLoad = 0;
+  function resultLine() {
+    const mo = new MutationObserver(() => {
+      const card = document.querySelector('.over .card, .over #ovc');
+      if (!card || card.querySelector('.pt-res')) return;
+      css();
+      const el = document.createElement('p'); el.className = 'pt-res'; el.style.cssText = 'margin:10px 0 0;font:700 14px Manrope,system-ui,sans-serif;color:#8A5570';
+      const fill = () => { if (P.data) el.innerHTML = '🪙 Очки: <b style="color:#B5295C">' + P.data.balance + '</b> · сегодня ' + P.data.today + ' / 10'; };
+      fill();
+      const h = card.querySelector('h2'); h ? h.after(el) : card.prepend(el);
+      if (Date.now() - lastLoad > 4000) { lastLoad = Date.now(); setTimeout(() => P.load().then(fill), 1500); }
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+  }
+  const mode = document.currentScript && document.currentScript.dataset.mode;
+  const start = () => { if (mode === 'game') { resultLine(); P.load(); } else addRow(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
