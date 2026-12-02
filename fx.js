@@ -168,6 +168,6 @@
     mo.observe(document.body, { childList: true, subtree: true });
   }
 
-  const go = () => { mountUI(); listen(); endShare(); };
+  const go = () => { mountUI(); listen(); };   /* окно конца партии без «Понравилось?» и рекламы бота (убрано по просьбе владельца) */
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
