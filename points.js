@@ -66,7 +66,9 @@ ${msg ? `<p class="pt-note pt-warn">${esc(msg)}</p>` : ''}
       const cf = document.createElement('div'); cf.className = 'pt-cf';
       cf.innerHTML = `<div>Заказать подарок</div><div><b>${it[1]}</b> · ${it[2]} очков?</div><div class="r"><button class="n" type="button">Отмена</button><button class="y" type="button">Заказать</button></div>`;
       box.querySelector('.pt-g').before(cf);
-      cf.querySelector('.n').onclick = () => cf.remove();
+      const rest = [...box.querySelectorAll('.pt-g, .pt-note, .pt-sub')], show = f => rest.forEach(x => { x.hidden = !f; x.style.display = f ? '' : 'none'; });
+      show(false);
+      cf.querySelector('.n').onclick = () => { cf.remove(); show(true); };
       cf.querySelector('.y').onclick = async e => {
         e.target.disabled = true;
         let j = {}; try { j = await call('/order', { gift: g }); } catch (er) {}
