@@ -85,11 +85,12 @@ button.go{width:100%;padding:15px;border:0;border-radius:16px;background:var(--r
 <h1>Панель владельца</h1>
 <p class="sub" style="margin-bottom:10px"><a href="activity.html" style="color:var(--deep);font-weight:800">Журнал действий →</a> &nbsp; <a href="clear.html" style="color:#b00020;font-weight:800">Очистка данных →</a></p>
 <div class="hd"><p class="sub" id="sub">Сколько людей играет и во что</p><button type="button" class="rf" id="rf" hidden>↻ Обновить</button></div>
-<div id="tabs" class="tabs" role="tablist" hidden><button type="button" role="tab" data-t="main" aria-selected="true" class="on">Главное</button><button type="button" role="tab" data-t="stats" aria-selected="false">Статистика</button><button type="button" role="tab" data-t="games" aria-selected="false">Игры</button><button type="button" role="tab" data-t="ads" aria-selected="false">Реклама</button><button type="button" role="tab" data-t="msg" aria-selected="false">Сообщения</button><button type="button" role="tab" data-t="news" aria-selected="false">🔔 Новости</button><button type="button" role="tab" data-t="fb" aria-selected="false">Отзывы<span id="fbbadge" hidden style="margin-left:5px;padding:1px 7px;border-radius:99px;background:#C2185B;color:#fff;font-size:12px"></span></button></div>
+<div id="tabs" class="tabs" role="tablist" hidden><button type="button" role="tab" data-t="main" aria-selected="true" class="on">Главное</button><button type="button" role="tab" data-t="stats" aria-selected="false">Статистика</button><button type="button" role="tab" data-t="games" aria-selected="false">Игры</button><button type="button" role="tab" data-t="ads" aria-selected="false">Реклама</button><button type="button" role="tab" data-t="players" aria-selected="false">Игроки</button><button type="button" role="tab" data-t="msg" aria-selected="false">Сообщения</button><button type="button" role="tab" data-t="news" aria-selected="false">🔔 Новости</button><button type="button" role="tab" data-t="fb" aria-selected="false">Отзывы<span id="fbbadge" hidden style="margin-left:5px;padding:1px 7px;border-radius:99px;background:#C2185B;color:#fff;font-size:12px"></span></button></div>
 <div id="out" class="pane"><div class="msg">Загружаем…</div></div>
 <div id="p-stats" class="pane" hidden></div>
 <div id="p-fb" class="pane" hidden></div>
 <div id="p-msg" class="pane" hidden></div>
+<div id="p-players" class="pane" hidden></div>
 <div id="p-news" class="pane" hidden></div>
 <div id="p-games" class="pane" hidden></div>
 <div id="p-ads" class="pane" hidden><div id="partner"></div><div id="links"></div><div id="adm"></div></div>
@@ -143,10 +144,10 @@ async function resetCounters() {
 let ST_RANGE = 'today', SRC_RANGE = 'week', GAME_RANGE = 'month', PR_RANGE = 'week', SHOW_ALL = false, TAB = 'main';
 try { TAB = localStorage.getItem('kh_tab') || 'main'; } catch (e) {}
 function showTab(t) {
-  if (!['main', 'stats', 'games', 'ads', 'fb', 'msg', 'news'].includes(t)) t = 'main';
+  if (!['main', 'stats', 'games', 'ads', 'fb', 'msg', 'news', 'players'].includes(t)) t = 'main';
   TAB = t; try { localStorage.setItem('kh_tab', t); } catch (e) {}
   document.querySelectorAll('#tabs button').forEach(b => { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
-  $('#out').hidden = t !== 'main'; $('#p-stats').hidden = t !== 'stats'; $('#p-fb').hidden = t !== 'fb'; if (t === 'fb') loadFb(); $('#p-games').hidden = t !== 'games'; $('#p-ads').hidden = t !== 'ads'; $('#p-msg').hidden = t !== 'msg'; if (t === 'msg') renderMsg(); $('#p-news').hidden = t !== 'news'; if (t === 'news') renderNews();
+  $('#out').hidden = t !== 'main'; $('#p-stats').hidden = t !== 'stats'; $('#p-fb').hidden = t !== 'fb'; if (t === 'fb') loadFb(); $('#p-games').hidden = t !== 'games'; $('#p-ads').hidden = t !== 'ads'; $('#p-msg').hidden = t !== 'msg'; $('#p-players').hidden = t !== 'players'; if (t === 'players') renderPlayers(); if (t === 'msg') renderMsg(); $('#p-news').hidden = t !== 'news'; if (t === 'news') renderNews();
 }
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.t));
 
@@ -206,6 +207,51 @@ async function loadSendLog() {
   MSG.logBusy = false; renderMsg();
 }
 const errLabel = e => e === 'blocked' ? 'заблокировал бота' : e === 'no channel' ? 'нет канала' : e === 'expired' ? 'push устарел' : e ? 'ошибка (' + e + ')' : 'не дошло';
+
+/* ---------- Игроки ---------- */
+let PL = { list: null, total: 0, q: '', sort: 'new', busy: false, err: '' };
+async function loadPlayers() {
+  PL.busy = true; PL.err = ''; renderPlayers();
+  try { const r = await msgPost('/admin/players', {}); PL.list = r.players || []; PL.total = r.total || PL.list.length; }
+  catch (e) { PL.err = e.message === 'owner only' ? 'Нет доступа: войдите в панель как владелец.' : 'Не удалось загрузить (' + e.message + '). Бот обновился?'; PL.list = PL.list || []; }
+  PL.busy = false; renderPlayers();
+}
+const flagOf = cc => /^[A-Z]{2}$/.test(cc || '') ? String.fromCodePoint(...[...cc].map(c => 127397 + c.charCodeAt(0))) : '';
+let _rn = null; const countryName = cc => { try { _rn = _rn || new Intl.DisplayNames(['ru'], { type: 'region' }); return _rn.of(cc) || cc; } catch (e) { return cc; } };
+const plDate = d => d ? d.slice(8, 10) + '.' + d.slice(5, 7) + '.' + d.slice(0, 4) : '—';
+function renderPlayers() {
+  const box = $('#p-players'); if (!box || TAB !== 'players') return;
+  if (!PL.list && !PL.busy) { loadPlayers(); return; }
+  const keep = document.activeElement && document.activeElement.id === 'plq', ss = keep ? document.activeElement.selectionStart : 0;
+  box.textContent = '';
+  const c = mk('div', 'card'); c.appendChild(mk('span', 'ct', '👥 Игроки' + (PL.list ? ' · ' + PL.total : '')));
+  if (PL.busy && !PL.list) c.appendChild(mk('p', 'pc', 'Загружаем…'));
+  if (PL.err) c.appendChild(mk('p', 'pc', PL.err));
+  if (PL.list) {
+    const sg = mk('div', 'sg'); [['new', 'Новые'], ['coins', 'По монетам'], ['country', 'По странам']].forEach(([k, l]) => { const b = mk('button', PL.sort === k ? 'on' : '', l); b.type = 'button'; b.onclick = () => { PL.sort = k; renderPlayers(); }; sg.appendChild(b); }); c.appendChild(sg);
+    const si = mk('input'); si.id = 'plq'; si.type = 'search'; si.placeholder = 'Найти по имени, коду или стране'; si.value = PL.q;
+    si.oninput = () => { PL.q = si.value; const pos = si.selectionStart; renderPlayers(); const n = $('#plq'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } }; c.appendChild(si);
+    const q = PL.q.trim().toLowerCase();
+    let rows = PL.list.filter(p => !q || (p.n || '').toLowerCase().includes(q) || (p.c || '').toLowerCase().includes(q) || (p.cc || '').toLowerCase() === q || countryName(p.cc || '').toLowerCase().includes(q));
+    if (PL.sort === 'coins') rows = rows.slice().sort((a, b) => b.b - a.b);
+    else if (PL.sort === 'country') rows = rows.slice().sort((a, b) => (a.cc || 'ZZ').localeCompare(b.cc || 'ZZ') || (b.f || '').localeCompare(a.f || ''));
+    const withCC = PL.list.filter(p => p.cc).length;
+    c.appendChild(mk('p', 'pc', 'Показано: ' + Math.min(rows.length, 100) + ' из ' + rows.length + ' · страна известна у ' + withCC + ' из ' + PL.list.length + ' (записывается, когда игрок заходит в игру)'));
+    const lw = mk('div', 'plw'); lw.style.maxHeight = 'none';
+    rows.slice(0, 100).forEach(p => {
+      const r = mk('div', 'pl'), info = mk('div'); info.style.cssText = 'flex:1;min-width:0';
+      const nm = mk('b', '', p.n || ('без имени · ' + p.u.slice(-4))); nm.style.cssText = 'display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+      const sub = mk('small', '', 'код ' + (p.c || '—') + ' · ' + (p.cc ? flagOf(p.cc) + ' ' + countryName(p.cc) : 'страна —') + ' · ' + plDate(p.f)); sub.style.cssText = 'display:block;color:#7A4260;font-size:12.5px;margin-top:2px';
+      info.append(nm, sub); r.append(info, mk('span', 'bd', '🪙 ' + p.b)); lw.appendChild(r);
+    });
+    if (!rows.length) lw.appendChild(mk('p', 'pc', 'Никого не найдено.'));
+    c.appendChild(lw);
+    const rb = mk('button', 'lk', PL.busy ? 'Обновляем…' : 'Обновить список'); rb.type = 'button'; rb.disabled = PL.busy; rb.onclick = loadPlayers; c.appendChild(rb);
+    c.appendChild(mk('p', 'pc', 'Дата — первый визит, который увидела статистика сайта. Страна определяется по IP при заходе в игру: хранится только код страны.'));
+  }
+  box.appendChild(c);
+  if (keep) { const n = $('#plq'); if (n) { n.focus(); try { n.setSelectionRange(ss, ss); } catch (e) {} } }
+}
 const NL = { ru: { t: '', b: '' }, uk: { t: '', b: '' }, en: { t: '', b: '' } };
 let NEWSLIST = null, NEWSSURE = false, NEWSNOTE = '';
 async function loadNews() { try { const sn = await firebase.database().ref('news').once('value'); const v = sn.val() || {}; NEWSLIST = Object.keys(v).map(k => ({ id: k, d: v[k].d || '', t: v[k].t || '', b: v[k].b || '' })).sort((a, b) => b.id - a.id); } catch (e) { NEWSLIST = []; } }

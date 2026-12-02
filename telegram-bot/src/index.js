@@ -61,6 +61,7 @@ async function adminToken(env) {
   adminCache = { token: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000 };
   return adminCache.token;
 }
+const seenCC = new Map();   /* страна игрока уже записана этим экземпляром Worker: не пишем в базу при каждом заходе */
 const adminDb = async (env, path, method = 'GET', body) => {
   const t = await adminToken(env);
   const r = await fetch(DB + '/' + path + '.json?access_token=' + encodeURIComponent(t), method === 'GET' ? {} : { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -127,7 +128,7 @@ const GAP = { invite: 20e3, friend: 864e5, accepted: 864e5 }, PER_HOUR = 20;
 const WELCOME = 'Привет! Здесь игры для двоих онлайн 💗\nПравда или действие, Морской бой, Холст, Тест на совпадение и другие.\nНажмите «Играть» и отправьте код партнёру.';
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const api = (method, body) => fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/${method}`, {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body)
@@ -291,6 +292,11 @@ export default {
       const u = await fbUser(b.idToken);
       if (!u) return out(403, { error: 'auth' });
       const uid = u.localId;
+      /* Страна игрока по IP (только код страны, сам адрес не храним): players/<uid>/country — для раздела «Игроки» в панели */
+      try {
+        const cc = String((req.cf && req.cf.country) || '').toUpperCase();
+        if (url.pathname === '/points' && /^[A-Z]{2}$/.test(cc) && ctx && seenCC.get(uid) !== cc) { seenCC.set(uid, cc); ctx.waitUntil(adminDb(env, 'players/' + uid, 'PATCH', { country: cc, seen: Date.now() }).catch(() => {})); }
+      } catch (e) {}
       try {
         if (url.pathname === '/points') return out(200, pub(await calcPoints(env, uid)));
         if (url.pathname === '/double') {   /* ×2 за рекламу: +1 очко за каждую победу, один раз */
@@ -316,6 +322,30 @@ export default {
         const after = pub(await calcPoints(env, uid));
         return out(200, { order: id.slice(-6), ...after });
       } catch (e) { return out(503, { error: 'db' }); }
+    }
+
+    /* Список игроков для панели владельца: имя, код, страна, первый визит, очки */
+    if (url.pathname === '/admin/players') {
+      const origin = req.headers.get('origin') || '';
+      const cors = { 'access-control-allow-origin': ORIGINS.includes(origin) ? origin : ORIGINS[0], 'access-control-allow-headers': 'content-type', 'vary': 'origin' };
+      if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+      const reply = (code, body) => new Response(JSON.stringify(Object.assign({ ok: code === 200 }, body)), { status: code, headers: Object.assign({ 'content-type': 'application/json' }, cors) });
+      if (req.method !== 'POST') return reply(404, { error: 'off' });
+      let b = null; try { b = await req.json(); } catch (e) { return reply(400, { error: 'json' }); }
+      if (!b || !b.idToken) return reply(400, { error: 'args' });
+      try { const own = await fetch(DB + '/stats/total.json?auth=' + encodeURIComponent(b.idToken)); if (!own.ok) return reply(403, { error: 'owner only' }); } catch (e) { return reply(503, { error: 'check' }); }
+      try {
+        const [users, players, points, seen, days] = await Promise.all(['users', 'players', 'points', 'stats/seen', 'stats/users'].map(k => adminDb(env, k).then(v => v || {}, () => ({}))));
+        const first = {};
+        Object.keys(days).sort().forEach(d => Object.keys(days[d] || {}).forEach(u => { if (!first[u]) first[u] = d; }));
+        const ids = new Set([...Object.keys(users), ...Object.keys(players), ...Object.keys(points), ...Object.keys(seen)]);
+        const rows = [...ids].filter(u => /^[\w-]{3,60}$/.test(u)).map(u => ({
+          u, n: (users[u] && users[u].name) || null, c: (users[u] && users[u].code) || null,
+          cc: (players[u] && players[u].country) || null, f: first[u] || null,
+          b: (points[u] && Number(points[u].balance)) || 0 }));
+        rows.sort((a, c) => (c.f || '').localeCompare(a.f || '') || c.b - a.b);
+        return reply(200, { total: rows.length, players: rows.slice(0, 500) });
+      } catch (e) { return reply(503, { error: 'db' }); }
     }
 
     /* Журнал отправок для панели владельца: последние отправки и кому что дошло */
