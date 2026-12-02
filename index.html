@@ -166,6 +166,7 @@ h1{font:800 clamp(40px,12.5vw,58px)/1.02 Manrope,system-ui,sans-serif;letter-spa
 .menu:focus{outline:none}
 @keyframes mpop{from{opacity:0;transform:translateY(-6px) scale(.97)}}
 .mrow,#menu #bell.notibtn{position:relative;display:flex;align-items:center;gap:12px;width:100%;height:auto;min-height:50px;padding:10px 12px;border:0;border-radius:14px;background:none;color:#4A1236;font:700 16px Manrope,system-ui,sans-serif;text-align:left;cursor:pointer;box-shadow:none;touch-action:manipulation}
+#menu #bell[hidden],.mrow[hidden]{display:none!important}
 .mrow:active,#menu #bell.notibtn:active{background:#FFE4EF;transform:none}@media (hover:hover){.mrow:hover,#menu #bell.notibtn:hover{background:#FFF0F6}}
 .mrow>i,#menu #bell .bell{flex:none;width:30px;text-align:center;font-style:normal;font-size:22px;line-height:1}.mrow>span:not(.st){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #menu #bell.notibtn{font-size:16px!important;top:auto;left:auto;right:auto;bottom:auto}#menu #bell .lbl{flex:1;min-width:0}#menu #bell .st{margin-left:auto;font-size:13px;color:#8A5570}#menu #bell.on .st{color:#1d9a5c}
@@ -308,8 +309,9 @@ html body.hasbell main,html body main{padding-top:max(72px,calc(env(safe-area-in
 <script src="ads.js" data-mode="home"></script>
 <script src="news.js?v=1"></script>
 <script src="stats.js?v=2"></script>
-<script src="push.js?v=4"></script>
+<script src="push.js?v=5"></script>
 <script src="friends.js?v=2"></script>
+<script src="points.js?v=1"></script>
 <script src="fx.js?v=4"></script>
 <script>
 document.addEventListener('gesturestart', e => e.preventDefault());

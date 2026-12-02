@@ -1,0 +1,99 @@
+/* Очки и подарки. Очки считает сервер (Worker бота) по истории партий; здесь только показ и заказ. */
+(function () {
+  'use strict';
+  const BASE = String(window.TG_AUTH_URL || '').replace(/\/auth$/, '');
+  const SUPPORT = 'https://t.me/twosome_support';
+  const GIFTS = [['s', 'Малый', 150, 50], ['m', 'Средний', 300, 100], ['l', 'Большой', 750, 250], ['xl', 'Крупный', 1500, 500]];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const P = window.Points = { data: null };
+
+  async function call(path, body) {
+    if (!BASE) throw new Error('off');
+    await Profile.init();
+    const u = firebase.auth().currentUser; if (!u) throw new Error('auth');
+    const idToken = await u.getIdToken();
+    const r = await fetch(BASE + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ idToken }, body || {})) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok && !j.error) j.error = 'http';
+    return j;
+  }
+  P.load = async function () {
+    try { const j = await call('/points'); if (j.ok) { P.data = j; paintChip(); } return j; } catch (e) { return { ok: false }; }
+  };
+  function paintChip() { const c = document.getElementById('ptsn'); if (c && P.data) c.textContent = P.data.balance; }
+
+  let cssDone = false;
+  function css() {
+    if (cssDone) return; cssDone = true;
+    const s = document.createElement('style');
+    s.textContent = `.pt-ov{position:fixed;inset:0;z-index:60;box-sizing:border-box;display:grid;place-items:center;padding:16px 12px;background:rgba(74,18,54,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);font-family:Manrope,system-ui,sans-serif}
+.pt-card{position:relative;box-sizing:border-box;width:calc(100% - 24px);max-width:340px;margin:0 auto;max-height:88vh;overflow:auto;padding:22px 18px 18px;border-radius:26px;background:#FFF8FA;color:#4A1236;box-shadow:0 30px 70px -20px rgba(74,18,54,.6)}
+.pt-x{position:absolute;right:12px;top:12px;width:38px;height:38px;border:0;border-radius:50%;background:#FFE4EF;color:#B5295C;font-size:18px;cursor:pointer}
+.pt-card h2{margin:0 40px 12px 0;font:400 34px/1.1 'Marck Script',cursive;color:#8E0F45}
+.pt-bal{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:18px;background:#FFF3D1;border:2px solid #F0B429;color:#6B4400;font-weight:800}
+.pt-bal b{font-size:26px;margin-left:auto}.pt-sub{display:flex;justify-content:space-between;margin:8px 4px 0;font-size:13px;font-weight:700;color:#8A5570}
+.pt-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.pt-i{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border-radius:20px;background:#fff;text-align:center}
+.pt-i b{font-size:15px}.pt-i small{font-size:12px;font-weight:700;color:#8A5570}
+.pt-i button{width:100%;min-height:40px;margin-top:4px;border:0;border-radius:12px;background:#B5295C;color:#fff;font:800 14px Manrope,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.pt-i button:disabled{background:#E3C9D4;cursor:default}
+.pt-note{margin:6px 2px;font-size:13px;line-height:1.45;color:#6B3A55}.pt-warn{color:#B5295C;font-weight:700}
+.pt-cf{margin:12px 0;padding:14px;border-radius:18px;background:#fff;text-align:center;font-weight:700}.pt-cf .r{display:flex;gap:8px;margin-top:10px}
+.pt-cf button,.pt-ok{flex:1;min-height:46px;border:0;border-radius:14px;font:800 15px Manrope,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.pt-cf .y,.pt-ok{background:#B5295C;color:#fff}.pt-cf .n{background:#FFE4EF;color:#B5295C}
+.pt-ok{display:flex;align-items:center;justify-content:center;width:100%;margin-top:10px;text-decoration:none}`;
+    document.head.appendChild(s);
+  }
+
+  P.open = function () {
+    css();
+    const ov = document.createElement('div'); ov.className = 'pt-ov';
+    ov.innerHTML = '<div class="pt-card" role="dialog" aria-modal="true"><button class="pt-x" type="button" aria-label="Закрыть">✕</button><h2>Очки и подарки</h2><div id="ptb"></div></div>';
+    document.body.appendChild(ov);
+    const box = ov.querySelector('#ptb'), close = () => ov.remove();
+    ov.querySelector('.pt-x').onclick = close; ov.onclick = e => { if (e.target === ov) close(); };
+    const note = '<p class="pt-note">Победа +1, ничья 0, поражение −1. Очки только за партии с живым партнёром, не больше 10 в сутки.</p><p class="pt-note pt-warn">Накручивать очки нельзя: за нечестную игру очки сгорают.</p>';
+    function view(d, msg) {
+      const bal = d ? d.balance : 0;
+      box.innerHTML = `<div class="pt-bal"><span>🪙</span><span>Ваши очки</span><b>${bal}</b></div>
+<div class="pt-sub"><span>Засчитано сегодня</span><span>${d ? d.today : 0} / 10</span></div>
+${msg ? `<p class="pt-note pt-warn">${esc(msg)}</p>` : ''}
+<div class="pt-g">${GIFTS.map(g => `<div class="pt-i"><b>${g[1]}</b><small>${g[3]} ⭐ · ${g[2]} очков</small><button type="button" data-g="${g[0]}"${bal < g[2] ? ' disabled' : ''}>${bal < g[2] ? 'Не хватает очков' : 'Заказать'}</button></div>`).join('')}</div>
+<p class="pt-note">1 звезда Telegram = 3 очка. Подарок отправим вручную в Telegram в течение нескольких дней.</p>${note}`;
+    }
+    function confirm(g) {
+      const it = GIFTS.find(x => x[0] === g);
+      const cf = document.createElement('div'); cf.className = 'pt-cf';
+      cf.innerHTML = `<div>Заказать подарок</div><div><b>${it[1]}</b> · ${it[2]} очков?</div><div class="r"><button class="n" type="button">Отмена</button><button class="y" type="button">Заказать</button></div>`;
+      box.querySelector('.pt-g').before(cf);
+      cf.querySelector('.n').onclick = () => cf.remove();
+      cf.querySelector('.y').onclick = async e => {
+        e.target.disabled = true;
+        let j = {}; try { j = await call('/order', { gift: g }); } catch (er) {}
+        if (j.ok) { P.data = j; paintChip(); done(j, it); }
+        else if (j.error === 'low') { P.data = j; paintChip(); view(j, 'Не хватает очков'); bind(); }
+        else { cf.remove(); view(P.data, 'Не получилось оформить заказ. Попробуйте позже.'); bind(); }
+      };
+    }
+    function done(j, it) {
+      const text = `Привет! Заказ подарка №${j.order}: ${it[1]} (${it[2]} очков)`;
+      box.innerHTML = `<div class="pt-bal"><span>🎁</span><span>Заказ принят</span><b>№${esc(j.order)}</b></div>
+<p class="pt-note">Напишите нам в Telegram, чтобы получить подарок.</p>
+<a class="pt-ok" href="${SUPPORT}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Написать в Telegram</a>
+<p class="pt-note">Осталось очков: ${j.balance}</p>`;
+    }
+    function bind() { box.querySelectorAll('button[data-g]').forEach(b => b.onclick = () => { box.querySelectorAll('.pt-cf').forEach(x => x.remove()); confirm(b.dataset.g); }); }
+    view(P.data); bind();
+    P.load().then(j => { if (!ov.isConnected) return; if (j && j.ok) view(j); else view(P.data, 'Не получилось загрузить очки. Попробуйте позже.'); bind(); });
+  };
+
+  /* Строка в меню */
+  function addRow() {
+    const st = document.getElementById('st'); if (!st || document.getElementById('pts')) return;
+    const b = document.createElement('button'); b.className = 'mrow'; b.id = 'pts'; b.type = 'button';
+    b.innerHTML = '<i aria-hidden="true">🪙</i><span>Очки и подарки</span><span class="st" id="ptsn" style="flex:none;color:#8A5570;font-size:14px"></span>';
+    st.before(b); b.onclick = () => P.open();
+    P.load();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addRow); else addRow();
+})();

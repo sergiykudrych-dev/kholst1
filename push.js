@@ -203,6 +203,7 @@ ${li(3, 'Нажмите <b>«Добавить»</b>')}</ol>
   }
   Push.openNotify = function () {
     ev('push_open', { st: Push.state() });
+    if (Push.state() === 'off') return;   /* в Telegram окно пустое: уведомления приходят от бота */
     if (Push.state() === 'install') { Push.openInstall(true); return; }
     Push.openInstall(false, true);
   };

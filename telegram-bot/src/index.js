@@ -68,6 +68,41 @@ const adminDb = async (env, path, method = 'GET', body) => {
   return r.json();
 };
 
+
+/* ===== Очки и подарки =====
+   Очки считает Worker по истории партий (history/<uid>), телефон их не присылает.
+   Правила: победа +1, ничья 0, поражение −1; не больше +10 очков в сутки; не больше 5 засчитанных партий в сутки с одним и тем же партнёром.
+   Баланс не уходит ниже нуля. points/<uid>/from — «сгорание»: партии до этого времени не считаются. */
+const GIFTS = { s: { c: 150, n: 'Малый подарок (50 звёзд)' }, m: { c: 300, n: 'Средний подарок (100 звёзд)' }, l: { c: 750, n: 'Большой подарок (250 звёзд)' }, xl: { c: 1500, n: 'Крупный подарок (500 звёзд)' } };
+const DAY_CAP = 10, PAIR_CAP = 5;
+async function fbUser(idToken) {
+  try {
+    const lk = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + FB_KEY, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ idToken: String(idToken || '') }) });
+    return lk.ok ? ((await lk.json()).users || [])[0] || null : null;
+  } catch (e) { return null; }
+}
+async function calcPoints(env, uid) {
+  const [hist, meta] = await Promise.all([adminDb(env, 'history/' + uid), adminDb(env, 'points/' + uid)]);
+  const m = meta || {}, from = Number(m.from) || 0;
+  const days = {};
+  Object.values(hist || {}).forEach(h => {
+    if (!h || !h.opp || !h.t || h.t < from || h.opp === uid) return;
+    const d = new Date(h.t + 7200e3).toISOString().slice(0, 10);   /* сутки по Молдове (UTC+2) */
+    const v = h.res === 'win' ? 1 : h.res === 'loss' ? -1 : 0;
+    const x = days[d] || (days[d] = { pair: {}, list: [] });
+    x.pair[h.opp] = (x.pair[h.opp] || 0) + 1;
+    if (x.pair[h.opp] <= PAIR_CAP) x.list.push({ t: h.t, v });
+  });
+  let bal = 0, today = 0;
+  Object.keys(days).sort().forEach(d => {
+    const sum = days[d].list.reduce((a, e) => a + e.v, 0), got = Math.min(sum, DAY_CAP);
+    bal = Math.max(0, bal + got);
+    if (d === new Date(Date.now() + 7200e3).toISOString().slice(0, 10)) today = Math.max(0, got);
+  });
+  const spent = Number(m.spent) || 0;
+  return { earned: bal, spent, balance: Math.max(0, bal - spent), today, cap: DAY_CAP };
+}
+
 /* Токен для отправки push через Firebase Cloud Messaging (тот же сервисный аккаунт, другая область доступа). */
 let fcmCache = null;
 async function fcmToken(env) {
@@ -222,6 +257,38 @@ export default {
 
     /* Сообщения людям из панели владельца: /admin/reach (кому можно написать) и /admin/send (отправить).
        Telegram — тем, кто вошёл через Telegram; push — тем, кто включил уведомления в браузере. Владельца проверяем по доступу к stats (его читает только владелец). */
+
+    /* Очки игрока и заказ подарка. Подлинность — по токену входа Firebase. */
+    if (url.pathname === '/points' || url.pathname === '/order') {
+      const origin = req.headers.get('origin') || '';
+      const cors = { 'access-control-allow-origin': ORIGINS.includes(origin) ? origin : ORIGINS[0], 'access-control-allow-headers': 'content-type', 'vary': 'origin' };
+      if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+      const out = (code, extra) => new Response(JSON.stringify({ ok: code === 200, ...extra }), { status: code, headers: { ...cors, 'content-type': 'application/json' } });
+      if (req.method !== 'POST' || !env.FB_CLIENT_EMAIL || !env.FB_PRIVATE_KEY) return out(404, { error: 'off' });
+      let b = {}; try { b = await req.json(); } catch (e) {}
+      const u = await fbUser(b.idToken);
+      if (!u) return out(403, { error: 'auth' });
+      const uid = u.localId;
+      try {
+        if (url.pathname === '/points') return out(200, await calcPoints(env, uid));
+        const g = GIFTS[String(b.gift || '')];
+        if (!g) return out(400, { error: 'gift' });
+        const pt = await calcPoints(env, uid);
+        if (pt.balance < g.c) return out(409, { error: 'low', ...pt });
+        const meta = (await adminDb(env, 'points/' + uid)) || {};
+        await adminDb(env, 'points/' + uid + '/spent', 'PUT', (Number(meta.spent) || 0) + g.c);
+        const id = String(Date.now());
+        const nm = String((await adminDb(env, 'users/' + uid + '/name')) || u.displayName || '').slice(0, 40);
+        await adminDb(env, 'orders/' + id, 'PUT', { uid, name: nm, gift: String(b.gift), cost: g.c, t: Date.now(), status: 'new' });
+        if (env.OWNER_CHAT) {
+          const tg = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ chat_id: env.OWNER_CHAT, text: `🎁 Заказ подарка №${id.slice(-6)}\n${g.n} · ${g.c} очков\nИгрок: ${nm || '—'}\nuid: ${uid}` }) }).catch(() => {});
+        }
+        const after = await calcPoints(env, uid);
+        return out(200, { order: id.slice(-6), ...after });
+      } catch (e) { return out(503, { error: 'db' }); }
+    }
+
     if (url.pathname === '/admin/reach' || url.pathname === '/admin/send') {
       const origin = req.headers.get('origin') || '';
       const cors = { 'access-control-allow-origin': ORIGINS.includes(origin) ? origin : ORIGINS[0], 'access-control-allow-headers': 'content-type', 'vary': 'origin' };
