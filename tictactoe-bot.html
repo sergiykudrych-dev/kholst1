@@ -227,7 +227,7 @@ const SO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" stroke="#2EC4
   }
   function pick3(b) {
     const e = [...Array(9).keys()].filter(i => b[i] === '.');
-    if (Math.random() < .2) return e[Math.floor(Math.random() * e.length)]; // иногда «зевает», чтобы можно было выиграть
+    if (Math.random() < .4) return e[Math.floor(Math.random() * e.length)]; // часто «зевает», чтобы бота можно было победить
     let best = -2, mv = [];
     for (const i of e) { const v = mm(b.slice(0, i) + 'O' + b.slice(i + 1), 'X'); if (v > best) { best = v; mv = [i]; } else if (v === best) mv.push(i); }
     return mv[Math.floor(Math.random() * mv.length)];
@@ -235,7 +235,8 @@ const SO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" stroke="#2EC4
   function pick5(b, n, k) {
     const e = [...Array(n * n).keys()].filter(i => b[i] === '.');
     if (e.length === n * n) return Math.floor(n / 2) * n + Math.floor(n / 2) - (Math.random() < .5 ? 0 : 1);
-    for (const sym of ['O', 'X']) for (const i of e) if (winLine(b.slice(0, i) + sym + b.slice(i + 1), i, n, k, sym)) return i; // выиграть сам или не дать выиграть
+    if (Math.random() < .3) return e[Math.floor(Math.random() * e.length)]; // иногда делает случайный ход, чтобы можно было выиграть
+    for (const sym of ['O', 'X']) for (const i of e) if ((sym === 'O' || Math.random() > .25) && winLine(b.slice(0, i) + sym + b.slice(i + 1), i, n, k, sym)) return i; // выиграть сам или не дать выиграть
     const val = (c, o) => c >= k - 1 ? (o === 2 ? 4000 : o === 1 ? 600 : 0) : c === k - 2 ? (o === 2 ? 300 : o === 1 ? 40 : 0) : c === k - 3 ? (o === 2 ? 25 : o === 1 ? 5 : 0) : 1;
     const score = (i, sym) => {
       const r = Math.floor(i / n), c = i % n; let s = 0;

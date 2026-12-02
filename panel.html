@@ -209,7 +209,7 @@ async function loadSendLog() {
 const errLabel = e => e === 'blocked' ? 'заблокировал бота' : e === 'no channel' ? 'нет канала' : e === 'expired' ? 'push устарел' : e ? 'ошибка (' + e + ')' : 'не дошло';
 
 /* ---------- Игроки ---------- */
-let PL = { list: null, total: 0, q: '', sort: 'new', busy: false, err: '', shown: 100 };
+let PL = { list: null, total: 0, q: '', sort: 'new', busy: false, err: '', shown: 50, step: 50 };
 async function loadPlayers() {
   PL.busy = true; PL.err = ''; renderPlayers();
   try { const r = await msgPost('/admin/players', {}); PL.list = r.players || []; PL.total = r.total || PL.list.length; }
@@ -229,9 +229,11 @@ function renderPlayers() {
   if (PL.err) c.appendChild(mk('p', 'pc', PL.err));
   if (PL.list) {
     const rb = mk('button', 'lk', PL.busy ? 'Обновляем…' : 'Обновить список'); rb.type = 'button'; rb.disabled = PL.busy; rb.onclick = loadPlayers; c.appendChild(rb);
-    const sg = mk('div', 'sg eq'); [['new', 'Новые'], ['coins', 'По монетам'], ['country', 'По странам']].forEach(([k, l]) => { const b = mk('button', PL.sort === k ? 'on' : '', l); b.type = 'button'; b.onclick = () => { PL.sort = k; PL.shown = 100; renderPlayers(); }; sg.appendChild(b); }); c.appendChild(sg);
+    const sg = mk('div', 'sg eq'); [['new', 'Новые'], ['coins', 'По монетам'], ['country', 'По странам']].forEach(([k, l]) => { const b = mk('button', PL.sort === k ? 'on' : '', l); b.type = 'button'; b.onclick = () => { PL.sort = k; PL.shown = PL.step || 99999; renderPlayers(); }; sg.appendChild(b); }); c.appendChild(sg);
     const si = mk('input'); si.id = 'plq'; si.type = 'search'; si.placeholder = 'Найти по имени, коду или стране'; si.value = PL.q;
-    si.oninput = () => { PL.q = si.value; PL.shown = 100; const pos = si.selectionStart; renderPlayers(); const n = $('#plq'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } }; c.appendChild(si);
+    si.oninput = () => { PL.q = si.value; PL.shown = PL.step || 99999; const pos = si.selectionStart; renderPlayers(); const n = $('#plq'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } }; c.appendChild(si);
+    const pg = mk('div', 'sg eq'); [[25, '25'], [50, '50'], [100, '100'], [0, 'Все']].forEach(([v, l]) => { const b = mk('button', PL.step === v ? 'on' : '', v ? 'по ' + l : l); b.type = 'button'; b.onclick = () => { PL.step = v; PL.shown = v || 99999; renderPlayers(); }; pg.appendChild(b); });
+    c.appendChild(mk('p', 'pc', 'Сколько показывать:')); c.appendChild(pg);
     const q = PL.q.trim().toLowerCase();
     let rows = PL.list.filter(p => !q || (p.n || '').toLowerCase().includes(q) || (p.c || '').toLowerCase().includes(q) || (p.cc || '').toLowerCase() === q || countryName(p.cc || '').toLowerCase().includes(q));
     if (PL.sort === 'coins') rows = rows.slice().sort((a, b) => b.b - a.b);
@@ -247,7 +249,7 @@ function renderPlayers() {
     });
     if (!rows.length) lw.appendChild(mk('p', 'pc', 'Никого не найдено.'));
     c.appendChild(lw);
-    if (rows.length > PL.shown) { const mb = mk('button', 'lk', 'Показать ещё ' + Math.min(100, rows.length - PL.shown) + ' (осталось ' + (rows.length - PL.shown) + ')'); mb.type = 'button'; mb.onclick = () => { PL.shown += 100; renderPlayers(); }; c.appendChild(mb); }
+    if (rows.length > PL.shown) { const mb = mk('button', 'lk', 'Показать ещё ' + Math.min(PL.step || 100, rows.length - PL.shown) + ' (осталось ' + (rows.length - PL.shown) + ')'); mb.type = 'button'; mb.onclick = () => { PL.shown += PL.step || 100; renderPlayers(); }; c.appendChild(mb); }
     if (PL.total > PL.list.length) c.appendChild(mk('p', 'pc', 'Всего игроков ' + PL.total + ', в список загружаются последние ' + PL.list.length + '.'));
     c.appendChild(mk('p', 'pc', 'Дата — первый визит, который увидела статистика сайта. Страна определяется по IP при заходе в игру: хранится только код страны.'));
   }
