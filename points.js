@@ -41,7 +41,7 @@
 .pt-cf{margin:12px 0;padding:14px;border-radius:18px;background:#fff;text-align:center;font-weight:700}.pt-cf .r{display:flex;gap:8px;margin-top:10px}
 .pt-cf button,.pt-ok{flex:1;min-height:46px;border:0;border-radius:14px;font:800 15px Manrope,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
 .pt-cf .y,.pt-ok{background:#B5295C;color:#fff}.pt-cf .n{background:#FFE4EF;color:#B5295C}
-.pt-ok{display:flex;align-items:center;justify-content:center;width:100%;margin-top:10px;text-decoration:none}`;
+.pt-dbl{display:block;width:100%;margin-top:8px;min-height:44px;border:0;border-radius:14px;background:#F5B82E;color:#4A2A00;font:800 15px Manrope,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}.pt-dbl:disabled{opacity:.6}\n.pt-ok{display:flex;align-items:center;justify-content:center;width:100%;margin-top:10px;text-decoration:none}`;
     document.head.appendChild(s);
   }
 
@@ -106,6 +106,19 @@ ${msg ? `<p class="pt-note pt-warn">${esc(msg)}</p>` : ''}
   const _paint = paintChip;
   paintChip = function () { _paint(); const c = document.getElementById('ptsc'); if (c && P.data) c.textContent = P.data.balance; };
 
+  /* Реклама Adsgram (только в Telegram): удвоение очка за победу */
+  const BLOCK = '63168';
+  const inTg = () => { try { return !!(window.Profile && Profile.inTg && Profile.inTg()); } catch (e) { return false; } };
+  let adCtl = null;
+  const adLoad = () => new Promise(res => { if (window.Adsgram) return res(true); const sc = document.createElement('script'); sc.src = 'https://sad.adsgram.ai/js/sad.min.js'; sc.onload = () => res(!!window.Adsgram); sc.onerror = () => res(false); document.head.appendChild(sc); });
+  async function watch() {
+    if (!(await adLoad())) throw new Error('load');
+    adCtl = adCtl || window.Adsgram.init({ blockId: BLOCK });
+    const r = await adCtl.show();   /* Reward: успех только если реклама досмотрена; пропуск — ошибка */
+    if (r && r.done === false) throw new Error('skip');
+  }
+  const SKIP = { pair: 'С этим партнёром сегодня очки уже не начисляются (до 5 партий в сутки).', day: 'Дневной лимит очков достигнут: 10 в сутки.' };
+
   /* Строка с очками в окне конца партии (только игры с победой/поражением) */
   let lastLoad = 0;
   function resultLine() {
@@ -113,11 +126,27 @@ ${msg ? `<p class="pt-note pt-warn">${esc(msg)}</p>` : ''}
       const card = document.querySelector('.over .card, .over #ovc');
       if (!card || card.querySelector('.pt-res')) return;
       css();
-      const el = document.createElement('p'); el.className = 'pt-res'; el.style.cssText = 'margin:10px 0 0;font:700 14px Manrope,system-ui,sans-serif;color:#8A5570';
-      const fill = () => { if (P.data) el.innerHTML = '🪙 Очки: <b style="color:#B5295C">' + P.data.balance + '</b> · сегодня ' + P.data.today + ' / 10'; };
+      const el = document.createElement('div'); el.className = 'pt-res'; el.style.cssText = 'margin:10px 0 0;font:700 14px Manrope,system-ui,sans-serif;color:#8A5570';
+      let busy = false, msg = '';
+      const fill = () => {
+        if (!P.data) return; el.textContent = '';
+        const l = document.createElement('div'); l.innerHTML = '🪙 Очки: <b style="color:#B5295C">' + P.data.balance + '</b> · сегодня ' + P.data.today + ' / 10'; el.append(l);
+        const note = msg || (P.data.skip && SKIP[P.data.skip]);
+        if (note) { const n = document.createElement('div'); n.style.cssText = 'margin-top:4px;font-weight:600;font-size:13px;color:#B5295C'; n.textContent = note; el.append(n); }
+        if (P.data.dbl > 0 && inTg() && !msg) {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'pt-dbl'; b.disabled = busy; b.textContent = busy ? 'Подождите…' : '🎬 Удвоить очки за рекламу';
+          b.onclick = async () => {
+            busy = true; fill();
+            try { await watch(); const j = await call('/double'); if (j.ok) { P.data = j; paintChip(); msg = 'Очки удвоены ✓'; } else msg = j.error === 'cap' ? 'Дневной лимит очков достигнут.' : 'Не получилось начислить.'; }
+            catch (e) { msg = e && e.message === 'skip' ? 'Реклама не досмотрена, очки не удвоены.' : 'Реклама сейчас недоступна.'; }
+            busy = false; fill();
+          };
+          el.append(b);
+        }
+      };
       fill();
       const h = card.querySelector('h2'); h ? h.after(el) : card.prepend(el);
-      if (Date.now() - lastLoad > 4000) { lastLoad = Date.now(); setTimeout(() => P.load().then(fill), 1500); }
+      if (Date.now() - lastLoad > 4000) { lastLoad = Date.now(); [1500, 5000].forEach(t => setTimeout(() => P.load().then(fill), t)); }
     });
     mo.observe(document.body, { childList: true, subtree: true });
   }

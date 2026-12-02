@@ -84,10 +84,11 @@ async function fbUser(idToken) {
 /* Баланс хранится в базе: points/<uid> = { balance, cursor, day, dayGot, pair, from }.
    Worker дозачисляет в него новые партии из history/<uid> (t > cursor). Владелец может править balance в консоли Firebase. */
 const dayOf = t => new Date(t + 7200e3).toISOString().slice(0, 10);   /* сутки по Молдове (UTC+2) */
+const pub = ({ _day, _got, _raw, ...r }) => r;
 async function calcPoints(env, uid) {
   const [hist, meta] = await Promise.all([adminDb(env, 'history/' + uid), adminDb(env, 'points/' + uid)]);
   const m = meta || {}, from = Number(m.from) || 0;
-  let cursor = Number(m.cursor) || 0, balance = Math.max(0, Number(m.balance) || 0), day = m.day || '', dayGot = Number(m.dayGot) || 0, pair = m.pair && typeof m.pair === 'object' ? m.pair : {};
+  let cursor = Number(m.cursor) || 0, balance = Math.max(0, Number(m.balance) || 0), day = m.day || '', dayGot = Number(m.dayGot) || 0, pair = m.pair && typeof m.pair === 'object' ? m.pair : {}, dbl = Math.max(0, Number(m.dbl) || 0), skip = m.skip || null, lastWin = Number(m.lastWin) || 0;
   const fresh = Object.values(hist || {}).filter(h => h && h.opp && h.t && h.opp !== uid && h.t > cursor && h.t >= from).sort((x, y) => x.t - y.t);
   fresh.forEach(h => {
     const d = dayOf(h.t);
@@ -95,13 +96,14 @@ async function calcPoints(env, uid) {
     cursor = h.t;
     const v = h.res === 'win' ? 1 : h.res === 'loss' ? -1 : 0, key = String(h.opp).replace(/[.#$\[\]\/]/g, '_').slice(0, 40);
     pair[key] = (pair[key] || 0) + 1;
-    if (pair[key] > PAIR_CAP) return;
-    if (v > 0 && dayGot >= DAY_CAP) return;
-    dayGot += v; balance = Math.max(0, balance + v);
+    if (pair[key] > PAIR_CAP) { skip = { r: 'pair', t: Date.now() }; return; }
+    if (v > 0 && dayGot >= DAY_CAP) { skip = { r: 'day', t: Date.now() }; return; }
+    dayGot += v; balance = Math.max(0, balance + v); skip = null;
+    if (v > 0) { dbl = Math.min(3, dbl + 1); lastWin = Date.now(); }   /* победа даёт право один раз удвоить очко за рекламу (4 минуты) */
   });
-  if (fresh.length) await adminDb(env, 'points/' + uid, 'PATCH', { balance, cursor, day, dayGot, pair });
+  if (fresh.length) await adminDb(env, 'points/' + uid, 'PATCH', { balance, cursor, day, dayGot, pair, dbl, skip, lastWin });
   const today = day === dayOf(Date.now()) ? Math.max(0, dayGot) : 0;
-  return { balance, today, cap: DAY_CAP };
+  return { balance, today, cap: DAY_CAP, dbl: dbl > 0 && Date.now() - lastWin < 240e3 ? dbl : 0, _raw: dbl, skip: skip && Date.now() - skip.t < 180e3 ? skip.r : null, _day: day, _got: dayGot };
 }
 
 /* Токен для отправки push через Firebase Cloud Messaging (тот же сервисный аккаунт, другая область доступа). */
@@ -279,7 +281,7 @@ export default {
     }
 
     /* Очки игрока и заказ подарка. Подлинность — по токену входа Firebase. */
-    if (url.pathname === '/points' || url.pathname === '/order') {
+    if (url.pathname === '/points' || url.pathname === '/order' || url.pathname === '/double') {
       const origin = req.headers.get('origin') || '';
       const cors = { 'access-control-allow-origin': ORIGINS.includes(origin) ? origin : ORIGINS[0], 'access-control-allow-headers': 'content-type', 'vary': 'origin' };
       if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
@@ -290,11 +292,19 @@ export default {
       if (!u) return out(403, { error: 'auth' });
       const uid = u.localId;
       try {
-        if (url.pathname === '/points') return out(200, await calcPoints(env, uid));
+        if (url.pathname === '/points') return out(200, pub(await calcPoints(env, uid)));
+        if (url.pathname === '/double') {   /* ×2 за рекламу: +1 очко за каждую победу, один раз */
+          const pt = await calcPoints(env, uid);
+          if (pt.dbl < 1) return out(409, { error: 'none', ...pub(pt) });
+          if (pt.today >= DAY_CAP) return out(409, { error: 'cap', ...pub(pt) });
+          const today = dayOf(Date.now()), same = pt._day === today;
+          await adminDb(env, 'points/' + uid, 'PATCH', { balance: pt.balance + 1, dbl: pt._raw - 1, day: today, dayGot: (same ? pt._got : 0) + 1, ...(same ? {} : { pair: {} }) });
+          return out(200, pub(await calcPoints(env, uid)));
+        }
         const g = GIFTS[String(b.gift || '')];
         if (!g) return out(400, { error: 'gift' });
         const pt = await calcPoints(env, uid);
-        if (pt.balance < g.c) return out(409, { error: 'low', ...pt });
+        if (pt.balance < g.c) return out(409, { error: 'low', ...pub(pt) });
         await adminDb(env, 'points/' + uid + '/balance', 'PUT', pt.balance - g.c);
         const id = String(Date.now());
         const nm = String((await adminDb(env, 'users/' + uid + '/name')) || u.displayName || '').slice(0, 40);
@@ -303,7 +313,7 @@ export default {
           const tg = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ chat_id: env.OWNER_CHAT, text: `🎁 Заказ подарка №${id.slice(-6)}\n${g.n} · ${g.c} очков\nИгрок: ${nm || '—'}\nuid: ${uid}` }) }).catch(() => {});
         }
-        const after = await calcPoints(env, uid);
+        const after = pub(await calcPoints(env, uid));
         return out(200, { order: id.slice(-6), ...after });
       } catch (e) { return out(503, { error: 'db' }); }
     }
