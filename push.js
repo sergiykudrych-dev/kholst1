@@ -77,6 +77,8 @@ ${li(3, 'Нажмите <b>«Добавить»</b>')}</ol>
     if (isAndroid) return `<p class="pl">Иконка появится на экране телефона, игры откроются на весь экран.</p><ol>${li(1, 'Нажмите <b>⋮</b> в правом верхнем углу браузера')}${li(2, 'Выберите <b>«Установить приложение»</b> или <b>«Добавить на главный экран»</b>')}${li(3, 'Подтвердите')}</ol>`;
     return `<p class="pl">Сайт откроется отдельным окном, как программа.</p><ol>${li(1, 'В адресной строке нажмите значок <b>установки</b> (монитор со стрелкой)')}${li(2, 'Или меню браузера → <b>«Установить…»</b>')}</ol>`;
   }
+  /* Мы в Telegram? Не ждём, пока загрузится его скрипт: данные Telegram есть в адресе или в sessionStorage. */
+  function inTg() { try { if (window.Profile && Profile.inTg && Profile.inTg()) return true; } catch (e) {} try { return !!(window.Telegram && Telegram.WebApp && Telegram.WebApp.initData); } catch (e) { return false; } }
   Push.openInstall = function (forPush, notify) {
     if (!notify) ev('install_open', { dev: dev(), push: !!forPush });
     if (!dlg) {
@@ -93,7 +95,7 @@ ${li(3, 'Нажмите <b>«Добавить»</b>')}</ol>
     else dlg.innerHTML = x + (forPush ? '<h2>Уведомления</h2><p class="pl">🔔 На iPhone уведомления приходят, когда сайт установлен как приложение. Это займёт 10 секунд:</p>' + steps().replace(/^<p class="pl">.*?<\/p>/, '') + '<p class="pl" style="margin-top:12px">Потом откройте игру с иконки и нажмите 🔔 вверху.</p>' : '<h2>Как приложение</h2>' + steps());
     dlg.showModal(); try { document.activeElement.blur(); } catch (e) {}
   };
-  function paintInst() { let tg = false; try { tg = !!(window.Telegram && Telegram.WebApp && Telegram.WebApp.initData); } catch (e) {} if (instEl) instEl.hidden = standalone() || tg; }   /* в Telegram установка не нужна */
+  function paintInst() { const tg = inTg(); if (instEl) instEl.hidden = standalone() || tg; }   /* в Telegram установка не нужна */
   Push.installButton = function (el) {
     instEl = el; if (!el) return;
     el.onclick = () => Push.openInstall(); paintInst();
@@ -127,7 +129,7 @@ ${li(3, 'Нажмите <b>«Добавить»</b>')}</ol>
   }
   Push.state = function () {
     if (!VAPID()) return 'off';
-    try { if (window.Telegram && Telegram.WebApp && Telegram.WebApp.initData) return 'off'; } catch (e) {}   /* в Telegram уведомления приходят от бота — кнопка не нужна */
+    if (inTg()) return 'off';   /* в Telegram уведомления приходят от бота — кнопка не нужна */
     if (isIOS && !standalone()) return 'install';
     if (!canPush()) return 'nosupport';
     if (Notification.permission === 'denied') return 'denied';
