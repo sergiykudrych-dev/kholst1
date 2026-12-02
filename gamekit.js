@@ -60,7 +60,7 @@
     css() {
       if (document.getElementById('kl-css')) return;
       const s = document.createElement('style'); s.id = 'kl-css';
-      s.textContent = '#kl{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 62px);z-index:45;display:flex;align-items:center;gap:8px;max-width:calc(100% - 32px);padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 6px 18px -8px rgba(74,18,54,.45);font:700 13px Manrope,system-ui,sans-serif;color:#7A4260;pointer-events:none;animation:klf .25s ease;white-space:nowrap}' +
+      s.textContent = '#kl{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 55px);z-index:45;display:flex;align-items:center;gap:7px;max-width:calc(100% - 32px);padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 6px 18px -8px rgba(74,18,54,.45);font:700 12.5px Manrope,system-ui,sans-serif;color:#7A4260;pointer-events:none;animation:klf .25s ease;white-space:nowrap}' +
         '.kl-dot{flex:none;width:8px;height:8px;border-radius:50%;background:#C2185B;animation:kld 1.2s ease-in-out infinite}' +
         '.kl-pulse{animation:klp 1.6s ease-in-out infinite;background:#C2185B!important;color:#fff!important}' +
         '@keyframes klf{from{opacity:0}}@keyframes kld{50%{opacity:.25;transform:scale(.7)}}@keyframes klp{50%{box-shadow:0 0 0 8px rgba(194,24,91,.18)}}' +
