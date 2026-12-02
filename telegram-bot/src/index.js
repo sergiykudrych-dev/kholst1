@@ -318,6 +318,24 @@ export default {
       } catch (e) { return out(503, { error: 'db' }); }
     }
 
+    /* Журнал отправок для панели владельца: последние отправки и кому что дошло */
+    if (url.pathname === '/admin/sends') {
+      const origin = req.headers.get('origin') || '';
+      const cors = { 'access-control-allow-origin': ORIGINS.includes(origin) ? origin : ORIGINS[0], 'access-control-allow-headers': 'content-type', 'vary': 'origin' };
+      if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+      const reply = (code, body) => new Response(JSON.stringify(Object.assign({ ok: code === 200 }, body)), { status: code, headers: Object.assign({ 'content-type': 'application/json' }, cors) });
+      if (req.method !== 'POST') return reply(404, { error: 'off' });
+      let b = null; try { b = await req.json(); } catch (e) { return reply(400, { error: 'json' }); }
+      if (!b || !b.idToken) return reply(400, { error: 'args' });
+      try { const own = await fetch(DB + '/stats/total.json?auth=' + encodeURIComponent(b.idToken)); if (!own.ok) return reply(403, { error: 'owner only' }); } catch (e) { return reply(503, { error: 'check' }); }
+      try {
+        const all = (await adminDb(env, 'sends')) || {}, keys = Object.keys(all).sort();
+        keys.slice(0, Math.max(0, keys.length - 30)).forEach(k => { adminDb(env, 'sends/' + k, 'PUT', null).catch(() => {}); });   /* храним последние 30 */
+        const sends = keys.slice(-15).reverse().map(k => ({ sid: k, t: all[k].t || Number(k), title: all[k].title || '', text: all[k].text || '', r: all[k].r || {} }));
+        return reply(200, { sends });
+      } catch (e) { return reply(503, { error: 'db' }); }
+    }
+
     if (url.pathname === '/admin/reach' || url.pathname === '/admin/send') {
       const origin = req.headers.get('origin') || '';
       const cors = { 'access-control-allow-origin': ORIGINS.includes(origin) ? origin : ORIGINS[0], 'access-control-allow-headers': 'content-type', 'vary': 'origin' };
@@ -366,6 +384,13 @@ export default {
         } catch (e) { err = 'error'; }
         res.push({ uid, via: r.via, ok, err });
       }
+      /* журнал отправки: sends/<sid> — кому и чем ушло (для панели «Журнал отправок») */
+      const sid = /^\d{10,15}$/.test(String(b.sid || '')) ? String(b.sid) : String(Date.now());
+      try {
+        await adminDb(env, 'sends/' + sid, 'PATCH', { t: Number(sid), title, text });
+        const rr = {}; res.forEach(x => { rr[x.uid] = { v: x.via || 'none', ok: !!x.ok, e: x.err || null, at: Date.now() }; });
+        await adminDb(env, 'sends/' + sid + '/r', 'PATCH', rr);
+      } catch (e) {}
       return reply(200, { results: res });
     }
 

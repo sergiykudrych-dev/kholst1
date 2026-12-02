@@ -159,7 +159,7 @@ function fbTime(t) { const d = new Date(t), p = n => String(n).padStart(2, '0');
 
 /* ---------- Сообщения людям ---------- */
 const BOT_URL = (window.TG_AUTH_URL || '').replace(/\/auth$/, '');
-let MSG = { mode: 'today', people: null, all: null, sel: new Set(), q: '', reach: {}, busy: false, note: '', title: 'Twosome', text: '', link: '', sure: false };
+let MSG = { mode: 'today', people: null, all: null, sel: new Set(), q: '', reach: {}, busy: false, note: '', title: 'Twosome', text: '', link: '', sure: false, log: null, logOpen: null, logBusy: false };
 const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 async function msgPost(path, body) {
   const tok = await firebase.auth().currentUser.getIdToken();
@@ -188,17 +188,24 @@ async function msgReach() {
 }
 async function msgSend() {
   const t = msgTargets(); if (!t.length || !MSG.text.trim()) return;
+  const sid = Date.now();
   MSG.busy = true; MSG.sure = false; const sum = { telegram: 0, push: 0, fail: 0, none: 0 };
   try {
     for (let i = 0; i < t.length; i += 8) {
       MSG.note = 'Отправляем… ' + Math.min(i + 8, t.length) + ' из ' + t.length; renderMsg();
-      const r = await msgPost('/admin/send', { uids: t.slice(i, i + 8), title: MSG.title, text: MSG.text, link: MSG.link });
+      const r = await msgPost('/admin/send', { uids: t.slice(i, i + 8), title: MSG.title, text: MSG.text, link: MSG.link, sid: String(sid) });
       r.results.forEach(x => { MSG.reach[x.uid] = x.via || 'none'; if (x.ok) sum[x.via]++; else if (x.err === 'no channel') sum.none++; else sum.fail++; });
     }
     MSG.note = '✓ Готово. Telegram: ' + sum.telegram + ' · Push: ' + sum.push + ' · не дошло: ' + sum.fail + ' · нет канала: ' + sum.none;
-  } catch (e) { MSG.note = 'Ошибка отправки (' + e.message + '). Часть сообщений могла уйти.'; }
-  MSG.busy = false; renderMsg();
+  } catch (e) { MSG.note = 'Ошибка отправки (' + e.message + '). Часть сообщений могла уйти. Откройте «Журнал отправок» ниже, там видно, кому дошло.'; }
+  MSG.busy = false; MSG.log = null; renderMsg();
 }
+async function loadSendLog() {
+  MSG.logBusy = true; renderMsg();
+  try { const r = await msgPost('/admin/sends', {}); MSG.log = r.sends || []; } catch (e) { MSG.log = []; MSG.lognote = 'Не удалось загрузить (' + e.message + ')'; }
+  MSG.logBusy = false; renderMsg();
+}
+const errLabel = e => e === 'blocked' ? 'заблокировал бота' : e === 'no channel' ? 'нет канала' : e === 'expired' ? 'push устарел' : e ? 'ошибка (' + e + ')' : 'не дошло';
 const NL = { ru: { t: '', b: '' }, uk: { t: '', b: '' }, en: { t: '', b: '' } };
 let NEWSLIST = null, NEWSSURE = false, NEWSNOTE = '';
 async function loadNews() { try { const sn = await firebase.database().ref('news').once('value'); const v = sn.val() || {}; NEWSLIST = Object.keys(v).map(k => ({ id: k, d: v[k].d || '', t: v[k].t || '', b: v[k].b || '' })).sort((a, b) => b.id - a.id); } catch (e) { NEWSLIST = []; } }
@@ -240,6 +247,25 @@ async function renderMsg() {
   c2.appendChild(sb); if (MSG.note) c2.appendChild(mk('p', 'pc', MSG.note));
   c2.appendChild(mk('p', 'pc', 'Сообщения уходят только тем, у кого есть связь: вошёл через Telegram (бот напишет сам) или включил уведомления на сайте. Не злоупотребляйте: людям это приходит на телефон.'));
   box.appendChild(c2);
+  /* Журнал отправок: кому дошло, кому нет */
+  const c5 = mk('div', 'card'); c5.appendChild(mk('span', 'ct', '📋 Журнал отправок'));
+  const nameOf = u => { const p = (MSG.people || []).find(x => x.u === u); return p && p.n ? p.n : 'без имени · ' + u.slice(-4); };
+  const lb = mk('button', 'lk', MSG.log ? 'Обновить журнал' : 'Показать журнал'); lb.type = 'button'; lb.disabled = MSG.logBusy; lb.onclick = loadSendLog; c5.appendChild(lb);
+  if (MSG.lognote) c5.appendChild(mk('p', 'pc', MSG.lognote));
+  if (MSG.log && !MSG.log.length && !MSG.lognote) c5.appendChild(mk('p', 'pc', 'Пока нет записей. Журнал ведётся с этой версии: новые отправки появятся здесь.'));
+  (MSG.log || []).forEach(sd => {
+    const ids = Object.keys(sd.r), ok = ids.filter(u => sd.r[u].ok), bad = ids.filter(u => !sd.r[u].ok && sd.r[u].e !== 'no channel'), none = ids.filter(u => sd.r[u].e === 'no channel');
+    const d = new Date(sd.t), when = d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    const open = MSG.logOpen === sd.sid, row = mk('button', 'lk', when + ' · ' + (sd.title || 'Twosome') + ' — ✓ ' + ok.length + ' · ✗ ' + bad.length + ' · нет канала ' + none.length); row.type = 'button'; row.onclick = () => { MSG.logOpen = open ? null : sd.sid; renderMsg(); }; c5.appendChild(row);
+    if (open) {
+      const w = mk('div', 'plw');
+      if (sd.text) w.appendChild(mk('p', 'pc', sd.text.slice(0, 200)));
+      [['✓ Дошло', ok], ['✗ Не дошло', bad]].forEach(([h, arr]) => { if (!arr.length) return; w.appendChild(mk('p', 'pc', h + ' (' + arr.length + ')')); arr.forEach(u => { const x = sd.r[u]; const pr = mk('div', 'pl'); pr.append(mk('b', '', nameOf(u)), mk('span', 'bd' + (x.ok ? '' : ' no'), x.ok ? viaLabel(x.v) : errLabel(x.e))); w.appendChild(pr); }); });
+      if (none.length) w.appendChild(mk('p', 'pc', 'Без канала связи: ' + none.length + ' (бот не может им написать, push не включён).'));
+      c5.appendChild(w);
+    }
+  });
+  box.appendChild(c5);
   /* Очки: начислить выбранным (только режим «Выбрать») */
   const c4 = mk('div', 'card'); c4.appendChild(mk('span', 'ct', '🪙 Очки'));
   const pi = mk('input'); pi.id = 'pp'; pi.type = 'number'; pi.inputMode = 'numeric'; pi.placeholder = 'Сколько (минус — списать)'; pi.value = MSG.pts || ''; pi.oninput = () => { MSG.pts = pi.value; MSG.psure = false; pbtn.textContent = ptxt(); pbtn.disabled = pdis(); };
