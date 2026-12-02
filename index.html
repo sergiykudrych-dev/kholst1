@@ -2,7 +2,7 @@
 <html lang="ru" class="dark">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=9"></script>
+<script src="i18n.js?v=10"></script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -164,6 +164,7 @@ h1{font:800 clamp(40px,12.5vw,58px)/1.02 Manrope,system-ui,sans-serif;letter-spa
 .mback{position:fixed;inset:0;z-index:29;background:rgba(40,0,30,.35);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}.mback[hidden],.menu[hidden]{display:none}
 .menu{position:fixed;z-index:30;left:max(12px,env(safe-area-inset-left));top:calc(max(12px,env(safe-area-inset-top)) + 54px);width:min(300px,calc(100vw - 24px));max-height:calc(100svh - 90px);overflow:auto;padding:8px;border-radius:22px;background:#fff;box-shadow:0 22px 50px -14px rgba(20,0,30,.7);animation:mpop .16s ease;transform-origin:top left}
 .menu:focus{outline:none}
+.ldg{border:0;padding:22px 26px;border-radius:22px;background:#fff;box-shadow:0 18px 50px -8px rgba(74,18,54,.5);text-align:center;font:700 15px Manrope,sans-serif;color:#4A1236;max-width:80vw}.ldg::backdrop{background:rgba(74,18,54,.35)}.ldg i{display:block;width:34px;height:34px;margin:0 auto 12px;border:4px solid #F3C6D8;border-top-color:#C2185B;border-radius:50%;animation:ldsp .8s linear infinite}@keyframes ldsp{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.ldg i{animation-duration:2s}}
 @keyframes mpop{from{opacity:0;transform:translateY(-6px) scale(.97)}}
 .mrow,#menu #bell.notibtn{position:relative;display:flex;align-items:center;gap:12px;width:100%;height:auto;min-height:50px;padding:10px 12px;border:0;border-radius:14px;background:none;color:#4A1236;font:700 16px Manrope,system-ui,sans-serif;text-align:left;cursor:pointer;box-shadow:none;touch-action:manipulation}
 #menu #bell[hidden],.mrow[hidden]{display:none!important}
@@ -344,13 +345,19 @@ const showRoom = (page, code) => {
   $('#hint').hidden = location.protocol !== 'file:';
   dlg.showModal(); try { document.activeElement.blur(); } catch (e) {}
 };
+/* Загрузка: показываем крутилку, пока отправляем приглашение и открываем игру (диалог, чтобы лежал поверх остальных окон) */
+const Busy = (() => { let d = null; return {
+  show(t) { if (!d) { d = document.createElement('dialog'); d.className = 'ldg'; d.setAttribute('role', 'status'); d.addEventListener('cancel', e => e.preventDefault()); d.innerHTML = '<i aria-hidden="true"></i><span></span>'; document.body.appendChild(d); }
+    d.lastChild.textContent = (window.T ? T(t) : t); if (!d.open) { try { d.showModal(); } catch (e) {} } },
+  hide() { if (d && d.open) d.close(); } }; })();
 const open = page => {
   if (window.Track) Track.event('room_created', { game: page.replace(/\.html$/, '') });
   const code = [...crypto.getRandomValues(new Uint8Array(10))].map(n => 'abcdefghijkmnpqrstuvwxyz23456789'[n % 32]).join('');
   if (window.Friends && Friends.target()) {
+    Busy.show('Отправляем приглашение…');
     Friends.sendInvite(page, code).then(
-      () => { Friends.clearTarget(); location.href = new URL(page + '#room=' + code + '&host=1', location.href).href; },
-      () => { Friends.clearTarget(); Friends.toast('Не удалось отправить приглашение, отправьте ссылку вручную'); showRoom(page, code); });
+      () => { Friends.clearTarget(); location.href = new URL(page + '#room=' + code + '&host=1', location.href).href; setTimeout(Busy.hide, 8000); },
+      () => { Busy.hide(); Friends.clearTarget(); Friends.toast('Не удалось отправить приглашение, отправьте ссылку вручную'); showRoom(page, code); });
     return;
   }
   showRoom(page, code);
@@ -488,10 +495,10 @@ $('#rfr').onclick = e => {
   const bb = e.target.closest('button[data-bot]');
   if (bb) { if (window.Track) Track.event('bot_game', { game: roomPage.replace(/\.html$/, '') }); location.href = BOTS[roomPage]; return; }
   const b = e.target.closest('button[data-u]'); if (!b) return;
-  b.disabled = true;
+  b.disabled = true; Busy.show('Отправляем приглашение…');
   Friends.inviteTo(b.dataset.u, roomPage, roomCode).then(
-    () => markPub().then(() => { location.href = new URL(roomPage + '#room=' + roomCode + '&host=1', location.href).href; }),
-    () => { b.disabled = false; Friends.toast('Не удалось отправить, попробуйте ссылкой'); });
+    () => markPub().then(() => { location.href = new URL(roomPage + '#room=' + roomCode + '&host=1', location.href).href; setTimeout(Busy.hide, 8000); }),
+    () => { Busy.hide(); b.disabled = false; Friends.toast('Не удалось отправить, попробуйте ссылкой'); });
 };
 Push.installButton($('#inst'));
 Push.bellButton($('#bell'));

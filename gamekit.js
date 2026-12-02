@@ -26,8 +26,8 @@
       const skipKey = 'kh_lobby_' + p.room;
       let skipped = false; try { skipped = sessionStorage.getItem(skipKey) === '1'; } catch (e) {}
       const inv = document.getElementById('inv');
-      if (inv) inv.classList.toggle('kl-pulse', !!alone && skipped);
-      if (!alone || skipped) { if (card) card.remove(); clearTimeout(K._lt); K._lt = 0; return; }
+      if (inv) inv.classList.toggle('kl-pulse', !!alone);
+      if (!alone) { if (card) card.remove(); clearTimeout(K._lt); K._lt = 0; return; }
       if (card || K._lt) return;
       /* ждём, пока подгрузится список игроков, чтобы карточка не мигала у пары, которая уже вместе */
       K._lt = setTimeout(() => {
@@ -38,16 +38,11 @@
         K.css();
         const rec0 = rec(3 - P().me), wasHere = !!(rec0 && rec0.left);
         const pub = !wasHere && P().me === 1 && P().pub && Date.now() - (P().pub.t || 0) < (P().openTTL || 9e5);
-        const c = document.createElement('div'); c.id = 'kl';
-        c.innerHTML = '<div class="kl-card" role="dialog" aria-live="polite">' +
-          '<div class="kl-ic">' + (pub ? '🌍' : '💌') + '</div>' +
-          (pub ? '<h2>Комната открыта — ждём игрока</h2><p>Её видно в «Открытых комнатах» 15 минут. Зайдёт любой желающий, а можно позвать и своего:</p>' : wasHere
-            ? '<h2><span data-noi18n>' + esc((rec0.avatar ? rec0.avatar + ' ' : '') + (rec0.name || '')) + '</span> <span>вышел(а) из игры</span></h2><p>Отправьте приглашение ещё раз, чтобы продолжить</p>'
-            : '<h2>В комнате пока только вы 💗</h2><p>Отправьте ссылку партнёру — игра начнётся, как только он её откроет</p>') +
-          '<button class="kl-go" type="button">Отправить приглашение</button>' +
-          '<button class="kl-skip" type="button">Осмотрюсь пока</button></div>';
-        c.querySelector('.kl-go').onclick = () => { try { window.Track && Track.event('lobby_invite'); } catch (e) {} K.share(); };
-        c.querySelector('.kl-skip').onclick = () => { try { sessionStorage.setItem(skipKey, '1'); } catch (e) {} c.remove(); K.lobby(); };
+        const c = document.createElement('div'); c.id = 'kl'; c.setAttribute('role', 'status'); c.setAttribute('aria-live', 'polite');
+        c.innerHTML = '<span class="kl-dot" aria-hidden="true"></span>' +
+          (pub ? '<span>Комната открыта — ждём игрока</span>' : wasHere
+            ? '<span data-noi18n>' + esc((rec0.avatar ? rec0.avatar + ' ' : '') + (rec0.name || '')) + '</span> <span>вышел(а) из игры</span>'
+            : '<span>Ждём второго партнёра</span>');
         document.body.appendChild(c);
       }, 1500);
     },
@@ -65,14 +60,11 @@
     css() {
       if (document.getElementById('kl-css')) return;
       const s = document.createElement('style'); s.id = 'kl-css';
-      s.textContent = '#kl{position:fixed;left:0;right:0;bottom:0;top:calc(max(10px,env(safe-area-inset-top)) + 54px);z-index:45;display:grid;place-items:center;padding:20px 20px 60px;background:none;pointer-events:none;animation:klf .25s ease}' +
-        '.kl-card{pointer-events:auto;width:100%;max-width:380px;padding:26px 22px 16px;border-radius:30px;background:#fff;text-align:center;box-shadow:0 0 0 1px rgba(194,24,91,.08),0 18px 50px -6px rgba(74,18,54,.45);font-family:Manrope,system-ui,sans-serif;color:#4A1236;animation:klu .35s cubic-bezier(.2,.8,.3,1.2)}' +
-        '.kl-ic{font-size:46px;line-height:1;margin-bottom:10px}.kl-card h2{margin:0 0 8px;font-size:22px;line-height:1.2;font-weight:800}.kl-card p{margin:0 0 18px;font-size:15px;line-height:1.4;color:#7A4260}' +
-        '.kl-go{display:block;width:100%;border:0;border-radius:18px;padding:16px;background:#C2185B;color:#fff;font:800 17px Manrope,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 24px -8px rgba(194,24,91,.7)}' +
-        '.kl-skip{margin-top:8px;border:0;background:none;padding:10px;color:#9B6A84;font:600 14px Manrope,system-ui,sans-serif;cursor:pointer}' +
+      s.textContent = '#kl{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 62px);z-index:45;display:flex;align-items:center;gap:8px;max-width:calc(100% - 32px);padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 6px 18px -8px rgba(74,18,54,.45);font:700 13px Manrope,system-ui,sans-serif;color:#7A4260;pointer-events:none;animation:klf .25s ease;white-space:nowrap}' +
+        '.kl-dot{flex:none;width:8px;height:8px;border-radius:50%;background:#C2185B;animation:kld 1.2s ease-in-out infinite}' +
         '.kl-pulse{animation:klp 1.6s ease-in-out infinite;background:#C2185B!important;color:#fff!important}' +
-        '@keyframes klf{from{opacity:0}}@keyframes klu{from{opacity:0;transform:translateY(16px) scale(.96)}}@keyframes klp{50%{box-shadow:0 0 0 8px rgba(194,24,91,.18)}}' +
-        '@media (prefers-reduced-motion:reduce){#kl,.kl-card,.kl-pulse{animation:none}}';
+        '@keyframes klf{from{opacity:0}}@keyframes kld{50%{opacity:.25;transform:scale(.7)}}@keyframes klp{50%{box-shadow:0 0 0 8px rgba(194,24,91,.18)}}' +
+        '@media (prefers-reduced-motion:reduce){#kl,.kl-dot,.kl-pulse{animation:none}}';
       document.head.appendChild(s);
     },
     attach() {
