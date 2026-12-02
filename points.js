@@ -41,7 +41,7 @@
 .pt-cf{margin:12px 0;padding:14px;border-radius:18px;background:#fff;text-align:center;font-weight:700}.pt-cf .r{display:flex;gap:8px;margin-top:10px}
 .pt-cf button,.pt-ok{flex:1;min-height:46px;border:0;border-radius:14px;font:800 15px Manrope,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
 .pt-cf .y,.pt-ok{background:#B5295C;color:#fff}.pt-cf .n{background:#FFE4EF;color:#B5295C}
-.pt-dbl{display:block;width:100%;margin-top:8px;min-height:44px;border:0;border-radius:14px;background:#F5B82E;color:#4A2A00;font:800 15px Manrope,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}.pt-dbl:disabled{opacity:.6}\n.pt-ok{display:flex;align-items:center;justify-content:center;width:100%;margin-top:10px;text-decoration:none}`;
+.pt-dbl{display:block;width:100%;margin-top:8px;min-height:44px;border:0;border-radius:14px;background:#F5B82E;color:#4A2A00;font:800 15px Manrope,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}.pt-dbl:disabled{opacity:.6}.pt-dbl.wait:disabled{background:#D9CBD2;color:#8A7580;opacity:1}\n.pt-ok{display:flex;align-items:center;justify-content:center;width:100%;margin-top:10px;text-decoration:none}`;
     document.head.appendChild(s);
   }
 
@@ -129,13 +129,16 @@ ${msg ? `<p class="pt-note pt-warn">${esc(msg)}</p>` : ''}
       if (!card || card.querySelector('.pt-res')) return;
       css();
       const el = document.createElement('div'); el.className = 'pt-res'; el.style.cssText = 'margin:10px 0 0;font:700 14px Manrope,system-ui,sans-serif;color:#8A5570';
-      let busy = false, msg = '';
+      let busy = false, msg = ''; const t0 = Date.now();
       const fill = () => {
         if (!P.data) return; el.textContent = '';
         const l = document.createElement('div'); const T = window.T || (x => x); l.innerHTML = '🪙 ' + T('Очки') + ': <b style="color:#B5295C">' + P.data.balance + '</b> · ' + T('сегодня') + ' ' + P.data.today + ' / 10'; el.append(l);
         const note = msg || (P.data.skip && SKIP[P.data.skip]);
         if (note) { const n = document.createElement('div'); n.style.cssText = 'margin-top:4px;font-weight:600;font-size:13px;color:#B5295C'; n.textContent = note; el.append(n); }
-        if (P.data.dbl > 0 && inTg() && !msg) {
+        const fresh = Date.now() - lastResAt < 20000, winNow = fresh && lastRes === 'win', notWin = fresh && lastRes && lastRes !== 'win', waiting = winNow && !(P.data.dbl > 0) && !P.data.skip && Date.now() - t0 < 8000;
+        if (inTg() && !msg && waiting) {
+          const w = document.createElement('button'); w.type = 'button'; w.className = 'pt-dbl wait'; w.disabled = true; w.textContent = '🎬 Удвоить очки за рекламу'; el.append(w);
+        } else if (P.data.dbl > 0 && inTg() && !msg && !notWin) {
           const b = document.createElement('button'); b.type = 'button'; b.className = 'pt-dbl'; b.disabled = busy; b.textContent = busy ? 'Подождите…' : '🎬 Удвоить очки за рекламу';
           b.onclick = async () => {
             busy = true; fill();
@@ -148,10 +151,16 @@ ${msg ? `<p class="pt-note pt-warn">${esc(msg)}</p>` : ''}
       };
       fill();
       const h = card.querySelector('h2'); h ? h.after(el) : card.prepend(el);
-      if (Date.now() - lastLoad > 4000) { lastLoad = Date.now(); [1500, 5000].forEach(t => setTimeout(() => P.load().then(fill), t)); }
+      refill = fill;
+      if (Date.now() - lastLoad > 4000) { lastLoad = Date.now();
+        let k = 0; const poll = () => { if (!el.isConnected || ++k > 12) { fill(); return; } P.load().then(() => { fill(); if (!(P.data && (P.data.dbl > 0 || P.data.skip)) && Date.now() - t0 < 8500) setTimeout(poll, 700); else fill(); }); };
+        setTimeout(poll, 700); setTimeout(fill, 8100); }
     });
     mo.observe(document.body, { childList: true, subtree: true });
   }
+  /* Результат партии (win/draw/loss) узнаём в момент записи в историю: по нему решаем, нужна ли кнопка ×2 */
+  let lastRes = null, lastResAt = 0, refill = null;
+  (function hook(n) { const Pf = window.Profile; if (Pf && Pf.record && !Pf.record._pt) { const o = Pf.record; Pf.record = function (g, st, r) { lastRes = r; lastResAt = Date.now(); try { refill && refill(); } catch (e) {} return o.apply(this, arguments); }; Pf.record._pt = 1; } else if (!Pf && n < 40) setTimeout(() => hook(n + 1), 250); })(0);
   const mode = document.currentScript && document.currentScript.dataset.mode;
   const start = () => { if (mode === 'game') { resultLine(); P.load(); } else addRow(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
