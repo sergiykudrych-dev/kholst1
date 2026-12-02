@@ -132,7 +132,7 @@ ${msg ? `<p class="pt-note pt-warn">${esc(msg)}</p>` : ''}
       let busy = false, msg = '';
       const fill = () => {
         if (!P.data) return; el.textContent = '';
-        const l = document.createElement('div'); l.innerHTML = '🪙 Очки: <b style="color:#B5295C">' + P.data.balance + '</b> · сегодня ' + P.data.today + ' / 10'; el.append(l);
+        const l = document.createElement('div'); const T = window.T || (x => x); l.innerHTML = '🪙 ' + T('Очки') + ': <b style="color:#B5295C">' + P.data.balance + '</b> · ' + T('сегодня') + ' ' + P.data.today + ' / 10'; el.append(l);
         const note = msg || (P.data.skip && SKIP[P.data.skip]);
         if (note) { const n = document.createElement('div'); n.style.cssText = 'margin-top:4px;font-weight:600;font-size:13px;color:#B5295C'; n.textContent = note; el.append(n); }
         if (P.data.dbl > 0 && inTg() && !msg) {
