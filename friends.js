@@ -70,7 +70,7 @@
 
   function badge() {
     const n = Object.keys(list).filter(u => list[u].status === 'in').length;
-    const b = $('#fr'); if (b) { b.textContent = '👥 Друзья'; if (n) { const i = document.createElement('i'); i.className = 'bdg'; i.textContent = n; b.appendChild(i); } }
+    const b = $('#frn'); if (b) { b.hidden = !n; b.textContent = n > 9 ? '9+' : n; }
   }
 
   function banner(key, v, ref) {
