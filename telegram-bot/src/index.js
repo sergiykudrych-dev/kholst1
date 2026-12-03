@@ -297,6 +297,18 @@ export default {
         const cc = String((req.cf && req.cf.country) || '').toUpperCase();
         if (url.pathname === '/points' && /^[A-Z]{2}$/.test(cc) && ctx && seenCC.get(uid) !== cc) { seenCC.set(uid, cc); ctx.waitUntil(adminDb(env, 'players/' + uid, 'PATCH', { country: cc, seen: Date.now() }).catch(() => {})); }
       } catch (e) {}
+      /* Откуда пришёл игрок (src — первый заход, короткая метка вроде vk / tg / c_название) и где играет (tg — в Telegram, web — на сайте): тоже для раздела «Игроки» */
+      try {
+        if (url.pathname === '/points' && ctx) {
+          const src = /^[a-z0-9][a-z0-9_.:\-]{0,39}$/.test(String(b.src || '')) ? String(b.src) : '', ch = b.ch === 'tg' ? 'tg' : b.ch === 'web' ? 'web' : '';
+          const key = uid + '|' + src + '|' + ch;
+          if ((src || ch) && seenCC.get('s:' + uid) !== key) {
+            seenCC.set('s:' + uid, key);
+            const patch = {}; if (src) patch.src = src; if (ch) patch[ch] = Date.now();
+            ctx.waitUntil(adminDb(env, 'players/' + uid, 'PATCH', patch).catch(() => {}));
+          }
+        }
+      } catch (e) {}
       try {
         if (url.pathname === '/points') return out(200, pub(await calcPoints(env, uid)));
         if (url.pathname === '/double') {   /* ×2 за рекламу: +1 очко за каждую победу, один раз */
@@ -342,6 +354,7 @@ export default {
         const rows = [...ids].filter(u => /^[\w-]{3,60}$/.test(u)).map(u => ({
           u, n: (users[u] && users[u].name) || null, c: (users[u] && users[u].code) || null,
           cc: (players[u] && players[u].country) || null, f: first[u] || null,
+          s: (players[u] && players[u].src) || null, tg: !!((players[u] && players[u].tg) || /^tg_\d/.test(u)), web: !!(players[u] && players[u].web),
           b: (points[u] && Number(points[u].balance)) || 0 }));
         rows.sort((a, c) => (c.f || '').localeCompare(a.f || '') || c.b - a.b);
         return reply(200, { total: rows.length, players: rows.slice(0, 500) });

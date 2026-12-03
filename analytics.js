@@ -134,18 +134,35 @@
    только числа по дням (сколько людей, откуда пришли), без имён, почт, кодов комнат и без передачи третьим лицам. */
 (function () {
   'use strict';
-  const MAP = [[/threads\./, 'th'], [/instagram\./, 'ig'], [/tiktok\./, 'tt'], [/google\.|googlequicksearch/, 'google'], [/facebook\.|fb\./, 'fb'], [/t\.me|telegram/, 'tg'], [/vk\.com/, 'vk'], [/bing\.|yandex\.|duckduckgo/, 'search']];
+  const MAP = [[/threads\./, 'th'], [/instagram\./, 'ig'], [/tiktok\./, 'tt'], [/google\.|googlequicksearch/, 'google'], [/facebook\.|fb\./, 'fb'], [/t\.me|telegram/, 'tg'], [/vk\.(com|ru)/, 'vk'], [/bing\.|yandex\.|duckduckgo/, 'search']];
+  function inTg() { try { return !!(window.Telegram && Telegram.WebApp && Telegram.WebApp.initData) || /tgWebApp(Data|Platform|Version)=/.test(location.hash) || !!sessionStorage.getItem('kh_tg'); } catch (e) { return false; } }
   function src() {
     try {
       const f = new URLSearchParams(location.search).get('from');
       if (/^(ig|th|tt|tg)$/.test(f || '')) return f;
       if (/^[a-z0-9][a-z0-9_-]{1,23}$/.test(f || '')) return 'c_' + f;   /* рекламная ссылка из панели: ?from=название */
     } catch (e) {}
+    if (inTg()) return 'tg';   /* открыто как мини-приложение Telegram: у него нет referrer, раньше это считалось «напрямую» */
     let r = ''; try { r = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
     if (!r || r === location.hostname) return 'direct';
     for (const [re, k] of MAP) if (re.test(r)) return k;
     return 'other';
   }
+  /* Первый источник игрока: запоминаем один раз на устройстве (kh_src) и отправляем серверу вместе с очками — виден в панели в разделе «Игроки».
+     Только короткая метка (vk, tg, google_ads, c_название…), без адресов и без переписки. */
+  function first() {
+    try {
+      let s = localStorage.getItem('kh_src'); if (s && !(s === 'direct' && inTg())) return s;   /* «direct» у человека из Telegram — старая ошибка, исправляем на tg */
+      const q = new URLSearchParams(location.search); let v = '';
+      const u = q.get('utm_source'); if (u) v = 'u_' + u;
+      if (!v && q.get('gclid')) v = 'google_ads';
+      if (!v) { const sp = (window.Telegram && Telegram.WebApp && Telegram.WebApp.initDataUnsafe && Telegram.WebApp.initDataUnsafe.start_param) || q.get('tgWebAppStartParam') || (function () { try { return new URLSearchParams(location.hash.slice(1)).get('tgWebAppStartParam') || ''; } catch (e) { return ''; } })(); if (sp) v = 'tgapp_' + sp; }
+      if (!v) { v = src(); if (v === 'other') { try { v = new URL(document.referrer).hostname.replace(/^www\./, ''); } catch (e) {} } }
+      s = String(v || 'direct').toLowerCase().replace(/[^a-z0-9_.:\-]/g, '').replace(/^[^a-z0-9]+/, '').slice(0, 40) || 'direct';
+      localStorage.setItem('kh_src', s); return s;
+    } catch (e) { return ''; }
+  }
+  window.KhSrc = first; first();
   async function count() {
     if (/panel\.html$/.test(location.pathname)) return;
     /* свои заходы не считаем: ?me=1 включает исключение на этом устройстве, ?me=0 выключает; где открывалась панель — тоже не считаем */

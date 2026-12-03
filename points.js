@@ -12,7 +12,9 @@
     await Profile.init();
     const u = firebase.auth().currentUser; if (!u) throw new Error('auth');
     const idToken = await u.getIdToken();
-    const r = await fetch(BASE + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ idToken }, body || {})) });
+    let meta = {};
+    if (path === '/points') { try { meta = { src: window.KhSrc ? window.KhSrc() : '', ch: Profile.inTg && Profile.inTg() ? 'tg' : 'web' }; } catch (e) {} }
+    const r = await fetch(BASE + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ idToken }, meta, body || {})) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok && !j.error) j.error = 'http';
     return j;

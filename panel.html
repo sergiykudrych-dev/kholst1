@@ -76,6 +76,12 @@ button.go{width:100%;padding:15px;border:0;border-radius:16px;background:var(--r
 .bd{flex:none;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:800;background:#F7D3E0;color:var(--deep)}.bd.no{background:#eee;color:#888}
 .sendb{min-height:50px;border:0;border-radius:14px;background:var(--rose);color:#fff;font:800 16px Manrope,system-ui,sans-serif;cursor:pointer}.sendb:disabled{opacity:.5}
 .lk{min-height:44px;border:1.5px solid var(--rose);border-radius:12px;background:#fff;color:var(--rose);font:700 14px Manrope,system-ui,sans-serif;cursor:pointer}
+.plt{overflow:auto;-webkit-overflow-scrolling:touch;max-height:68vh;margin-top:8px;border:1px solid #F3D5E1;border-radius:14px;background:#fff}
+.plr{display:grid;grid-template-columns:170px 84px 150px 150px 130px 92px 56px 52px;align-items:center;gap:8px;min-width:900px;padding:6px 10px;border-top:1px solid #F3D5E1;font-size:14px;white-space:nowrap}
+.plr>span{overflow:hidden;text-overflow:ellipsis}.plr .pn{font-weight:800}.plr .pb{font-weight:800;color:var(--deep);text-align:right}.plr.sel{background:#FFE3EE}
+.plh{position:sticky;top:0;z-index:1;border-top:0;background:#FBE3EC;font-size:12px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
+.plm{width:40px;height:36px;border:1.5px solid var(--rose);border-radius:10px;background:#fff;color:var(--rose);font-size:17px;cursor:pointer}
+.plc{margin-top:10px;padding:12px;border-radius:14px;background:#FFE3EE}.plc b{display:block}.plc small{display:block;margin:2px 0 6px;color:var(--mute)}
 </style>
 <link rel="stylesheet" href="bg.css?v=4">
 </head>
@@ -83,15 +89,16 @@ button.go{width:100%;padding:15px;border:0;border-radius:16px;background:var(--r
 <main>
 <a class="back" href="index.html">← На сайт</a>
 <h1>Панель владельца</h1>
-<p class="sub" style="margin-bottom:10px"><a href="activity.html" style="color:var(--deep);font-weight:800">Журнал действий →</a> &nbsp; <a href="clear.html" style="color:#b00020;font-weight:800">Очистка данных →</a></p>
 <div class="hd"><p class="sub" id="sub">Сколько людей играет и во что</p><button type="button" class="rf" id="rf" hidden>↻ Обновить</button></div>
-<div id="tabs" class="tabs" role="tablist" hidden><button type="button" role="tab" data-t="main" aria-selected="true" class="on">Главное</button><button type="button" role="tab" data-t="stats" aria-selected="false">Статистика</button><button type="button" role="tab" data-t="games" aria-selected="false">Игры</button><button type="button" role="tab" data-t="ads" aria-selected="false">Реклама</button><button type="button" role="tab" data-t="players" aria-selected="false">Игроки</button><button type="button" role="tab" data-t="msg" aria-selected="false">Сообщения</button><button type="button" role="tab" data-t="news" aria-selected="false">🔔 Новости</button><button type="button" role="tab" data-t="fb" aria-selected="false">Отзывы<span id="fbbadge" hidden style="margin-left:5px;padding:1px 7px;border-radius:99px;background:#C2185B;color:#fff;font-size:12px"></span></button></div>
+<div id="tabs" class="tabs" role="tablist" hidden><button type="button" role="tab" data-t="main" aria-selected="true" class="on">Главное</button><button type="button" role="tab" data-t="stats" aria-selected="false">Статистика</button><button type="button" role="tab" data-t="games" aria-selected="false">Игры</button><button type="button" role="tab" data-t="ads" aria-selected="false">Реклама</button><button type="button" role="tab" data-t="players" aria-selected="false">Игроки</button><button type="button" role="tab" data-t="msg" aria-selected="false">Сообщения</button><button type="button" role="tab" data-t="news" aria-selected="false">🔔 Новости</button><button type="button" role="tab" data-t="log" aria-selected="false">Журнал</button><button type="button" role="tab" data-t="clr" aria-selected="false">Очистка</button><button type="button" role="tab" data-t="fb" aria-selected="false">Отзывы<span id="fbbadge" hidden style="margin-left:5px;padding:1px 7px;border-radius:99px;background:#C2185B;color:#fff;font-size:12px"></span></button></div>
 <div id="out" class="pane"><div class="msg">Загружаем…</div></div>
 <div id="p-stats" class="pane" hidden></div>
 <div id="p-fb" class="pane" hidden></div>
 <div id="p-msg" class="pane" hidden></div>
 <div id="p-players" class="pane" hidden></div>
 <div id="p-news" class="pane" hidden></div>
+<div id="p-log" class="pane" hidden></div>
+<div id="p-clr" class="pane" hidden></div>
 <div id="p-games" class="pane" hidden></div>
 <div id="p-ads" class="pane" hidden><div id="partner"></div><div id="links"></div><div id="adm"></div></div>
 <p class="note" id="ver"></p>
@@ -144,12 +151,21 @@ async function resetCounters() {
 let ST_RANGE = 'today', SRC_RANGE = 'week', GAME_RANGE = 'month', PR_RANGE = 'week', SHOW_ALL = false, TAB = 'main';
 try { TAB = localStorage.getItem('kh_tab') || 'main'; } catch (e) {}
 function showTab(t) {
-  if (!['main', 'stats', 'games', 'ads', 'fb', 'msg', 'news', 'players'].includes(t)) t = 'main';
+  if (!['main', 'stats', 'games', 'ads', 'fb', 'msg', 'news', 'players', 'log', 'clr'].includes(t)) t = 'main';
   TAB = t; try { localStorage.setItem('kh_tab', t); } catch (e) {}
   document.querySelectorAll('#tabs button').forEach(b => { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
-  $('#out').hidden = t !== 'main'; $('#p-stats').hidden = t !== 'stats'; $('#p-fb').hidden = t !== 'fb'; if (t === 'fb') loadFb(); $('#p-games').hidden = t !== 'games'; $('#p-ads').hidden = t !== 'ads'; $('#p-msg').hidden = t !== 'msg'; $('#p-players').hidden = t !== 'players'; if (t === 'players') renderPlayers(); if (t === 'msg') renderMsg(); $('#p-news').hidden = t !== 'news'; if (t === 'news') renderNews();
+  $('#out').hidden = t !== 'main'; $('#p-stats').hidden = t !== 'stats'; $('#p-fb').hidden = t !== 'fb'; if (t === 'fb') loadFb(); $('#p-games').hidden = t !== 'games'; $('#p-ads').hidden = t !== 'ads'; $('#p-msg').hidden = t !== 'msg'; $('#p-players').hidden = t !== 'players'; $('#p-log').hidden = t !== 'log'; $('#p-clr').hidden = t !== 'clr'; if (t === 'log') embed('p-log', 'activity.html'); if (t === 'clr') embed('p-clr', 'clear.html'); if (t === 'players') renderPlayers(); if (t === 'msg') renderMsg(); $('#p-news').hidden = t !== 'news'; if (t === 'news') renderNews();
 }
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.t));
+/* «Журнал» и «Очистка» — те же страницы, показанные прямо во вкладке (открываются один раз) */
+function embed(id, src) {
+  const box = document.getElementById(id); if (!box || box.firstChild) return;
+  const f = document.createElement('iframe'); f.src = src + '?embed=1'; f.title = id === 'p-log' ? 'Журнал действий' : 'Очистка данных';
+  f.style.cssText = 'display:block;width:100%;height:70vh;border:0;background:transparent';
+  f.onload = () => { try { const d = f.contentDocument, fit = () => { f.style.height = Math.max(300, d.documentElement.scrollHeight) + 'px'; }; fit(); new ResizeObserver(fit).observe(d.body); } catch (e) {} };
+  box.appendChild(f);
+}
+
 
 
 /* ---------- Отзывы ---------- */
@@ -209,7 +225,7 @@ async function loadSendLog() {
 const errLabel = e => e === 'blocked' ? 'заблокировал бота' : e === 'no channel' ? 'нет канала' : e === 'expired' ? 'push устарел' : e ? 'ошибка (' + e + ')' : 'не дошло';
 
 /* ---------- Игроки ---------- */
-let PL = { list: null, total: 0, q: '', sort: 'new', busy: false, err: '', shown: 50, step: 50 };
+let PL = { list: null, total: 0, q: '', sort: 'new', busy: false, err: '', shown: 50, step: 50, to: null, mt: 'Twosome', mx: '', mn: '', mb: false, via: '' };
 async function loadPlayers() {
   PL.busy = true; PL.err = ''; renderPlayers();
   try { const r = await msgPost('/admin/players', {}); PL.list = r.players || []; PL.total = r.total || PL.list.length; }
@@ -219,6 +235,25 @@ async function loadPlayers() {
 const flagOf = cc => /^[A-Z]{2}$/.test(cc || '') ? String.fromCodePoint(...[...cc].map(c => 127397 + c.charCodeAt(0))) : '';
 let _rn = null; const countryName = cc => { try { _rn = _rn || new Intl.DisplayNames(['ru'], { type: 'region' }); return _rn.of(cc) || cc; } catch (e) { return cc; } };
 const plDate = d => d ? d.slice(8, 10) + '.' + d.slice(5, 7) + '.' + d.slice(0, 4) : '—';
+const SRCN = { vk: 'ВКонтакте', tg: 'Telegram', direct: 'Прямой заход', google: 'Google', google_ads: 'Google Ads', search: 'Поиск', ig: 'Instagram', th: 'Threads', tt: 'TikTok', fb: 'Facebook', tgmsg: 'Рассылка бота' };
+const srcLabel = x => !x ? '—' : SRCN[x] || (/^c_/.test(x) ? 'Ссылка: ' + x.slice(2) : /^u_/.test(x) ? 'utm: ' + x.slice(2) : /^tgapp_/.test(x) ? 'Telegram: ' + x.slice(6) : x);
+const chLabel = p => p.tg && p.web ? 'Telegram + сайт' : p.tg ? 'Telegram' : p.web ? 'Сайт' : '—';
+async function plOpen(p) {
+  PL.to = p; PL.mn = ''; PL.via = ''; renderPlayers();
+  try { const r = await msgPost('/admin/reach', { uids: [p.u] }); PL.via = (r.results && r.results[0] && r.results[0].via) || 'none'; } catch (e) { PL.via = '?'; }
+  if (PL.to === p) renderPlayers();
+}
+async function plSend() {
+  const p = PL.to; if (!p || !PL.mx.trim() || PL.mb) return;
+  PL.mb = true; PL.mn = 'Отправляем…'; renderPlayers();
+  try {
+    const r = await msgPost('/admin/send', { uids: [p.u], title: PL.mt || 'Twosome', text: PL.mx, link: '', sid: String(Date.now()) });
+    const x = (r.results || [])[0] || {};
+    PL.mn = x.ok ? '✓ Отправлено (' + (x.via === 'telegram' ? 'Telegram' : 'push') + ')' : x.err === 'no channel' ? 'Не дошло: у игрока нет канала связи (бот не может ему написать, push не включён).' : x.err === 'blocked' ? 'Не дошло: игрок заблокировал бота.' : 'Не дошло (' + (x.err || 'ошибка') + ').';
+    if (x.ok) PL.mx = '';
+  } catch (e) { PL.mn = 'Ошибка отправки (' + e.message + ').'; }
+  PL.mb = false; renderPlayers();
+}
 function renderPlayers() {
   const box = $('#p-players'); if (!box || TAB !== 'players') return;
   if (!PL.list && !PL.busy) { loadPlayers(); return; }
@@ -230,28 +265,41 @@ function renderPlayers() {
   if (PL.list) {
     const rb = mk('button', 'lk', PL.busy ? 'Обновляем…' : 'Обновить список'); rb.type = 'button'; rb.disabled = PL.busy; rb.onclick = loadPlayers; c.appendChild(rb);
     const sg = mk('div', 'sg eq'); [['new', 'Новые'], ['coins', 'По монетам'], ['country', 'По странам']].forEach(([k, l]) => { const b = mk('button', PL.sort === k ? 'on' : '', l); b.type = 'button'; b.onclick = () => { PL.sort = k; PL.shown = PL.step || 99999; renderPlayers(); }; sg.appendChild(b); }); c.appendChild(sg);
-    const si = mk('input'); si.id = 'plq'; si.type = 'search'; si.placeholder = 'Найти по имени, коду или стране'; si.value = PL.q;
+    const si = mk('input'); si.id = 'plq'; si.type = 'search'; si.placeholder = 'Имя, код, страна, источник'; si.value = PL.q;
     si.oninput = () => { PL.q = si.value; PL.shown = PL.step || 99999; const pos = si.selectionStart; renderPlayers(); const n = $('#plq'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } }; c.appendChild(si);
     const pg = mk('div', 'sg eq'); [[25, '25'], [50, '50'], [100, '100'], [0, 'Все']].forEach(([v, l]) => { const b = mk('button', PL.step === v ? 'on' : '', v ? 'по ' + l : l); b.type = 'button'; b.onclick = () => { PL.step = v; PL.shown = v || 99999; renderPlayers(); }; pg.appendChild(b); });
     c.appendChild(mk('p', 'pc', 'Сколько показывать:')); c.appendChild(pg);
     const q = PL.q.trim().toLowerCase();
-    let rows = PL.list.filter(p => !q || (p.n || '').toLowerCase().includes(q) || (p.c || '').toLowerCase().includes(q) || (p.cc || '').toLowerCase() === q || countryName(p.cc || '').toLowerCase().includes(q));
+    let rows = PL.list.filter(p => !q || (p.n || '').toLowerCase().includes(q) || (p.c || '').toLowerCase().includes(q) || (p.cc || '').toLowerCase() === q || countryName(p.cc || '').toLowerCase().includes(q) || srcLabel(p.s).toLowerCase().includes(q) || chLabel(p).toLowerCase().includes(q));
     if (PL.sort === 'coins') rows = rows.slice().sort((a, b) => b.b - a.b);
     else if (PL.sort === 'country') rows = rows.slice().sort((a, b) => (a.cc || 'ZZ').localeCompare(b.cc || 'ZZ') || (b.f || '').localeCompare(a.f || ''));
     const withCC = PL.list.filter(p => p.cc).length;
     c.appendChild(mk('p', 'pc', 'Показано: ' + Math.min(rows.length, PL.shown) + ' из ' + rows.length + ' · страна известна у ' + withCC + ' из ' + PL.list.length + ' (записывается, когда игрок заходит в игру)'));
-    const lw = mk('div', 'plw'); lw.style.maxHeight = 'none';
+    if (PL.to) {
+      const cp = mk('div', 'plc'), t = PL.to;
+      cp.appendChild(mk('b', '', '✉ Сообщение: ' + (t.n || ('без имени · ' + t.u.slice(-4)))));
+      cp.appendChild(mk('small', '', PL.via === '' ? 'Проверяем канал связи…' : PL.via === 'telegram' ? 'Дойдёт через Telegram' : PL.via === 'push' ? 'Дойдёт через push на телефон' : PL.via === 'none' ? 'Нет канала связи: сообщение не дойдёт' : 'Канал не проверен'));
+      const ti = mk('input'); ti.type = 'text'; ti.maxLength = 60; ti.value = PL.mt; ti.placeholder = 'Заголовок'; ti.oninput = () => { PL.mt = ti.value; };
+      const tx = mk('textarea'); tx.maxLength = 400; tx.value = PL.mx; tx.placeholder = 'Текст сообщения (до 400 символов)'; tx.style.minHeight = '84px'; tx.oninput = () => { PL.mx = tx.value; sb.disabled = PL.mb || !PL.mx.trim(); };
+      const sb = mk('button', 'sendb', PL.mb ? 'Отправляем…' : 'Отправить'); sb.type = 'button'; sb.disabled = PL.mb || !PL.mx.trim(); sb.onclick = plSend; sb.style.cssText = 'width:100%;margin-top:4px';
+      const cb = mk('button', 'lk', 'Закрыть'); cb.type = 'button'; cb.style.cssText = 'width:100%;margin-top:6px'; cb.onclick = () => { PL.to = null; renderPlayers(); };
+      cp.append(ti, tx, sb, cb); if (PL.mn) cp.appendChild(mk('p', 'pc', PL.mn));
+      c.appendChild(cp);
+    }
+    const lw = mk('div', 'plt');
+    const hd = mk('div', 'plr plh'); ['Имя', 'Код', 'Страна', 'Источник', 'Вход', 'Дата', '🪙', ''].forEach(h => hd.appendChild(mk('span', '', h))); lw.appendChild(hd);
     rows.slice(0, PL.shown).forEach(p => {
-      const r = mk('div', 'pl'), info = mk('div'); info.style.cssText = 'flex:1;min-width:0';
-      const nm = mk('b', '', p.n || ('без имени · ' + p.u.slice(-4))); nm.style.cssText = 'display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
-      const sub = mk('small', '', 'код ' + (p.c || '—') + ' · ' + (p.cc ? flagOf(p.cc) + ' ' + countryName(p.cc) : 'страна —') + ' · ' + plDate(p.f)); sub.style.cssText = 'display:block;color:#7A4260;font-size:12.5px;margin-top:2px';
-      info.append(nm, sub); r.append(info, mk('span', 'bd', '🪙 ' + p.b)); lw.appendChild(r);
+      const r = mk('div', 'plr' + (PL.to && PL.to.u === p.u ? ' sel' : ''));
+      const nm = mk('span', 'pn', p.n || ('без имени · ' + p.u.slice(-4)));
+      r.append(nm, mk('span', '', p.c || '—'), mk('span', '', p.cc ? flagOf(p.cc) + ' ' + countryName(p.cc) : '—'), mk('span', '', srcLabel(p.s)), mk('span', '', chLabel(p)), mk('span', '', plDate(p.f)), mk('span', 'pb', String(p.b)));
+      const mb = mk('button', 'plm', '✉'); mb.type = 'button'; mb.title = 'Написать'; mb.setAttribute('aria-label', 'Написать'); mb.onclick = () => plOpen(p); r.appendChild(mb);
+      lw.appendChild(r);
     });
     if (!rows.length) lw.appendChild(mk('p', 'pc', 'Никого не найдено.'));
     c.appendChild(lw);
     if (rows.length > PL.shown) { const mb = mk('button', 'lk', 'Показать ещё ' + Math.min(PL.step || 100, rows.length - PL.shown) + ' (осталось ' + (rows.length - PL.shown) + ')'); mb.type = 'button'; mb.onclick = () => { PL.shown += PL.step || 100; renderPlayers(); }; c.appendChild(mb); }
     if (PL.total > PL.list.length) c.appendChild(mk('p', 'pc', 'Всего игроков ' + PL.total + ', в список загружаются последние ' + PL.list.length + '.'));
-    c.appendChild(mk('p', 'pc', 'Дата — первый визит, который увидела статистика сайта. Страна определяется по IP при заходе в игру: хранится только код страны.'));
+    c.appendChild(mk('p', 'pc', 'Строки листаются вбок. Дата — первый визит, который увидела статистика сайта. Страна — по IP при заходе в игру (хранится только код страны). Источник и «Вход» записываются, когда игрок заходит в игру, у тех, кто не заходил после обновления, пока «—».'));
   }
   box.appendChild(c);
   if (keep) { const n = $('#plq'); if (n) { n.focus(); try { n.setSelectionRange(ss, ss); } catch (e) {} } }
