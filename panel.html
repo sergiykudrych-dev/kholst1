@@ -76,11 +76,10 @@ button.go{width:100%;padding:15px;border:0;border-radius:16px;background:var(--r
 .bd{flex:none;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:800;background:#F7D3E0;color:var(--deep)}.bd.no{background:#eee;color:#888}
 .sendb{min-height:50px;border:0;border-radius:14px;background:var(--rose);color:#fff;font:800 16px Manrope,system-ui,sans-serif;cursor:pointer}.sendb:disabled{opacity:.5}
 .lk{min-height:44px;border:1.5px solid var(--rose);border-radius:12px;background:#fff;color:var(--rose);font:700 14px Manrope,system-ui,sans-serif;cursor:pointer}
-.plt{overflow:auto;-webkit-overflow-scrolling:touch;max-height:68vh;margin-top:8px;border:1px solid #F3D5E1;border-radius:14px;background:#fff}
-.plr{display:grid;grid-template-columns:170px 84px 150px 150px 130px 92px 56px 52px;align-items:center;gap:8px;min-width:900px;padding:6px 10px;border-top:1px solid #F3D5E1;font-size:14px;white-space:nowrap}
-.plr>span{overflow:hidden;text-overflow:ellipsis}.plr .pn{font-weight:800}.plr .pb{font-weight:800;color:var(--deep);text-align:right}.plr.sel{background:#FFE3EE}
-.plh{position:sticky;top:0;z-index:1;border-top:0;background:#FBE3EC;font-size:12px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
-.plm{width:40px;height:36px;border:1.5px solid var(--rose);border-radius:10px;background:#fff;color:var(--rose);font-size:17px;cursor:pointer}
+.plw2{margin-top:6px}.pl2{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #F3D5E1}.pl2.sel{background:#FFE3EE;border-radius:10px;padding-left:6px}
+.pli{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}.pli::-webkit-scrollbar{display:none}
+.pli b{display:block;font-size:15px}.pli small{display:block;margin-top:2px;color:var(--mute);font-size:12.5px}
+.plm{flex:none;width:40px;height:36px;border:1.5px solid var(--rose);border-radius:10px;background:#fff;color:var(--rose);font-size:17px;cursor:pointer}
 .plc{margin-top:10px;padding:12px;border-radius:14px;background:#FFE3EE}.plc b{display:block}.plc small{display:block;margin:2px 0 6px;color:var(--mute)}
 </style>
 <link rel="stylesheet" href="bg.css?v=4">
@@ -286,20 +285,20 @@ function renderPlayers() {
       cp.append(ti, tx, sb, cb); if (PL.mn) cp.appendChild(mk('p', 'pc', PL.mn));
       c.appendChild(cp);
     }
-    const lw = mk('div', 'plt');
-    const hd = mk('div', 'plr plh'); ['Имя', 'Код', 'Страна', 'Источник', 'Вход', 'Дата', '🪙', ''].forEach(h => hd.appendChild(mk('span', '', h))); lw.appendChild(hd);
+    const lw = mk('div', 'plw2');
     rows.slice(0, PL.shown).forEach(p => {
-      const r = mk('div', 'plr' + (PL.to && PL.to.u === p.u ? ' sel' : ''));
-      const nm = mk('span', 'pn', p.n || ('без имени · ' + p.u.slice(-4)));
-      r.append(nm, mk('span', '', p.c || '—'), mk('span', '', p.cc ? flagOf(p.cc) + ' ' + countryName(p.cc) : '—'), mk('span', '', srcLabel(p.s)), mk('span', '', chLabel(p)), mk('span', '', plDate(p.f)), mk('span', 'pb', String(p.b)));
-      const mb = mk('button', 'plm', '✉'); mb.type = 'button'; mb.title = 'Написать'; mb.setAttribute('aria-label', 'Написать'); mb.onclick = () => plOpen(p); r.appendChild(mb);
-      lw.appendChild(r);
+      const r = mk('div', 'pl2' + (PL.to && PL.to.u === p.u ? ' sel' : '')), info = mk('div', 'pli');   /* прокручивается вбок только эта строка, если не помещается */
+      const nm = mk('b', '', p.n || ('без имени · ' + p.u.slice(-4)));
+      const sub = mk('small', '', ['код ' + (p.c || '—'), p.cc ? flagOf(p.cc) + ' ' + countryName(p.cc) : 'страна —', 'источник: ' + srcLabel(p.s), 'вход: ' + chLabel(p), plDate(p.f)].join(' · '));
+      info.append(nm, sub);
+      const mb = mk('button', 'plm', '✉'); mb.type = 'button'; mb.title = 'Написать'; mb.setAttribute('aria-label', 'Написать'); mb.onclick = () => plOpen(p);
+      r.append(info, mk('span', 'bd', '🪙 ' + p.b), mb); lw.appendChild(r);
     });
     if (!rows.length) lw.appendChild(mk('p', 'pc', 'Никого не найдено.'));
     c.appendChild(lw);
     if (rows.length > PL.shown) { const mb = mk('button', 'lk', 'Показать ещё ' + Math.min(PL.step || 100, rows.length - PL.shown) + ' (осталось ' + (rows.length - PL.shown) + ')'); mb.type = 'button'; mb.onclick = () => { PL.shown += PL.step || 100; renderPlayers(); }; c.appendChild(mb); }
     if (PL.total > PL.list.length) c.appendChild(mk('p', 'pc', 'Всего игроков ' + PL.total + ', в список загружаются последние ' + PL.list.length + '.'));
-    c.appendChild(mk('p', 'pc', 'Строки листаются вбок. Дата — первый визит, который увидела статистика сайта. Страна — по IP при заходе в игру (хранится только код страны). Источник и «Вход» записываются, когда игрок заходит в игру, у тех, кто не заходил после обновления, пока «—».'));
+    c.appendChild(mk('p', 'pc', 'Если строка не помещается, её можно провести пальцем вбок. Дата — первый визит, который увидела статистика сайта. Страна — по IP при заходе в игру (хранится только код страны). Источник и «Вход» записываются, когда игрок заходит в игру, у тех, кто не заходил после обновления, пока «—».'));
   }
   box.appendChild(c);
   if (keep) { const n = $('#plq'); if (n) { n.focus(); try { n.setSelectionRange(ss, ss); } catch (e) {} } }
@@ -465,7 +464,7 @@ function render(daily, total) {
   const local = getLinks(), camp = [...new Set([...local, ...seen])];
   const SRC = [['ig', 'Instagram'], ['tt', 'TikTok'], ['th', 'Threads'], ['google', 'Google'], ['search', 'Другие поисковики'], ['tg', 'Telegram'], ['vk', 'ВКонтакте'], ['fb', 'Facebook'], ['other', 'Другие сайты'], ['direct', 'Напрямую']];
   /* Служебные метки: это не реклама, а заходы из приложения Telegram */
-  const SYS = { telegram: 'Telegram (приложение)', tginvite: 'Telegram: приглашение друга' };
+  const SYS = { telegram: 'Telegram (приложение)', tginvite: 'Telegram: приглашение друга', tgmsg: 'Telegram: сообщение от бота' };
   const me = (() => { try { return localStorage.getItem('kh_me') === '1' || localStorage.getItem('kh_owner') === '1'; } catch (e) { return false; } })();
 
   /* Главное */
