@@ -86,7 +86,24 @@ async function fbUser(idToken) {
    Worker дозачисляет в него новые партии из history/<uid> (t > cursor). Владелец может править balance в консоли Firebase. */
 const dayOf = t => new Date(t + 7200e3).toISOString().slice(0, 10);   /* сутки по Молдове (UTC+2) */
 const pub = ({ _day, _got, _raw, ...r }) => r;
-async function calcPoints(env, uid) {
+/* Гость = анонимный вход и нет ни Google, ни почты (Telegram входит по своему токену, он не anonymous). Токен уже проверил fbUser */
+const isGuestToken = (t, u) => { try { const p = JSON.parse(atob(String(t).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); return !!(p && p.firebase && p.firebase.sign_in_provider === 'anonymous') && !(u && ((u.providerUserInfo || []).length || u.email)); } catch (e) { return false; } };
+/* Код друга: игрок получает его сам при первом заходе, а не только когда откроет окно «Друзья» */
+const CODE_ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+async function ensureFriendCode(env, uid) {
+  const cur = await adminDb(env, 'users/' + uid + '/code');
+  if (cur) return cur;
+  for (let i = 0; i < 6; i++) {
+    const a = new Uint8Array(6); crypto.getRandomValues(a);
+    const c = [...a].map(x => CODE_ALPHA[x % CODE_ALPHA.length]).join('');
+    if (await adminDb(env, 'codes/' + c)) continue;
+    await adminDb(env, 'codes/' + c, 'PUT', uid);
+    await adminDb(env, 'users/' + uid, 'PATCH', { code: c });
+    return c;
+  }
+  return null;
+}
+async function calcPoints(env, uid, guest) {
   const [hist, meta] = await Promise.all([adminDb(env, 'history/' + uid), adminDb(env, 'points/' + uid)]);
   const m = meta || {}, from = Number(m.from) || 0;
   let cursor = Number(m.cursor) || 0, balance = Math.max(0, Number(m.balance) || 0), day = m.day || '', dayGot = Number(m.dayGot) || 0, pair = m.pair && typeof m.pair === 'object' ? m.pair : {}, dbl = Math.max(0, Number(m.dbl) || 0), skip = m.skip || null, lastWin = Number(m.lastWin) || 0;
@@ -95,6 +112,7 @@ async function calcPoints(env, uid) {
     const d = dayOf(h.t);
     if (d !== day) { day = d; dayGot = 0; pair = {}; }
     cursor = h.t;
+    if (guest) return;   /* гость без Telegram и почты: партии сыграны, но очки не начисляются */
     const v = h.res === 'win' ? 1 : h.res === 'loss' ? -1 : 0, key = String(h.opp).replace(/[.#$\[\]\/]/g, '_').slice(0, 40);
     pair[key] = (pair[key] || 0) + 1;
     if (pair[key] > PAIR_CAP) { skip = { r: 'pair', t: Date.now() }; return; }
@@ -104,7 +122,7 @@ async function calcPoints(env, uid) {
   });
   if (fresh.length) await adminDb(env, 'points/' + uid, 'PATCH', { balance, cursor, day, dayGot, pair, dbl, skip, lastWin });
   const today = day === dayOf(Date.now()) ? Math.max(0, dayGot) : 0;
-  return { balance, today, cap: DAY_CAP, dbl: dbl > 0 && Date.now() - lastWin < 240e3 ? dbl : 0, _raw: dbl, skip: skip && Date.now() - skip.t < 180e3 ? skip.r : null, _day: day, _got: dayGot };
+  return { guest: !!guest, balance, today, cap: DAY_CAP, dbl: dbl > 0 && Date.now() - lastWin < 240e3 ? dbl : 0, _raw: dbl, skip: skip && Date.now() - skip.t < 180e3 ? skip.r : null, _day: day, _got: dayGot };
 }
 
 /* Токен для отправки push через Firebase Cloud Messaging (тот же сервисный аккаунт, другая область доступа). */
@@ -291,7 +309,8 @@ export default {
       let b = {}; try { b = await req.json(); } catch (e) {}
       const u = await fbUser(b.idToken);
       if (!u) return out(403, { error: 'auth' });
-      const uid = u.localId;
+      const uid = u.localId, guest = isGuestToken(b.idToken, u);
+      if (guest && (url.pathname === '/order' || url.pathname === '/double')) return out(403, { error: 'guest' });
       /* Страна игрока по IP (только код страны, сам адрес не храним): players/<uid>/country — для раздела «Игроки» в панели */
       try {
         const cc = String((req.cf && req.cf.country) || '').toUpperCase();
@@ -310,7 +329,10 @@ export default {
         }
       } catch (e) {}
       try {
-        if (url.pathname === '/points') return out(200, pub(await calcPoints(env, uid)));
+        if (url.pathname === '/points') {
+          if (ctx && !seenCC.get('k:' + uid)) { seenCC.set('k:' + uid, 1); ctx.waitUntil(ensureFriendCode(env, uid).catch(() => seenCC.delete('k:' + uid))); }
+          return out(200, pub(await calcPoints(env, uid, guest)));
+        }
         if (url.pathname === '/double') {   /* ×2 за рекламу: +1 очко за каждую победу, один раз */
           const pt = await calcPoints(env, uid);
           if (pt.dbl < 1) return out(409, { error: 'none', ...pub(pt) });
@@ -357,6 +379,13 @@ export default {
           s: (players[u] && players[u].src) || null, tg: !!((players[u] && players[u].tg) || /^tg_\d/.test(u)), web: !!(players[u] && players[u].web),
           b: (points[u] && Number(points[u].balance)) || 0 }));
         rows.sort((a, c) => (c.f || '').localeCompare(a.f || '') || c.b - a.b);
+        /* у кого кода ещё нет (никогда не открывал «Друзья»): выдаём по 10 за раз, начиная с самых свежих; остальным придёт при следующем заходе */
+        let left = 10;
+        for (const r of rows) {
+          if (left <= 0) break;
+          if (r.c || !(players[r.u] || points[r.u])) continue;
+          left--; try { r.c = await ensureFriendCode(env, r.u); } catch (e) {}
+        }
         return reply(200, { total: rows.length, players: rows.slice(0, 500) });
       } catch (e) { return reply(503, { error: 'db' }); }
     }

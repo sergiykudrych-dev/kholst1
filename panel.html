@@ -44,7 +44,7 @@ h2{margin:22px 0 8px;font-size:15px;font-weight:800;color:var(--deep);text-trans
 .ct{font-size:18px;font-weight:800;color:var(--deep)}.ch{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .hero .lb{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--mute)}.hero .big{display:flex;align-items:baseline;gap:8px}.hero .big b{font-size:56px;line-height:1;font-weight:800;color:var(--deep)}.hero .big span{font-size:20px;font-weight:700}.hero .sm{display:flex;gap:20px;font-size:15px}
 .ok{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:#DDF3E4;color:#14532D;font-size:13px;font-weight:700}
-.sg{display:flex;gap:2px;padding:2px;border-radius:12px;background:#F7D3E0}.sg button{min-height:44px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--deep);font:700 13px Manrope,system-ui,sans-serif;cursor:pointer}.sg button.on{background:var(--rose);color:#fff;font-weight:800}.sg.eq button{flex:1;padding:0 6px}
+.sg{display:flex;gap:2px;padding:2px;border-radius:12px;background:#F7D3E0}.sg button{white-space:nowrap;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--deep);font:700 13px Manrope,system-ui,sans-serif;cursor:pointer}.sg button.on{background:var(--rose);color:#fff;font-weight:800}.sg.eq button{flex:1;padding:0 6px}
 .fr span{min-width:0;overflow-wrap:anywhere;font-weight:700}.fr small,.rw small{font-size:13px;font-weight:500;color:var(--mute)}
 .fr2{display:grid;gap:6px;font-size:15px}.rw{display:flex;justify-content:space-between;gap:8px}.rw span{font-weight:700}.rw b{font-weight:800}
 .say{margin:0;padding:12px 14px;border-radius:14px;background:#FFE3EE;font-size:14px;line-height:1.45}
@@ -264,7 +264,6 @@ function renderPlayers() {
   if (PL.busy && !PL.list) c.appendChild(mk('p', 'pc', 'Загружаем…'));
   if (PL.err) c.appendChild(mk('p', 'pc', PL.err));
   if (PL.list) {
-    const rb = mk('button', 'lk', PL.busy ? 'Обновляем…' : 'Обновить список'); rb.type = 'button'; rb.disabled = PL.busy; rb.onclick = loadPlayers; c.appendChild(rb);
     const sg = mk('div', 'sg eq'); [['new', 'Новые'], ['coins', 'По монетам'], ['country', 'По странам']].forEach(([k, l]) => { const b = mk('button', PL.sort === k ? 'on' : '', l); b.type = 'button'; b.onclick = () => { PL.sort = k; PL.shown = PL.step || 99999; renderPlayers(); }; sg.appendChild(b); }); c.appendChild(sg);
     const si = mk('input'); si.id = 'plq'; si.type = 'search'; si.placeholder = 'Имя, код, страна, источник'; si.value = PL.q;
     si.oninput = () => { PL.q = si.value; PL.shown = PL.step || 99999; const pos = si.selectionStart; renderPlayers(); const n = $('#plq'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } }; c.appendChild(si);
@@ -320,8 +319,8 @@ async function renderMsg() {
   const li = mk('input'); li.id = 'ml'; li.type = 'url'; li.placeholder = 'Ссылка (необязательно, только twosome.games)'; li.value = MSG.link; li.oninput = () => { MSG.link = li.value.trim(); };
   c1.append(ti, tx, cnt, li); box.appendChild(c1);
   const c2 = mk('div', 'card'); c2.appendChild(mk('span', 'ct', 'Кому'));
-  const nT = MSG.people.filter(p => p.today).length, sg = mk('div', 'sg');
-  [['today', 'Активные сегодня · ' + nT], ['pick', 'Выбрать'], ['all', 'Все · ' + MSG.all.length]].forEach(([k, l]) => { const b = mk('button', MSG.mode === k ? 'on' : '', l); b.type = 'button'; b.onclick = () => { MSG.mode = k; MSG.sure = false; renderMsg(); }; sg.appendChild(b); });
+  const nT = MSG.people.filter(p => p.today).length, sg = mk('div', 'sg eq');
+  [['today', 'Сегодня · ' + nT], ['pick', 'Выбрать'], ['all', 'Все · ' + MSG.all.length]].forEach(([k, l]) => { const b = mk('button', MSG.mode === k ? 'on' : '', l); b.type = 'button'; b.onclick = () => { MSG.mode = k; MSG.sure = false; renderMsg(); }; sg.appendChild(b); });
   c2.appendChild(sg);
   c2.appendChild(mk('p', 'pc', MSG.mode === 'today' ? 'Все, кто заходил или играл сегодня (из журнала действий).' : MSG.mode === 'pick' ? 'Кто был за последние 7 дней. Отметьте нужных.' : 'Все, кого сайт видел за всё время. Telegram-вошедшим уйдёт сообщение от бота, остальным — push, если они включили уведомления.'));
   if (MSG.mode !== 'all') {
@@ -349,7 +348,8 @@ async function renderMsg() {
   /* Журнал отправок: кому дошло, кому нет */
   const c5 = mk('div', 'card'); c5.appendChild(mk('span', 'ct', '📋 Журнал отправок'));
   const nameOf = u => { const p = (MSG.people || []).find(x => x.u === u); return p && p.n ? p.n : 'без имени · ' + u.slice(-4); };
-  const lb = mk('button', 'lk', MSG.log ? 'Обновить журнал' : 'Показать журнал'); lb.type = 'button'; lb.disabled = MSG.logBusy; lb.onclick = loadSendLog; c5.appendChild(lb);
+  if (!MSG.log && !MSG.logBusy) loadSendLog();
+  if (MSG.logBusy && !MSG.log) c5.appendChild(mk('p', 'pc', 'Загружаем…'));
   if (MSG.lognote) c5.appendChild(mk('p', 'pc', MSG.lognote));
   if (MSG.log && !MSG.log.length && !MSG.lognote) c5.appendChild(mk('p', 'pc', 'Пока нет записей. Журнал ведётся с этой версии: новые отправки появятся здесь.'));
   (MSG.log || []).forEach(sd => {
@@ -665,10 +665,10 @@ function adAdmin() {
     if (first) { first = false; adAdmin(); }
     const t = new Date(); $('#sub').textContent = 'Обновлено в ' + t.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   }
-  rf.onclick = async () => {
+  rf.onclick = () => {   /* обновляет всю страницу целиком: все вкладки, игроки, журнал; открытую вкладку запоминаем */
     rf.disabled = true; rf.textContent = '↻ Обновляем…';
-    try { await load(); rf.textContent = '✓ Готово'; } catch (e) { rf.textContent = '⚠ Ошибка'; }
-    setTimeout(() => { rf.disabled = false; rf.textContent = '↻ Обновить'; }, 1200);
+    try { sessionStorage.setItem('kh_ptab', TAB); } catch (e) {}
+    location.reload();
   };
   try { await load(); rf.hidden = false; $('#tabs').hidden = false; try { localStorage.setItem('kh_owner', '1'); } catch (e) {} } catch (e) { login('Нет доступа'); }
 })();

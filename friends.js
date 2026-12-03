@@ -297,6 +297,13 @@
     return Promise.resolve(ref).then(() => Promise.race([F.notify('invite', to, ref.key, { page: String(page).replace(/\.html$/, ''), room }), new Promise(r => setTimeout(r, 2500))]));
   };
 
+  /* Войти из любого места сайта: открываем окно «Друзья» и нажимаем нужную кнопку входа */
+  F.signin = async function (m) {
+    await F.open();
+    const t = () => document.querySelector('#facc button[data-a="' + (m === 'tg' ? 'tglogin' : 'google') + '"]');
+    for (let i = 0; i < 20 && !t(); i++) await new Promise(r => setTimeout(r, 150));
+    const b = t(); if (b) b.click();
+  };
   F.open = async function () {
     if (!ready) F.init();
     await ready;

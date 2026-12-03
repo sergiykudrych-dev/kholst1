@@ -39,6 +39,7 @@
 .pt-i b{font-size:15px}.pt-i small{font-size:12px;font-weight:700;color:#8A5570}
 .pt-i button{width:100%;min-height:40px;margin-top:4px;border:0;border-radius:12px;background:#B5295C;color:#fff;font:800 14px Manrope,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
 .pt-i button:disabled{background:#E3C9D4;cursor:default}
+.pt-gst{display:flex;flex-direction:column;gap:6px;margin:10px 0 0;padding:12px;border-radius:16px;background:#FFF1D6;border:1.5px solid #F2A81D;font-size:13px;line-height:1.4;color:#6B4400}.pt-gst b{font-size:15px}.pt-gst .r{display:flex;gap:8px;margin-top:4px}.pt-gst button{flex:1;min-height:42px;border-radius:21px;border:1.5px solid transparent;font:800 14px Manrope,system-ui,sans-serif;cursor:pointer}.pt-gst .tg{background:#229ED9;color:#fff}.pt-gst .gg{background:#fff;border-color:#C2185B;color:#C2185B}
 .pt-note{margin:6px 2px;font-size:13px;line-height:1.45;color:#6B3A55}.pt-warn{color:#B5295C;font-weight:700}
 .pt-cf{margin:12px 0;padding:14px;border-radius:18px;background:#fff;text-align:center;font-weight:700}.pt-cf .r{display:flex;gap:8px;margin-top:10px}
 .pt-cf button,.pt-ok{flex:1;min-height:46px;border:0;border-radius:14px;font:800 15px Manrope,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
@@ -58,9 +59,10 @@
     function view(d, msg) {
       const bal = d ? d.balance : 0;
       box.innerHTML = `<div class="pt-bal"><span>🪙</span><span>Ваши очки</span><b>${bal}</b></div>
+${d && d.guest ? '<div class="pt-gst"><b>Очки не начисляются</b><span>Пока не подключён Telegram или Google, партии не дают очков. Войдите, и очки начнут копиться.</span><div class="r"><button type="button" class="tg" data-m="tg">Через Telegram</button><button type="button" class="gg" data-m="google">Через Google</button></div></div>' : ''}
 <div class="pt-sub"><span>Засчитано сегодня</span><span>${d ? d.today : 0} / 10</span></div>
 ${msg ? `<p class="pt-note pt-warn">${esc(msg)}</p>` : ''}
-<div class="pt-g">${GIFTS.map(g => `<div class="pt-i"><b>${g[1]}</b><small>${g[3]} ⭐ · ${g[2]} очков</small><button type="button" data-g="${g[0]}"${bal < g[2] ? ' disabled' : ''}>${bal < g[2] ? 'Не хватает очков' : 'Заказать'}</button></div>`).join('')}</div>
+<div class="pt-g">${GIFTS.map(g => `<div class="pt-i"><b>${g[1]}</b><small>${g[3]} ⭐ · ${g[2]} очков</small><button type="button" data-g="${g[0]}"${bal < g[2] || (d && d.guest) ? ' disabled' : ''}>${d && d.guest ? 'Нужен вход' : bal < g[2] ? 'Не хватает очков' : 'Заказать'}</button></div>`).join('')}</div>
 <p class="pt-note">1 звезда Telegram = 3 очка. Подарок отправим вручную в Telegram в течение нескольких дней.</p>${note}`;
     }
     function confirm(g) {
@@ -86,7 +88,7 @@ ${msg ? `<p class="pt-note pt-warn">${esc(msg)}</p>` : ''}
 <a class="pt-ok" href="${SUPPORT}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Написать в Telegram</a>
 <p class="pt-note">Осталось очков: ${j.balance}</p>`;
     }
-    function bind() { box.querySelectorAll('button[data-g]').forEach(b => b.onclick = () => { box.querySelectorAll('.pt-cf').forEach(x => x.remove()); confirm(b.dataset.g); }); }
+    function bind() { box.querySelectorAll('button[data-m]').forEach(b => b.onclick = () => { close(); if (window.Friends && Friends.signin) Friends.signin(b.dataset.m); }); box.querySelectorAll('button[data-g]').forEach(b => b.onclick = () => { box.querySelectorAll('.pt-cf').forEach(x => x.remove()); confirm(b.dataset.g); }); }
     view(P.data); bind();
     P.load().then(j => { if (!ov.isConnected) return; if (j && j.ok) view(j); else view(P.data, 'Не получилось загрузить очки. Попробуйте позже.'); bind(); });
   };
@@ -97,16 +99,23 @@ ${msg ? `<p class="pt-note pt-warn">${esc(msg)}</p>` : ''}
     const b = document.createElement('button'); b.className = 'mrow'; b.id = 'pts'; b.type = 'button';
     b.innerHTML = '<i aria-hidden="true">🪙</i><span>Очки и подарки</span><span class="st" id="ptsn" style="flex:none;color:#8A5570;font-size:14px"></span>';
     st.before(b); b.onclick = () => P.open();
-    const row = document.querySelector('.toprow'), fr = document.getElementById('fr');
-    if (row && !document.getElementById('ptsb')) {
-      const c = document.createElement('button'); c.className = 'who'; c.id = 'ptsb'; c.type = 'button'; c.setAttribute('aria-label', 'Очки и подарки');
-      c.innerHTML = '🪙 <b id="ptsc" style="margin-left:4px">0</b>'; c.onclick = () => P.open();
-      fr ? fr.before(c) : row.append(c);
+    const top = document.getElementById('ptop');
+    if (top && !document.getElementById('ptsb')) {
+      const c = document.createElement('button'); c.className = 'pchip'; c.id = 'ptsb'; c.type = 'button'; c.setAttribute('aria-label', 'Очки и подарки');
+      c.innerHTML = '<span class="coin"><svg width="32" height="32" viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="cgp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9A3"/><stop offset="1" stop-color="#F2A81D"/></linearGradient></defs><circle cx="22" cy="22" r="21" fill="url(#cgp)"/><circle cx="22" cy="22" r="16" fill="none" stroke="#C9820C" stroke-opacity=".55" stroke-width="2"/><path d="M22 11.5l3 6.2 6.8.9-5 4.7 1.3 6.8L22 26.8l-6.1 3.3 1.3-6.8-5-4.7 6.8-.9z" fill="#FFF6D6" stroke="#C9820C" stroke-opacity=".6" stroke-width="1.2" stroke-linejoin="round"/></svg><span class="gb" id="ptsg" hidden>!</span></span><span class="pm"><span class="pn"><b id="ptsc">0</b><span id="ptsu">очков</span></span><span class="pb"><i id="ptsp"></i></span></span><span class="pg"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v8H4v-8"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></span>';
+      c.onclick = () => P.open(); top.append(c);
     }
     P.load();
   }
   const _paint = paintChip;
-  paintChip = function () { _paint(); const c = document.getElementById('ptsc'); if (c && P.data) c.textContent = P.data.balance; };
+  paintChip = function () {
+    _paint(); const c = document.getElementById('ptsc'); if (!c || !P.data) return;
+    const p = Math.max(0, +P.data.balance || 0), l = p % 10, l2 = p % 100;
+    c.textContent = p; document.getElementById('ptsu').textContent = l2 >= 11 && l2 <= 14 ? 'очков' : l === 1 ? 'очко' : l >= 2 && l <= 4 ? 'очка' : 'очков';
+    document.getElementById('ptsp').style.width = Math.min(100, Math.round(p / 150 * 100)) + '%';
+    document.getElementById('ptsg').hidden = !P.data.guest;
+    const b = document.getElementById('ptsb'); if (b) b.setAttribute('aria-label', 'Очки: ' + p + (P.data.guest ? '. Аккаунт не подключён' : ''));
+  };
 
   /* Реклама Adsgram (только в Telegram): удвоение очка за победу */
   const BLOCK = '63168';
@@ -134,6 +143,7 @@ ${msg ? `<p class="pt-note pt-warn">${esc(msg)}</p>` : ''}
       let busy = false, msg = ''; const t0 = Date.now();
       const fill = () => {
         if (!P.data) return; el.textContent = '';
+        if (P.data.guest) { const g = document.createElement('div'); g.style.cssText = 'font-weight:700;font-size:13px;color:#B5295C'; g.textContent = '🪙 Очки не начисляются: войдите на главной через Telegram или Google'; el.append(g); return; }
         const l = document.createElement('div'); const T = window.T || (x => x); l.innerHTML = '🪙 ' + T('Очки') + ': <b style="color:#B5295C">' + P.data.balance + '</b> · ' + T('сегодня') + ' ' + P.data.today + ' / 10'; el.append(l);
         const note = msg || (P.data.skip && SKIP[P.data.skip]);
         if (note) { const n = document.createElement('div'); n.style.cssText = 'margin-top:4px;font-weight:600;font-size:13px;color:#B5295C'; n.textContent = note; el.append(n); }
