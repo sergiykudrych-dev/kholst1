@@ -110,6 +110,8 @@ button.go{width:100%;padding:15px;border:0;border-radius:16px;background:var(--r
 <script src="profile.js?v=4"></script>
 <script src="ads.js"></script>
 <script>
+/* панель не должна открываться внутри другой страницы (например, по ссылке «Написать» из вкладки «Журнал») */
+if (window.top !== window.self) { try { window.top.location.replace(location.href); } catch (e) {} }
 const $ = s => document.querySelector(s), out = $('#out');
 const GAMES = { paint: 'Холст', word: 'Угадай слово', number: 'Угадай число', egg: 'Не урони яйцо', chips: 'Чипсы-сюрприз', tictactoe: 'Крестики-нолики', memory: 'Найди пару', questions: 'Вопросы друг другу', monster: 'Создай монстра' , seabattle: 'Морской бой', truth: 'Правда или действие' };
 const ymd = d => d.toISOString().slice(0, 10);
