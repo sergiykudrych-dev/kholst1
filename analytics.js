@@ -43,7 +43,7 @@
   }
 
   /* Журнал действий для владельца: ник, время, что сделал. Ведётся для всех посетителей, включая Telegram (раскрыто в политике конфиденциальности); свои действия владельца не пишутся. */
-  const ACT = new Set(['page_view', 'game_open', 'room_created', 'partner_joined', 'invite_sent', 'lobby_invite', 'open_created', 'open_joined', 'code_shared', 'report_sent', 'friend_request', 'friend_added', 'profile_saved', 'auth_pick', 'tg_login', 'feedback_sent', 'name_set', 'chat_sent', 'game_complete', 'promo_click', 'bot_game']);
+  const ACT = new Set(['page_view', 'game_open', 'room_created', 'partner_joined', 'invite_sent', 'lobby_invite', 'open_created', 'open_joined', 'code_shared', 'report_sent', 'friend_request', 'friend_added', 'profile_saved', 'auth_pick', 'tg_login', 'feedback_sent', 'name_set', 'chat_sent', 'game_complete', 'promo_click', 'bot_game', 'game_return']);
   let actN = 0, actLast = '', actAt = 0;
   async function act(name, params) {
     try {

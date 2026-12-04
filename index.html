@@ -420,8 +420,8 @@ html.menu-lock main > *:not(#ptop):not(#menu){visibility:hidden}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="version.js"></script><script src="version-check.js"></script>
-<script src="analytics.js?v=19"></script>
-<script src="profile.js?v=10"></script>
+<script src="analytics.js?v=20"></script>
+<script src="profile.js?v=11"></script>
 <script src="ads.js" data-mode="home"></script>
 <script src="news.js?v=3"></script>
 <script src="stats.js?v=2"></script>
@@ -677,11 +677,13 @@ setTimeout(() => { if (window.firebase && firebase.apps.length) Push.refresh(); 
   const b = $('#back2');
   if (!L || !NAMES[L.p] || !/^[\w-]+$/.test(L.r || '') || Date.now() - (L.t || 0) > 12 * 3600e3) return;
   const [em, nm] = NAMES[L.p], ago = Math.round((Date.now() - L.t) / 60000);
-  b.innerHTML = `<i>${em}</i><span class="t"><b>Вернуться в игру</b><small>${nm} · ${ago < 1 ? 'только что' : ago < 60 ? ago + ' мин назад' : Math.round(ago / 60) + ' ч назад'}</small></span><span class="bx" data-x="1" aria-label="Скрыть">✕</span>`;
+  b.innerHTML = `<i>${em}</i><span class="t"><b>Вернуться в игру</b><small>${nm}${L.n ? ' · с ' + L.n.replace(/[<>&"]/g, '') : ''} · ${ago < 1 ? 'только что' : ago < 60 ? ago + ' мин назад' : Math.round(ago / 60) + ' ч назад'}</small></span><span class="bx" data-x="1" aria-label="Скрыть">✕</span>`;
   b.hidden = false;
   b.onclick = e => {
     if (e.target.closest('[data-x]')) { try { localStorage.removeItem('kh_last'); } catch (_) {} b.hidden = true; return; }
-    location.href = new URL(L.p + '.html#room=' + L.r + (L.h ? '&host=1' : ''), location.href).href;
+    try { window.Track && Track.event('game_return', { game: L.p, who: L.n || '' }); } catch (_) {}
+    const go = new URL(L.p + '.html#room=' + L.r + (L.h ? '&host=1' : ''), location.href).href;
+    setTimeout(() => { location.href = go; }, 250);   /* даём записаться в журнал */
   };
 })();
 $('#sharesite').onclick = e => Fx.shareSite(e.currentTarget);

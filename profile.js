@@ -206,7 +206,7 @@
   /* Игра вызывает Profile.start(room, me, перерисовать) сразу после firebase.initializeApp. */
   P.start = function (room, me, onChange) {
     P.room = room; P.me = me;
-    try { localStorage.setItem('kh_last', JSON.stringify({ p: (location.pathname.split('/').pop() || '').replace(/\.html$/, ''), r: room, h: me === 1 ? 1 : 0, t: Date.now() })); } catch (e) {}
+    try { let o = null; try { o = JSON.parse(localStorage.getItem('kh_last') || 'null'); } catch (x) {} localStorage.setItem('kh_last', JSON.stringify({ p: (location.pathname.split('/').pop() || '').replace(/\.html$/, ''), r: room, h: me === 1 ? 1 : 0, t: Date.now(), n: (o && o.r === room && o.n) || '' })); } catch (e) {}
     if (me === 2) ev('room_joined');
     const db = firebase.database(), TS = firebase.database.ServerValue.TIMESTAMP;
     const chip = document.getElementById('me');
@@ -225,6 +225,7 @@
     P.ready = auth.then(() => {
       db.ref('rooms/' + room + '/players').on('value', s => {
         const v = s.val() || {}; P.names = { 1: v.p1 || null, 2: v.p2 || null }; P.notify(); flush();
+        try { const o = P.names[3 - me]; if (o && o.name) { const L = JSON.parse(localStorage.getItem('kh_last') || 'null'); if (L && L.r === room && L.n !== o.name) { L.n = clean(o.name); localStorage.setItem('kh_last', JSON.stringify(L)); } } } catch (e) {}
         leftNote(v['p' + (3 - me)]);
         try { window.Fx && Fx.players(v['p' + (3 - me)]); } catch (e) {}
         if (me === 1 && v.p1 && v.p2 && !P._pj) { P._pj = 1; ev('partner_joined', { who: (v.p2 && v.p2.name) || '' }); }

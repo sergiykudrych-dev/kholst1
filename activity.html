@@ -67,7 +67,7 @@ button.go{width:100%;padding:15px;border:0;border-radius:16px;background:var(--r
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="profile.js?v=10"></script>
+<script src="profile.js?v=11"></script>
 <script>
 const $ = s => document.querySelector(s), out = $('#out');
 const GAMES = { paint: 'Холст', word: 'Угадай слово', number: 'Угадай число', egg: 'Не урони яйцо', chips: 'Чипсы-сюрприз', tictactoe: 'Крестики-нолики', memory: 'Найди пару', questions: 'Вопросы друг другу', monster: 'Создай монстра', seabattle: 'Морской бой', truth: 'Правда или действие', index: 'главную', privacy: 'политику', panel: 'панель' };
@@ -94,7 +94,8 @@ const ACTS = {
   auth_pick: ['выбрал(а) способ входа', 'profile'],
   tg_login: ['зашёл(ла) через Telegram', 'visit'],
   feedback_sent: ['оставил(а) отзыв', 'game'],
-  bot_game: ['играет с роботом 🤖', 'game']
+  bot_game: ['играет с роботом 🤖', 'game'],
+  game_return: ['вернулся(ась) в игру', 'game']
 };
 const GROUPS = { all: 'Все', visit: 'Заходы', game: 'Игры', room: 'Комнаты', invite: 'Приглашения', friend: 'Друзья', chat: 'Чат', report: 'Жалобы', promo: 'Реклама', profile: 'Профиль' };
 const ymd = d => d.toISOString().slice(0, 10);
@@ -179,6 +180,7 @@ function draw() {
         add(' открыл(а) игру'); gm();
         if (who) { add(' · по приглашению от '); add(who, 1); } else if (det === 'invited') add(' · по ссылке'); else if (det === 'self') add(' · сам(а)');
         break;
+      case 'game_return': add(' вернулся(ась) в игру'); gm(); if (who) { add(' · к '); add(who, 1); } break;
       case 'room_created': add(' создал(а) комнату'); gm(); if (det === 'private') add(' · закрытая'); break;
       case 'open_created': add(' открыл(а) публичную комнату'); gm(); break;
       case 'open_joined': add(' зашёл(ла) в комнату'); if (who) { add(' '); add(who, 1); } gm(); break;
