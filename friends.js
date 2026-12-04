@@ -123,6 +123,7 @@
         up['friends/' + me + '/' + uid] = { status: 'out', name: u.name || null, avatar: u.avatar || null, t };
         up['friends/' + uid + '/' + me] = { status: 'in', name: P.name(), avatar: P.avatar() || null, t };
       }
+      const wh = (cur && cur.status === 'in' ? cur.name : (up['friends/' + me + '/' + uid] || {}).name) || 'без имени'; window.__khw = wh + ' (' + code + ')';
       await db.ref().update(up); ev(cur && cur.status === 'in' ? 'friend_added' : 'friend_request'); F.notify(cur && cur.status === 'in' ? 'accepted' : 'friend', uid);
       const i = $('#fin'); if (i) i.value = '';
       say(cur && cur.status === 'in' ? 'Вы теперь друзья!' : 'Запрос отправлен');
@@ -214,7 +215,7 @@
         else if (a === 'copy') { try { await navigator.clipboard.writeText(myCode); } catch (_) { const i = $('#fcode'); getSelection().selectAllChildren(i); document.execCommand('copy'); } say('Код скопирован'); }
         else if (a === 'share') { if (navigator.share) { try { await navigator.share({ title: 'Во что сыграем?', text: shareText(), url: shareUrl() }); } catch (_) {} } else { await navigator.clipboard.writeText(shareText() + ' ' + shareUrl()); say('Ссылка скопирована'); } }
         else if (a === 'add') await addByCode($('#fin').value);
-        else if (a === 'accept') { await ensureName(); const up = {}; up['friends/' + me + '/' + u + '/status'] = 'ok'; up['friends/' + u + '/' + me + '/status'] = 'ok'; await db.ref().update(up); ev('friend_added'); F.notify('accepted', u); }
+        else if (a === 'accept') { await ensureName(); const up = {}; up['friends/' + me + '/' + u + '/status'] = 'ok'; up['friends/' + u + '/' + me + '/status'] = 'ok'; window.__khw = ((list[u] && list[u].name) || 'без имени') + ((U[u] && U[u].code) ? ' (' + U[u].code + ')' : ''); await db.ref().update(up); ev('friend_added'); F.notify('accepted', u); }
         else if (a === 'remove') await unlink(u);
         else if (a === 'google') {
           say('Открываем вход…'); ev('auth_pick', { method: 'google' });

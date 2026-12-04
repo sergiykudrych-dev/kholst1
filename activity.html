@@ -85,7 +85,7 @@ const ACTS = {
   code_shared: ['поделился(лась) кодом', 'invite'],
   report_sent: ['отправил(а) жалобу', 'report'],
   friend_request: ['отправил(а) запрос в друзья', 'friend'],
-  friend_added: ['добавил(а) друга', 'friend'],
+  friend_added: ['принял(а) запрос в друзья', 'friend'],
   profile_saved: ['сохранил(а) профиль', 'profile'],
   name_set: ['выбрал(а) имя', 'profile'],
   chat_sent: ['написал(а) в чате', 'chat'],
@@ -167,7 +167,8 @@ function draw() {
     tx.append(nk, ac);
     if (e.a === 'page_view' && e.s) { const sr = document.createElement('span'); sr.className = 'gm'; sr.textContent = e.s === 'tg' ? ' через Telegram' : ' через браузер'; tx.appendChild(sr); }
     if (e.g && gname(e.g) && !(e.a === 'page_view' && ['index', 'privacy', 'panel'].includes(e.g))) { const gm = document.createElement('span'); gm.className = 'gm'; gm.textContent = ' — ' + gname(e.g); tx.appendChild(gm); }
-    if (e.x) { const q = document.createElement('div'); q.className = 'qt'; q.textContent = '«' + e.x + '»'; tx.appendChild(q); }
+    if (e.x && (e.a === 'friend_request' || e.a === 'friend_added')) { const fw = document.createElement('b'); fw.className = 'gm'; fw.textContent = (e.a === 'friend_request' ? ' → кому: ' : ' ← от кого: ') + e.x; tx.appendChild(fw); }
+    else if (e.x) { const q = document.createElement('div'); q.className = 'qt'; q.textContent = '«' + e.x + '»'; tx.appendChild(q); }
     if (e.c) { const cd = document.createElement('span'); cd.className = 'cd'; cd.textContent = ' · код ' + e.c; tx.appendChild(cd); }
     if (chg.has(e.k)) { const cg = document.createElement('div'); cg.className = 'chg'; cg.textContent = '⚠ код сменился: ' + chg.get(e.k) + ' → ' + e.c; tx.appendChild(cg); }
     if (e.u && /^[\w-]{3,60}$/.test(e.u)) { const wl = document.createElement('a'); wl.className = 'wl'; wl.textContent = '✉ Написать'; wl.href = 'panel.html?to=' + encodeURIComponent(e.u) + '&n=' + encodeURIComponent(e.n || ''); wl.style.cssText = 'margin-left:8px;font-size:12px;font-weight:700;color:inherit;opacity:.7;white-space:nowrap'; tx.appendChild(wl); }

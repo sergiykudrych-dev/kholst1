@@ -51,6 +51,7 @@
       try { if (localStorage.getItem('kh_me') === '1' || localStorage.getItem('kh_owner') === '1') return; } catch (e) {}   /* свои действия не пишем */
       const p = params || {}, g = String(p.game || p.method || (name === 'page_view' ? pageName() : '') || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 20);
       let x = ''; if (name === 'chat_sent') { try { x = String(window.__khx || '').replace(/\s+/g, ' ').trim().slice(0, 200); window.__khx = ''; } catch (e) {} }   /* текст сообщения в чате, только в журнал владельца (не в Google Analytics) */
+      if (name === 'friend_request' || name === 'friend_added') { try { x = String(window.__khw || '').replace(/\s+/g, ' ').trim().slice(0, 60); window.__khw = ''; } catch (e) {} }   /* с кем: только в журнал владельца, не в Google Analytics */
       const key = name + '|' + g + '|' + x, now = Date.now();
       if (key === actLast && now - actAt < 2000) return;   /* не дублируем одно и то же подряд */
       actLast = key; actAt = now;
