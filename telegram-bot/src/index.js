@@ -433,14 +433,15 @@ export default {
       const title = String(b.title || 'Twosome').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 60) || 'Twosome';
       const text = String(b.text || '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, 400);
       if (!text) return reply(400, { error: 'empty' });
-      let link = 'https://twosome.games/'; if (/^https:\/\/(www\.)?twosome\.games(\/[\w\-./?=&%#]*)?$/.test(String(b.link || ''))) link = String(b.link);
+      let link = 'https://twosome.games/', custom = '';
+      { const rl = String(b.link || '').trim(); if (/^https:\/\/[^\s<]{3,190}$/i.test(rl)) custom = rl; else if (/^[a-z0-9][a-z0-9_-]*(\.html)?(#[\w=&-]*)?$/i.test(rl)) custom = 'https://twosome.games/' + rl; if (custom && /^https:\/\/(www\.)?twosome\.games(\/[\w\-./?=&%#]*)?$/.test(custom)) link = custom; }
       const res = [];
       for (const uid of uids) {
         const r = await route(String(uid)); let ok = false, err = null;
         try {
           if (r.via === 'telegram') {
             const sep = link.includes('?') ? '&' : '?';
-            const tr = await api('sendMessage', { chat_id: Number(r.chat), parse_mode: 'HTML', text: '<b>' + esc(title) + '</b>\n' + esc(text), reply_markup: { inline_keyboard: [[{ text: 'Открыть', web_app: { url: link + sep + 'from=tgmsg' } }]] } });
+            const tr = await api('sendMessage', { chat_id: Number(r.chat), parse_mode: 'HTML', text: '<b>' + esc(title) + '</b>\n' + esc(text) + (custom && !text.includes(custom) ? '\n' + esc(custom) : '') });
             ok = tr.ok; if (!ok) err = tr.status === 403 ? 'blocked' : 'telegram ' + tr.status;
           } else if (r.via === 'push') {
             const at = await fcmToken(env);
