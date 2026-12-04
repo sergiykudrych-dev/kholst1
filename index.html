@@ -262,6 +262,8 @@ dialog.scr .facc.warn,dialog.scr .facc.warn *:not(button):not(a){color:inherit}
 dialog.scr .facc.warn b{color:#8E0F45}
 /* когда открыта клавиатура, нижняя панель не мешает вводу */
 html.kbd .bnav{display:none}
+/* непрочитанное в уведомлениях: без рамки, только точка */
+.nit.unr{box-shadow:0 8px 20px -14px rgba(142,15,69,.6)!important}
 /* компактные карточки игр */
 .game{gap:12px;padding:10px 12px;border-radius:22px}
 .game b{font-size:17px;line-height:1.2}.game small{font-size:12.5px;line-height:1.3}
@@ -428,7 +430,7 @@ html.menu-lock main > *:not(#ptop):not(#menu){visibility:hidden}
 <script src="stats.js?v=2"></script>
 <script src="push.js?v=6"></script>
 <script src="friends.js?v=8"></script>
-<script src="points.js?v=12"></script><script src="inbox.js?v=1"></script>
+<script src="points.js?v=12"></script><script src="inbox.js?v=2"></script>
 <script src="fx.js?v=5"></script>
 <script>
 document.addEventListener('gesturestart', e => e.preventDefault());
