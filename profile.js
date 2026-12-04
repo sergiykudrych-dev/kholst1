@@ -64,11 +64,20 @@
     document.head.appendChild(s);
   }
 
+  /* Записывает имя и аватар в профиль пользователя в базе (его видят друзья), не только в комнату. */
+  P.push = async function () {
+    try {
+      if (!P.name() || P._pushing) return; P._pushing = 1;
+      const uid = await P.init(); if (!uid) return;
+      await firebase.database().ref('users/' + uid).update({ name: P.name(), avatar: P.avatar() || null, updated: firebase.database.ServerValue.TIMESTAMP });
+    } catch (e) {} finally { P._pushing = 0; }
+  };
   P.reserved = isReserved;
   P.save = function (name, avatar, force) {
     if (!force && isReserved(name)) return false;
     store.set('kh_name', clean(name)); store.set('kh_avatar', avatar || ''); store.set('kh_skip', '');
     ev('name_set'); if (P.notify) P.notify();
+    if (!force) P.push();
     return true;
   };
 
@@ -147,6 +156,7 @@
       } else if (td && !window.TG_AUTH_URL) P.tgDbg = 'нет адреса входа (старый файл)';
       if (!u) { try { u = (await auth.signInAnonymously()).user; } catch (e) {} }
       P.uid = u ? u.uid : null;
+      if (P.uid) setTimeout(() => P.push(), 800);   /* имя и аватар из телефона — в профиль, чтобы друзья видели актуальное */
       return P.uid;
     })();
     return P._init;
