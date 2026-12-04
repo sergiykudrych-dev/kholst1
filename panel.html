@@ -177,7 +177,7 @@ function fbTime(t) { return new Date(t).toLocaleString('ru-RU', { timeZone: 'Eur
 
 /* ---------- Сообщения людям ---------- */
 const BOT_URL = (window.TG_AUTH_URL || '').replace(/\/auth$/, '');
-let MSG = { mode: 'today', people: null, all: null, sel: new Set(), q: '', reach: {}, busy: false, note: '', title: 'Twosome', text: '', link: '', sure: false, log: null, logOpen: null, logBusy: false };
+let MSG = { focus: null, codes: {}, mode: 'today', people: null, all: null, sel: new Set(), q: '', reach: {}, busy: false, note: '', title: 'Twosome', text: '', link: '', sure: false, log: null, logOpen: null, logBusy: false };
 const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 async function msgPost(path, body) {
   const tok = await firebase.auth().currentUser.getIdToken();
@@ -204,17 +204,21 @@ async function msgReach() {
   catch (e) { MSG.note = e.message === 'owner only' ? 'Нет доступа: войдите в панель как владелец.' : 'Не удалось проверить (' + e.message + '). Worker бота обновлён и запущен?'; }
   MSG.busy = false; renderMsg();
 }
+const okLink = v => { v = String(v || '').trim(); if (!v) return ''; if (/^[a-z0-9][a-z0-9_-]*(\.html)?(#[\w=&-]*)?$/i.test(v)) return v; return /^https:\/\/[^\s]{3,190}$/i.test(v) ? v : ''; };
 async function msgSend() {
   const t = msgTargets(); if (!t.length || !MSG.text.trim()) return;
   const sid = Date.now();
-  MSG.busy = true; MSG.sure = false; const sum = { telegram: 0, push: 0, fail: 0, none: 0 };
+  MSG.busy = true; MSG.sure = false; const sum = { telegram: 0, push: 0, fail: 0, none: 0 }; let onSite = 0;
   try {
+    /* на сайт: «1 новое сообщение» вверху и текст в «Уведомлениях» */
+    const rec = { t: firebase.database.ServerValue.TIMESTAMP, from: 'Twosome', title: String(MSG.title || 'Twosome').slice(0, 60), text: MSG.text.trim().slice(0, 400), link: okLink(MSG.link) };
+    for (let i = 0; i < t.length; i += 100) { const up = {}; t.slice(i, i + 100).forEach(u => { up['inbox/' + u + '/' + firebase.database().ref('inbox/' + u).push().key] = rec; }); try { await firebase.database().ref().update(up); onSite += Math.min(100, t.length - i); } catch (e) {} }
     for (let i = 0; i < t.length; i += 8) {
       MSG.note = 'Отправляем… ' + Math.min(i + 8, t.length) + ' из ' + t.length; renderMsg();
       const r = await msgPost('/admin/send', { uids: t.slice(i, i + 8), title: MSG.title, text: MSG.text, link: MSG.link, sid: String(sid) });
       r.results.forEach(x => { MSG.reach[x.uid] = x.via || 'none'; if (x.ok) sum[x.via]++; else if (x.err === 'no channel') sum.none++; else sum.fail++; });
     }
-    MSG.note = '✓ Готово. Telegram: ' + sum.telegram + ' · Push: ' + sum.push + ' · не дошло: ' + sum.fail + ' · нет канала: ' + sum.none;
+    MSG.note = '✓ Готово. На сайте: ' + onSite + ' · Telegram: ' + sum.telegram + ' · Push: ' + sum.push + ' · не дошло: ' + sum.fail + ' · нет канала: ' + sum.none;
   } catch (e) { MSG.note = 'Ошибка отправки (' + e.message + '). Часть сообщений могла уйти. Откройте «Журнал отправок» ниже, там видно, кому дошло.'; }
   MSG.busy = false; MSG.log = null; renderMsg();
 }
@@ -239,25 +243,10 @@ const plDate = d => d ? d.slice(8, 10) + '.' + d.slice(5, 7) + '.' + d.slice(0, 
 const SRCN = { vk: 'ВКонтакте', tg: 'Telegram', direct: 'Прямой заход', google: 'Google', google_ads: 'Google Ads', search: 'Поиск', ig: 'Instagram', th: 'Threads', tt: 'TikTok', fb: 'Facebook', tgmsg: 'Рассылка бота' };
 const srcLabel = x => !x ? '—' : SRCN[x] || (/^c_/.test(x) ? 'Ссылка: ' + x.slice(2) : /^u_/.test(x) ? 'utm: ' + x.slice(2) : /^tgapp_/.test(x) ? 'Telegram: ' + x.slice(6) : x);
 const chLabel = p => p.tg && p.web ? 'Telegram + сайт' : p.tg ? 'Telegram' : p.web ? 'Сайт' : '—';
-async function plOpen(p) {
-  PL.to = p; PL.mn = ''; PL.via = ''; renderPlayers();
-  try { const r = await msgPost('/admin/reach', { uids: [p.u] }); PL.via = (r.results && r.results[0] && r.results[0].via) || 'none'; } catch (e) { PL.via = '?'; }
-  if (PL.to === p) renderPlayers();
-}
-const okLink = v => { v = String(v || '').trim(); if (!v) return ''; if (/^[a-z0-9][a-z0-9_-]*(\.html)?(#[\w=&-]*)?$/i.test(v)) return v; return /^https:\/\/[^\s]{3,190}$/i.test(v) ? v : ''; };
-async function plSend() {
-  const p = PL.to; if (!p || !PL.mx.trim() || PL.mb) return;
-  PL.mb = true; PL.mn = 'Отправляем…'; renderPlayers();
-  try {
-    let inb = false;   /* сообщение на сайте: «1 новое сообщение» вверху и текст в «Уведомлениях» */
-    try { await firebase.database().ref('inbox/' + p.u).push({ t: firebase.database.ServerValue.TIMESTAMP, from: 'Twosome', title: String(PL.mt || 'Twosome').slice(0, 60), text: PL.mx.trim().slice(0, 400), link: okLink(PL.ml) }); inb = true; } catch (e) {}
-    const r = await msgPost('/admin/send', { uids: [p.u], title: PL.mt || 'Twosome', text: PL.mx, link: okLink(PL.ml), sid: String(Date.now()) }).catch(() => ({ results: [] }));
-    const x = (r.results || [])[0] || {};
-    if (inb && !x.ok) { PL.mn = '✓ Сообщение ждёт игрока на сайте (в «Уведомлениях»): в Telegram или push оно не ушло, канала нет.'; PL.mx = ''; PL.mb = false; renderPlayers(); return; }
-    PL.mn = x.ok ? '✓ Отправлено (' + (x.via === 'telegram' ? 'Telegram' : 'push') + (inb ? ' и в «Уведомления» на сайте' : '') + ')' : x.err === 'no channel' ? 'Не дошло: у игрока нет канала связи (бот не может ему написать, push не включён).' : x.err === 'blocked' ? 'Не дошло: игрок заблокировал бота.' : 'Не дошло (' + (x.err || 'ошибка') + ').';
-    if (x.ok) { PL.mx = ''; PL.ml = ''; }
-  } catch (e) { PL.mn = 'Ошибка отправки (' + e.message + ').'; }
-  PL.mb = false; renderPlayers();
+function plOpen(p) {   /* ✉ у игрока: открываем вкладку «Сообщения» с этим игроком, отправка только там */
+  MSG.mode = 'pick'; MSG.sel = new Set([p.u]); MSG.focus = { u: p.u, n: p.n || '', c: p.c || '' }; MSG.codes[p.u] = p.c || ''; MSG.sure = false; MSG.note = '';
+  const go = () => { if (!MSG.people.some(x => x.u === p.u)) MSG.people.unshift({ u: p.u, n: p.n || '', t: Date.now(), today: false }); if (!MSG.all.includes(p.u)) MSG.all.push(p.u); showTab('msg'); };
+  if (MSG.people) go(); else loadPeople().then(go).catch(() => showTab('msg'));
 }
 function renderPlayers() {
   const box = $('#p-players'); if (!box || TAB !== 'players') return;
@@ -279,18 +268,6 @@ function renderPlayers() {
     else if (PL.sort === 'country') rows = rows.slice().sort((a, b) => (a.cc || 'ZZ').localeCompare(b.cc || 'ZZ') || (b.f || '').localeCompare(a.f || ''));
     const withCC = PL.list.filter(p => p.cc).length;
     c.appendChild(mk('p', 'pc', 'Показано: ' + Math.min(rows.length, PL.shown) + ' из ' + rows.length + ' · страна известна у ' + withCC + ' из ' + PL.list.length + ' (записывается, когда игрок заходит в игру)'));
-    if (PL.to) {
-      const cp = mk('div', 'plc'), t = PL.to;
-      cp.appendChild(mk('b', '', '✉ Сообщение: ' + (t.n || ('без имени · ' + t.u.slice(-4)))));
-      cp.appendChild(mk('small', '', PL.via === '' ? 'Проверяем канал связи…' : PL.via === 'telegram' ? 'Дойдёт через Telegram' : PL.via === 'push' ? 'Дойдёт через push на телефон' : PL.via === 'none' ? 'Нет канала связи: сообщение не дойдёт' : 'Канал не проверен'));
-      const ti = mk('input'); ti.type = 'text'; ti.maxLength = 60; ti.value = PL.mt; ti.placeholder = 'Заголовок'; ti.oninput = () => { PL.mt = ti.value; };
-      const li = mk('input'); li.type = 'text'; li.maxLength = 190; li.value = PL.ml; li.placeholder = 'Ссылка (необязательно): https://… или tictactoe.html'; li.oninput = () => { PL.ml = li.value; };
-      const tx = mk('textarea'); tx.maxLength = 400; tx.value = PL.mx; tx.placeholder = 'Текст сообщения (до 400 символов)'; tx.style.minHeight = '84px'; tx.oninput = () => { PL.mx = tx.value; sb.disabled = PL.mb || !PL.mx.trim(); };
-      const sb = mk('button', 'sendb', PL.mb ? 'Отправляем…' : 'Отправить'); sb.type = 'button'; sb.disabled = PL.mb || !PL.mx.trim(); sb.onclick = plSend; sb.style.cssText = 'width:100%;margin-top:4px';
-      const cb = mk('button', 'lk', 'Закрыть'); cb.type = 'button'; cb.style.cssText = 'width:100%;margin-top:6px'; cb.onclick = () => { PL.to = null; renderPlayers(); };
-      cp.append(ti, tx, li, sb, cb); if (PL.mn) cp.appendChild(mk('p', 'pc', PL.mn));
-      c.appendChild(cp);
-    }
     const lw = mk('div', 'plw2');
     rows.slice(0, PL.shown).forEach(p => {
       const r = mk('div', 'pl2' + (PL.to && PL.to.u === p.u ? ' sel' : '')), info = mk('div', 'pli');   /* прокручивается вбок только эта строка, если не помещается */
@@ -321,12 +298,13 @@ async function renderMsg() {
   const ti = mk('input'); ti.id = 'mt'; ti.type = 'text'; ti.maxLength = 60; ti.placeholder = 'Заголовок'; ti.value = MSG.title; ti.oninput = () => { MSG.title = ti.value; };
   const tx = mk('textarea'); tx.id = 'mx'; tx.maxLength = 400; tx.placeholder = 'Текст сообщения (до 400 знаков)'; tx.value = MSG.text; tx.oninput = () => { MSG.text = tx.value; MSG.sure = false; cnt.textContent = tx.value.length + ' / 400'; sb.disabled = MSG.busy || !tx.value.trim() || !msgTargets().length; sb.textContent = 'Отправить'; };
   const cnt = mk('p', 'pc', MSG.text.length + ' / 400');
-  const li = mk('input'); li.id = 'ml'; li.type = 'url'; li.placeholder = 'Ссылка (необязательно, только twosome.games)'; li.value = MSG.link; li.oninput = () => { MSG.link = li.value.trim(); };
+  const li = mk('input'); li.id = 'ml'; li.type = 'text'; li.placeholder = 'Ссылка (необязательно): https://… или tictactoe.html'; li.value = MSG.link; li.oninput = () => { MSG.link = li.value.trim(); };
   c1.append(ti, tx, cnt, li); box.appendChild(c1);
   const c2 = mk('div', 'card'); c2.appendChild(mk('span', 'ct', 'Кому'));
   const nT = MSG.people.filter(p => p.today).length, sg = mk('div', 'sg eq');
   [['today', 'Сегодня · ' + nT], ['pick', 'Выбрать'], ['all', 'Все · ' + MSG.all.length]].forEach(([k, l]) => { const b = mk('button', MSG.mode === k ? 'on' : '', l); b.type = 'button'; b.onclick = () => { MSG.mode = k; MSG.sure = false; renderMsg(); }; sg.appendChild(b); });
   c2.appendChild(sg);
+  if (MSG.focus && MSG.mode === 'pick' && MSG.sel.has(MSG.focus.u)) { const fh = mk('div', 'plc'); fh.appendChild(mk('b', '', '✉ Игрок: ' + (MSG.focus.n || ('без имени · ' + MSG.focus.u.slice(-4))))); fh.appendChild(mk('small', '', 'код ' + (MSG.focus.c || '—'))); c2.appendChild(fh); }
   c2.appendChild(mk('p', 'pc', MSG.mode === 'today' ? 'Все, кто заходил или играл сегодня (из журнала действий).' : MSG.mode === 'pick' ? 'Кто был за последние 7 дней. Отметьте нужных.' : 'Все, кого сайт видел за всё время. Telegram-вошедшим уйдёт сообщение от бота, остальным — push, если они включили уведомления.'));
   if (MSG.mode !== 'all') {
     if (MSG.mode === 'pick') { const si = mk('input'); si.type = 'search'; si.placeholder = 'Найти по нику'; si.value = MSG.q; si.oninput = () => { MSG.q = si.value; const pos = si.selectionStart; renderMsg().then(() => { const n = document.querySelector('#p-msg input[type=search]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }); }; c2.appendChild(si); }
@@ -338,7 +316,7 @@ async function renderMsg() {
     list.slice(0, 80).forEach(p => {
       const row = mk('label', 'pl'), cb = mk('input'); cb.type = 'checkbox'; cb.checked = MSG.mode === 'today' ? true : MSG.sel.has(p.u); cb.disabled = MSG.mode === 'today';
       cb.onchange = () => { cb.checked ? MSG.sel.add(p.u) : MSG.sel.delete(p.u); MSG.sure = false; renderMsg(); };
-      const nm = mk('b', '', p.n || ('без имени · ' + p.u.slice(-4))), v = MSG.reach[p.u], bd = mk('span', 'bd' + (v === 'none' ? ' no' : ''), v ? viaLabel(v === 'none' ? null : v) : '?');
+      const nm = mk('b', '', (p.n || ('без имени · ' + p.u.slice(-4))) + (MSG.codes[p.u] ? ' · ' + MSG.codes[p.u] : '')), v = MSG.reach[p.u], bd = mk('span', 'bd' + (v === 'none' ? ' no' : ''), v ? viaLabel(v === 'none' ? null : v) : '?');
       row.append(cb, nm, bd); lw.appendChild(row);
     });
   }
