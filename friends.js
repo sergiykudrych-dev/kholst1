@@ -177,7 +177,7 @@
           try { localStorage.removeItem('kh_tgs'); } catch (e) {}
           const u = (await firebase.auth().signInWithCustomToken(pj.token)).user;
           const rec = (await firebase.database().ref('users/' + u.uid).once('value')).val() || {};
-          const nm = rec.name || pj.name; if (nm) P.save(nm, rec.avatar || '');
+          const nm = rec.name || pj.name; if (nm) P.save(nm, rec.avatar || '', true);
           ev('profile_saved', { method: 'telegram' }); say('Вход выполнен ✓'); setTimeout(() => location.reload(), 600); return;
         }
         if (pr.status === 410) { P._tgs = ''; try { localStorage.removeItem('kh_tgs'); } catch (e) {} if (dlg && dlg.open) renderAcc(); say('Код устарел. Нажмите ещё раз.'); return; }
@@ -221,7 +221,7 @@
           const r = await P.linkGoogle();
           if (r === 'switched') {
             const u = (await firebase.database().ref('users/' + firebase.auth().currentUser.uid).once('value')).val() || {};
-            if (u.name) P.save(u.name, u.avatar || '');
+            if (u.name) P.save(u.name, u.avatar || '', true);
             say('Профиль найден, загружаем…'); setTimeout(() => location.reload(), 600);
           } else { ev('profile_saved', { method: 'google' }); say('Профиль сохранён ✓'); renderAcc(); }
         }

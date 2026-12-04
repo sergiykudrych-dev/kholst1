@@ -1,6 +1,8 @@
 ПРАВИЛА БАЗЫ FIREBASE (Realtime Database → Rules)
 ==================================================
 
+ИМЕНА: в правилах users/$uid/name и friends/.../name зарезервированы twosome, admin, support — ставить их может только ваша почта. Сайт дополнительно проверяет похожие русские буквы, «поддержка», «модератор» и т.д.
+
 ПОРЯДОК ДЛЯ ДРУЗЕЙ (обновление):
  1. Сначала вставьте правила ниже (они включают и старые, так что сайт продолжит
     работать) и нажмите Publish.
@@ -23,7 +25,7 @@
         ".read": "auth != null",
         ".write": "auth != null && auth.uid === $uid",
         "name": {
-          ".validate": "newData.isString() && newData.val().length <= 40"
+          ".validate": "newData.isString() && newData.val().length <= 40 && ((!newData.val().matches(/^.*[Tt][Ww][Oo][Ss][Oo][Mm][Ee].*$/) && !newData.val().matches(/^ *([Aa][Dd][Mm][Ii][Nn]|[Aa][Дд][Мм][Ии][Нн]|[Ss][Uu][Pp][Pp][Oo][Rr][Tt]) *$/)) || (auth.token.email === 'ВАША_ПОЧТА@gmail.com' && auth.token.email_verified === true))"
         },
         "avatar": {
           ".validate": "newData.isString() && newData.val().length <= 16"
@@ -44,7 +46,7 @@
         "$fid": {
           ".write": "auth != null && (auth.uid === $uid || (auth.uid === $fid && (!newData.exists() || (newData.child('status').val() === 'in' && (!data.exists() || data.child('status').val() === 'in')) || (newData.child('status').val() === 'ok' && data.child('status').val() === 'out'))))",
           "name": {
-            ".validate": "newData.isString() && newData.val().length <= 40"
+            ".validate": "newData.isString() && newData.val().length <= 40 && ((!newData.val().matches(/^.*[Tt][Ww][Oo][Ss][Oo][Mm][Ee].*$/) && !newData.val().matches(/^ *([Aa][Dd][Mm][Ii][Nn]|[Aa][Дд][Мм][Ии][Нн]|[Ss][Uu][Pp][Pp][Oo][Rr][Tt]) *$/)) || (auth.token.email === 'ВАША_ПОЧТА@gmail.com' && auth.token.email_verified === true))"
           },
           "avatar": {
             ".validate": "newData.isString() && newData.val().length <= 16"
@@ -179,7 +181,7 @@
           ".write": "auth != null && (newData.exists() ? newData.child('h').val() === (data.exists() ? data.child('h').val() : auth.uid) && (!data.child('j').exists() || newData.child('j').val() === data.child('j').val()) : (data.child('h').val() === auth.uid || data.child('j').exists()))",
           ".validate": "$k.matches(/^[a-z0-9]{6,20}$/) && newData.child('g').isString() && newData.child('g').val().length <= 20 && newData.child('t').isNumber()",
           "n": {
-            ".validate": "newData.isString() && newData.val().length <= 40"
+            ".validate": "newData.isString() && newData.val().length <= 40 && ((!newData.val().matches(/^.*[Tt][Ww][Oo][Ss][Oo][Mm][Ee].*$/) && !newData.val().matches(/^ *([Aa][Dd][Mm][Ii][Nn]|[Aa][Дд][Мм][Ии][Нн]|[Ss][Uu][Pp][Pp][Oo][Rr][Tt]) *$/)) || (auth.token.email === 'ВАША_ПОЧТА@gmail.com' && auth.token.email_verified === true))"
           },
           "a": {
             ".validate": "newData.isString() && newData.val().length <= 16"
@@ -203,7 +205,7 @@
           "$p": {
             ".validate": "$p === 'p1' || $p === 'p2'",
             "name": {
-              ".validate": "newData.isString() && newData.val().length <= 40"
+              ".validate": "newData.isString() && newData.val().length <= 40 && ((!newData.val().matches(/^.*[Tt][Ww][Oo][Ss][Oo][Mm][Ee].*$/) && !newData.val().matches(/^ *([Aa][Dd][Mm][Ii][Nn]|[Aa][Дд][Мм][Ии][Нн]|[Ss][Uu][Pp][Pp][Oo][Rr][Tt]) *$/)) || (auth.token.email === 'ВАША_ПОЧТА@gmail.com' && auth.token.email_verified === true))"
             },
             "avatar": {
               ".validate": "newData.isString() && newData.val().length <= 16"

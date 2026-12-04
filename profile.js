@@ -8,6 +8,13 @@
   };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const clean = s => String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+  /* Зарезервированные имена (twosome, admin, поддержка…): ставить их может только владелец. Сравниваем без регистра, пробелов и знаков, похожие русские и латинские буквы считаем одинаковыми. */
+  const LOOK = { 'а': 'a', 'в': 'b', 'е': 'e', 'ё': 'e', 'к': 'k', 'м': 'm', 'н': 'h', 'о': 'o', 'р': 'p', 'с': 'c', 'т': 't', 'у': 'y', 'х': 'x', 'і': 'i', 'ѕ': 's', '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '$': 's', '@': 'a' };
+  const norm = t => String(t || '').toLowerCase().replace(/[\u200b-\u200f\u2060\ufeff]/g, '').replace(/[0-9$@а-яёіѕa-z]/g, ch => LOOK[ch] || ch).replace(/[^a-zа-яёії]/g, '');
+  const RES_HAS = ['twosome', 'твосом', 'твосам', 'тwосом'].map(norm).filter(Boolean);
+  const RES_EQ = ['admin', 'administrator', 'moderator', 'mod', 'support', 'owner', 'official', 'staff', 'system', 'админ', 'администратор', 'администратор', 'модератор', 'поддержка', 'саппорт', 'владелец', 'создатель', 'разработчик', 'бот', 'bot'].map(norm);
+  const isOwner = () => store.get('kh_owner') === '1' || store.get('kh_me') === '1';
+  const isReserved = t => { const n = norm(t); return !!n && !isOwner() && (RES_HAS.some(w => n.includes(w)) || RES_EQ.includes(n)); };
   const ev = (n, p) => { try { window.Track && Track.event(n, p); } catch (e) {} };
   const P = window.Profile = { AV, uid: null, me: 0, names: { 1: null, 2: null }, gotData: false, ready: Promise.resolve() };
 
@@ -57,9 +64,12 @@
     document.head.appendChild(s);
   }
 
-  P.save = function (name, avatar) {
+  P.reserved = isReserved;
+  P.save = function (name, avatar, force) {
+    if (!force && isReserved(name)) return false;
     store.set('kh_name', clean(name)); store.set('kh_avatar', avatar || ''); store.set('kh_skip', '');
     ev('name_set'); if (P.notify) P.notify();
+    return true;
   };
 
   /* Окно «Как вас зовут?». Возвращает Promise<boolean>: true — имя сохранено. */
@@ -74,7 +84,8 @@
 <button class="pf-ok" type="button">Готово</button><button class="pf-skip" type="button">Пропустить</button></div>`;
       document.body.appendChild(ov);
       const inp = ov.querySelector('.pf-in'), ok = ov.querySelector('.pf-ok');
-      const sync = () => { ok.disabled = !clean(inp.value); };
+      const hint = ov.querySelector('.pf-card p'), hint0 = hint.textContent;
+      const sync = () => { const bad = isReserved(inp.value); ok.disabled = !clean(inp.value) || bad; hint.textContent = bad ? 'Это имя занято, выберите другое' : hint0; hint.style.color = bad ? '#C2185B' : ''; if (window.T && !bad) hint.textContent = hint0; };
       inp.oninput = sync; sync();
       ov.querySelector('.pf-av').onclick = e => {
         const b = e.target.closest('button'); if (!b) return; av = b.dataset.a;
@@ -129,7 +140,7 @@
           else {
             u = (await auth.signInWithCustomToken(j.token)).user;
             P.tgDbg = 'вход ок';
-            if (!P.name() && j.name) { store.set('kh_name', clean(j.name)); store.set('kh_skip', ''); }
+            if (!P.name() && j.name && !isReserved(j.name)) { store.set('kh_name', clean(j.name)); store.set('kh_skip', ''); }
             { const dk = new Date().toISOString().slice(0, 10); if (store.get('kh_tgd') !== dk) { store.set('kh_tgd', dk); ev('tg_login'); } }
           }
         } catch (e) { P.tgDbg = 'Ошибка: ' + ((e && (e.code || e.message)) || e); }
