@@ -101,8 +101,9 @@ const ymd = d => d.toISOString().slice(0, 10);
 const dayList = n => Array.from({ length: n }, (_, i) => ymd(new Date(Date.now() - i * 864e5)));
 const DOW = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
 const MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
-const hms = t => new Date(t).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-const dayTitle = t => { const d = new Date(t), now = new Date(), y = new Date(Date.now() - 864e5); const same = (a, b) => a.toDateString() === b.toDateString(); return (same(d, now) ? 'Сегодня' : same(d, y) ? 'Вчера' : DOW[d.getDay()]) + ', ' + d.getDate() + ' ' + MON[d.getMonth()]; };
+const hms = t => new Date(t).toLocaleTimeString('ru-RU', { timeZone: 'Europe/Sofia', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const sofia = t => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Sofia', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date(t)).map(x => [x.type, +x.value])); return new Date(Date.UTC(p.year, p.month - 1, p.day)); };
+const dayTitle = t => { const d = sofia(t), now = sofia(Date.now()), y = sofia(Date.now() - 864e5); const same = (a, b) => +a === +b; return (same(d, now) ? 'Сегодня' : same(d, y) ? 'Вчера' : DOW[d.getUTCDay()]) + ', ' + d.getUTCDate() + ' ' + MON[d.getUTCMonth()]; };
 
 let EV = new Map(), range = 1, group = 'all', q = '', db, live = [], loadedDays = 0;
 function login(msg) {
