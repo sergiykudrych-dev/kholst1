@@ -15,9 +15,16 @@
     s.textContent = `.inb{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 4px);transform:translate(-50%,-140%);z-index:70;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 24px);padding:6px 6px 6px 16px;border:0;border-radius:26px;background:#fff;color:#4A1236;box-shadow:0 12px 30px -10px rgba(20,0,30,.6);font:800 15px Manrope,system-ui,sans-serif;cursor:pointer;transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
 .inb.on{transform:translate(-50%,0)}.inb i{font-style:normal;font-size:18px}.inb span{white-space:nowrap}
 .inb b{flex:none;display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%;background:#F7D3E0;color:#8E0F45}.inb b svg{display:block}
-#inbox .nit{position:relative}#inbox .nit .fr{display:block;font-weight:800}#inbox .nit .by{display:block;margin-bottom:2px;font:800 12px Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#C2185B}
+#inbox .nit{position:relative}#inbox .nit .fr{display:block;font-weight:800}#inbox .nit .inl{display:flex;align-items:center;justify-content:center;height:44px;margin:10px 0 4px;border-radius:22px;background:#C2185B;color:#fff;font:800 15px Manrope,system-ui,sans-serif;text-decoration:none}#inbox .nit .by{display:block;margin-bottom:2px;font:800 12px Manrope,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#C2185B}
 #inbox h3{margin:4px 2px 8px;font:800 12px Manrope,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:inherit;opacity:.8}`;
     document.head.appendChild(s);
+  }
+  /* ссылка: только https:// или страница этого сайта */
+  function safeLink(v) {
+    v = String(v || '').trim(); if (!v) return null;
+    if (/^[a-z0-9][a-z0-9_-]*(\.html)?(#[\w=&-]*)?$/i.test(v)) return { u: v, ext: false };
+    if (/^https:\/\/[^\s]{3,190}$/i.test(v)) { let ext = true; try { ext = new URL(v).host !== location.host; } catch (e) {} return { u: v, ext }; }
+    return null;
   }
   function paintBanner() {
     const u = unread(), ndlg = document.getElementById('ndlg');
@@ -49,7 +56,10 @@
       const fr = document.createElement('b'); fr.className = 'fr'; fr.textContent = (m.title && m.title !== 'Twosome' ? m.title : '');
       const p = document.createElement('p'); p.textContent = m.text;
       const tm = document.createElement('time'); try { tm.textContent = new Date(m.t).toLocaleString((window.LANG === 'en' ? 'en-GB' : window.LANG === 'uk' ? 'uk-UA' : 'ru-RU'), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }); } catch (e) {}
-      el.append(by); if (fr.textContent) el.append(fr); el.append(p, tm); if (m.t > was) { const d = document.createElement('span'); d.className = 'dot'; d.setAttribute('aria-hidden', 'true'); el.append(d); } box.appendChild(el);
+      el.append(by); if (fr.textContent) el.append(fr); el.append(p);
+      const href = safeLink(m.link);
+      if (href) { const a = document.createElement('a'); a.className = 'inl'; a.href = href.u; a.textContent = T('Открыть'); if (href.ext) { a.target = '_blank'; a.rel = 'noopener'; } el.append(a); }
+      el.append(tm); if (m.t > was) { const d = document.createElement('span'); d.className = 'dot'; d.setAttribute('aria-hidden', 'true'); el.append(d); } box.appendChild(el);
     });
   }
   const changed = () => { paintBanner(); try { window.dispatchEvent(new Event('kh-inbox')); } catch (e) {} };
@@ -62,7 +72,7 @@
       const P = window.Profile; if (!(P && P.init && window.firebase && firebase.database)) return;
       const uid = await P.init(); if (!uid) return;
       firebase.database().ref('inbox/' + uid).orderByChild('t').limitToLast(30).on('value', s => {
-        const v = s.val() || {}; items = Object.keys(v).map(k => v[k]).filter(m => m && typeof m.t === 'number' && typeof m.text === 'string').map(m => ({ t: m.t, from: String(m.from || '').slice(0, 40), title: String(m.title || '').slice(0, 60), text: String(m.text).slice(0, 500) }));
+        const v = s.val() || {}; items = Object.keys(v).map(k => v[k]).filter(m => m && typeof m.t === 'number' && typeof m.text === 'string').map(m => ({ t: m.t, from: String(m.from || '').slice(0, 40), title: String(m.title || '').slice(0, 60), link: String(m.link || '').slice(0, 200), text: String(m.text).slice(0, 500) }));
         render(); changed();
       }, () => {});
       const nd = document.getElementById('ndlg'); if (nd) new MutationObserver(() => { if (nd.open) window.Inbox.open(); else paintBanner(); }).observe(nd, { attributes: true, attributeFilter: ['open'] });

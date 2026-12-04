@@ -142,6 +142,7 @@
           "t": { ".validate": "newData.isNumber()" },
           "from": { ".validate": "newData.isString() && newData.val().length <= 40" },
           "title": { ".validate": "newData.isString() && newData.val().length <= 60" },
+          "link": { ".validate": "newData.isString() && newData.val().length <= 200" },
           "text": { ".validate": "newData.isString() && newData.val().length <= 500" },
           "$other": { ".validate": false }
         }

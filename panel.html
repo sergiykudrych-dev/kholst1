@@ -226,7 +226,7 @@ async function loadSendLog() {
 const errLabel = e => e === 'blocked' ? 'заблокировал бота' : e === 'no channel' ? 'нет канала' : e === 'expired' ? 'push устарел' : e ? 'ошибка (' + e + ')' : 'не дошло';
 
 /* ---------- Игроки ---------- */
-let PL = { list: null, total: 0, q: '', sort: 'new', busy: false, err: '', shown: 50, step: 50, to: null, mt: 'Twosome', mx: '', mn: '', mb: false, via: '' };
+let PL = { list: null, total: 0, q: '', sort: 'new', busy: false, err: '', shown: 50, step: 50, to: null, mt: 'Twosome', mx: '', ml: '', mn: '', mb: false, via: '' };
 async function loadPlayers() {
   PL.busy = true; PL.err = ''; renderPlayers();
   try { const r = await msgPost('/admin/players', {}); PL.list = r.players || []; PL.total = r.total || PL.list.length; }
@@ -244,17 +244,18 @@ async function plOpen(p) {
   try { const r = await msgPost('/admin/reach', { uids: [p.u] }); PL.via = (r.results && r.results[0] && r.results[0].via) || 'none'; } catch (e) { PL.via = '?'; }
   if (PL.to === p) renderPlayers();
 }
+const okLink = v => { v = String(v || '').trim(); if (!v) return ''; if (/^[a-z0-9][a-z0-9_-]*(\.html)?(#[\w=&-]*)?$/i.test(v)) return v; return /^https:\/\/[^\s]{3,190}$/i.test(v) ? v : ''; };
 async function plSend() {
   const p = PL.to; if (!p || !PL.mx.trim() || PL.mb) return;
   PL.mb = true; PL.mn = 'Отправляем…'; renderPlayers();
   try {
     let inb = false;   /* сообщение на сайте: «1 новое сообщение» вверху и текст в «Уведомлениях» */
-    try { await firebase.database().ref('inbox/' + p.u).push({ t: firebase.database.ServerValue.TIMESTAMP, from: 'Twosome', title: String(PL.mt || 'Twosome').slice(0, 60), text: PL.mx.trim().slice(0, 400) }); inb = true; } catch (e) {}
-    const r = await msgPost('/admin/send', { uids: [p.u], title: PL.mt || 'Twosome', text: PL.mx, link: '', sid: String(Date.now()) }).catch(() => ({ results: [] }));
+    try { await firebase.database().ref('inbox/' + p.u).push({ t: firebase.database.ServerValue.TIMESTAMP, from: 'Twosome', title: String(PL.mt || 'Twosome').slice(0, 60), text: PL.mx.trim().slice(0, 400), link: okLink(PL.ml) }); inb = true; } catch (e) {}
+    const r = await msgPost('/admin/send', { uids: [p.u], title: PL.mt || 'Twosome', text: PL.mx, link: okLink(PL.ml), sid: String(Date.now()) }).catch(() => ({ results: [] }));
     const x = (r.results || [])[0] || {};
     if (inb && !x.ok) { PL.mn = '✓ Сообщение ждёт игрока на сайте (в «Уведомлениях»): в Telegram или push оно не ушло, канала нет.'; PL.mx = ''; PL.mb = false; renderPlayers(); return; }
     PL.mn = x.ok ? '✓ Отправлено (' + (x.via === 'telegram' ? 'Telegram' : 'push') + (inb ? ' и в «Уведомления» на сайте' : '') + ')' : x.err === 'no channel' ? 'Не дошло: у игрока нет канала связи (бот не может ему написать, push не включён).' : x.err === 'blocked' ? 'Не дошло: игрок заблокировал бота.' : 'Не дошло (' + (x.err || 'ошибка') + ').';
-    if (x.ok) PL.mx = '';
+    if (x.ok) { PL.mx = ''; PL.ml = ''; }
   } catch (e) { PL.mn = 'Ошибка отправки (' + e.message + ').'; }
   PL.mb = false; renderPlayers();
 }
@@ -283,10 +284,11 @@ function renderPlayers() {
       cp.appendChild(mk('b', '', '✉ Сообщение: ' + (t.n || ('без имени · ' + t.u.slice(-4)))));
       cp.appendChild(mk('small', '', PL.via === '' ? 'Проверяем канал связи…' : PL.via === 'telegram' ? 'Дойдёт через Telegram' : PL.via === 'push' ? 'Дойдёт через push на телефон' : PL.via === 'none' ? 'Нет канала связи: сообщение не дойдёт' : 'Канал не проверен'));
       const ti = mk('input'); ti.type = 'text'; ti.maxLength = 60; ti.value = PL.mt; ti.placeholder = 'Заголовок'; ti.oninput = () => { PL.mt = ti.value; };
+      const li = mk('input'); li.type = 'text'; li.maxLength = 190; li.value = PL.ml; li.placeholder = 'Ссылка (необязательно): https://… или tictactoe.html'; li.oninput = () => { PL.ml = li.value; };
       const tx = mk('textarea'); tx.maxLength = 400; tx.value = PL.mx; tx.placeholder = 'Текст сообщения (до 400 символов)'; tx.style.minHeight = '84px'; tx.oninput = () => { PL.mx = tx.value; sb.disabled = PL.mb || !PL.mx.trim(); };
       const sb = mk('button', 'sendb', PL.mb ? 'Отправляем…' : 'Отправить'); sb.type = 'button'; sb.disabled = PL.mb || !PL.mx.trim(); sb.onclick = plSend; sb.style.cssText = 'width:100%;margin-top:4px';
       const cb = mk('button', 'lk', 'Закрыть'); cb.type = 'button'; cb.style.cssText = 'width:100%;margin-top:6px'; cb.onclick = () => { PL.to = null; renderPlayers(); };
-      cp.append(ti, tx, sb, cb); if (PL.mn) cp.appendChild(mk('p', 'pc', PL.mn));
+      cp.append(ti, tx, li, sb, cb); if (PL.mn) cp.appendChild(mk('p', 'pc', PL.mn));
       c.appendChild(cp);
     }
     const lw = mk('div', 'plw2');
