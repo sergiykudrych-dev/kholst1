@@ -61,7 +61,7 @@
       const el = document.createElement('div'); el.className = 'nit' + (m.t > was ? ' unr' : '');
       const by = document.createElement('span'); by.className = 'by'; by.textContent = T('от') + ' Admin';
       const fr = document.createElement('b'); fr.className = 'fr'; fr.textContent = (m.title && m.title !== 'Twosome' ? m.title : '');
-      const p = document.createElement('p'); p.textContent = m.text;
+      const p = document.createElement('p');
       const tm = document.createElement('time'); try { tm.textContent = new Date(m.t).toLocaleString((window.LANG === 'en' ? 'en-GB' : window.LANG === 'uk' ? 'uk-UA' : 'ru-RU'), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }); } catch (e) {}
       el.append(by); if (fr.textContent) el.append(fr); linkify(p, m.text); el.append(p);
       const href = safeLink(m.link);
