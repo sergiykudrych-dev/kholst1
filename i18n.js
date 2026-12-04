@@ -32,12 +32,12 @@
   const L = detect();
   window.LANG = L;
   document.documentElement.lang = L;
-  window.setLang = l => { l = norm(l) || 'ru'; ls.set('kh_lang', l); const u = new URL(location.href); u.searchParams.delete('lang'); location.replace(u.toString()); };
+  window.setLang = l => { l = norm(l) || 'ru'; ls.set('kh_lang', l); try { const u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); history.replaceState(null, '', u.pathname + u.search + u.hash); } } catch (e) {} location.reload(); };
   window.T = s => s;
   if (L === 'ru') return;
 
   /* словарь грузим синхронно, пока страница ещё разбирается */
-  document.write('<script src="i18n-' + L + '.js?v=11"><\/script>');
+  document.write('<script src="i18n-' + L + '.js?v=18"><\/script>');   /* версию словаря поднимаем при каждой правке переводов */
 
   const CYR = /[А-Яа-яЁё]/;
   const SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, NOSCRIPT: 1 };
