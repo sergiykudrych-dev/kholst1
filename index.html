@@ -202,7 +202,7 @@ html body main{padding-top:max(14px,calc(env(safe-area-inset-top) + 8px));paddin
 .bnav button svg{display:block}.bnav button.on{background:#FFE3EE;color:#8E0F45}
 .bnav .ic{position:relative;display:block;width:24px;height:24px}
 .bnav .bd{position:absolute;top:-6px;right:-12px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:#C2185B;color:#fff;font:800 11px/18px Manrope,sans-serif;text-align:center}.bnav .bd.g{background:#1B7F5A}.bnav .bd[hidden]{display:none}
-.bnav button:focus-visible{outline:3px solid #C2185B;outline-offset:-3px}
+.bnav button:focus-visible{outline:3px solid #C2185B;outline-offset:-3px}.bnav button:focus:not(:focus-visible){outline:none}
 /* «Ещё» — лист над панелью */
 .menu{left:0!important;right:0;margin:0 auto;top:auto!important;bottom:calc(86px + env(safe-area-inset-bottom));width:min(560px,calc(100vw - 20px))!important;max-height:calc(100svh - 120px - env(safe-area-inset-bottom));border-radius:26px;padding:10px;transform-origin:bottom center;background:#FFF8FA}
 @keyframes mpop{from{opacity:0;transform:translateY(10px)}}
@@ -470,10 +470,11 @@ $('#td').onclick = () => open('truth.html');
     this.classList.add('scr');
     if (!this.open) this.show();
     window.scrollTo(0, 0); root.classList.add('scr-open'); setNav(MAP[this.id]);
-    if (!this._scr) { this._scr = 1; this.addEventListener('close', () => { const o = openScr(); if (o) setNav(MAP[o.id]); else { root.classList.remove('scr-open'); const m = $('#menu'); setNav(m && !m.hidden ? 'burger' : 'nv-games'); } }); }
+    if (!this._scr) { this._scr = 1; this.addEventListener('close', () => { try { const f = document.activeElement; if (f && f.closest && f.closest('#bnav')) f.blur(); } catch (e) {} const o = openScr(); if (o) setNav(MAP[o.id]); else { root.classList.remove('scr-open'); const m = $('#menu'); setNav(m && !m.hidden ? 'burger' : 'nv-games'); } }); }
   };
   $('#bnav').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (e.detail) setTimeout(() => b.blur(), 0);   /* после касания рамка фокуса не остаётся */
     const menu = $('#menu'), o = openScr();
     if (menu && !menu.hidden && b.id !== 'burger') $('#mback').click();
     if (o && MAP[o.id] === b.id) { o.close(); e.stopImmediatePropagation(); e.preventDefault(); return; }
