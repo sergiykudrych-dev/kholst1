@@ -466,12 +466,12 @@ function render(daily, total) {
   const local = getLinks(), camp = [...new Set([...local, ...seen])];
   const SRC = [['ig', 'Instagram'], ['tt', 'TikTok'], ['th', 'Threads'], ['google', 'Google'], ['search', 'Другие поисковики'], ['tg', 'Telegram'], ['vk', 'ВКонтакте'], ['fb', 'Facebook'], ['other', 'Другие сайты'], ['direct', 'Напрямую']];
   /* Служебные метки: это не реклама, а заходы из приложения Telegram */
-  const SYS = { telegram: 'Telegram (приложение)', tginvite: 'Telegram: приглашение друга', tgmsg: 'Telegram: сообщение от бота' };
+  const SYS = { telegram: 'Telegram', tginvite: 'Telegram: приглашение друга', tgmsg: 'Telegram: сообщение от бота' };
   const me = (() => { try { return localStorage.getItem('kh_me') === '1' || localStorage.getItem('kh_owner') === '1'; } catch (e) { return false; } })();
 
   /* Главное */
   const ds = SRC_RANGE === 'today' ? [today] : d7;
-  const rows = SRC.map(([k, n]) => ({ n, v: sum('v_' + k, ds) })).concat(camp.map(c => ({ n: SYS[c] || 'Реклама: ' + c, v: sum('v_c_' + c, ds) }))).filter(x => x.v).sort((a, b) => b.v - a.v);
+  const rows = SRC.map(([k, n]) => ({ n, v: sum('v_' + k, ds) })).concat(camp.map(c => ({ n: SYS[c] || 'Реклама: ' + c, v: sum('v_c_' + c, ds) }))).filter(x => x.v).reduce((acc, x) => { const f = acc.find(y => y.n === x.n); if (f) f.v += x.v; else acc.push(x); return acc; }, []).sort((a, b) => b.v - a.v);   /* Telegram из ссылки и из приложения — одной строкой */
   const tot = rows.reduce((a, x) => a + x.v, 0), mx = Math.max(1, ...rows.map(x => x.v));
   const srcHtml = rows.length ? rows.map(x => `<div class="fr"><span>${x.n}</span><div class="bar"><i style="width:${x.v / mx * 100}%"></i></div><b>${fmt(x.v)} <small>${Math.round(x.v / tot * 100)}%</small></b></div>`).join('') : '<p class="pc">Пока нет данных.</p>';
   const chips = [['ig', 'Instagram'], ['tt', 'TikTok'], ['th', 'Threads'], ['tg', 'Telegram']].map(([k, n]) => `<button type="button" class="chip" data-v="https://twosome.games/${k}" aria-label="Скопировать ссылку для ${n}">twosome.games/${k}</button>`).join('');
