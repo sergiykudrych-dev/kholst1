@@ -449,7 +449,7 @@ function render(daily, total) {
   const local = getLinks(), camp = [...new Set([...local, ...seen])];
   const SRC = [['ig', 'Instagram'], ['tt', 'TikTok'], ['th', 'Threads'], ['google', 'Google'], ['search', 'Другие поисковики'], ['tg', 'Telegram'], ['vk', 'ВКонтакте'], ['fb', 'Facebook'], ['other', 'Другие сайты'], ['direct', 'Напрямую']];
   /* Служебные метки: это не реклама, а заходы из приложения Telegram */
-  const SYS = { telegram: 'Telegram', tginvite: 'Telegram: приглашение друга', tgmsg: 'Telegram: сообщение от бота' };
+  const SYS = { telegram: 'Telegram', tginvite: 'Telegram', tgmsg: 'Telegram' };
   const me = (() => { try { return localStorage.getItem('kh_me') === '1' || localStorage.getItem('kh_owner') === '1'; } catch (e) { return false; } })();
 
   /* Главное */
