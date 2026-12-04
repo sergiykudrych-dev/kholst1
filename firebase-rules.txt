@@ -1,6 +1,8 @@
 ПРАВИЛА БАЗЫ FIREBASE (Realtime Database → Rules)
 ==================================================
 
+СООБЩЕНИЯ ИГРОКАМ: блок inbox — пишет только ваша почта (из панели), читает только сам игрок.
+
 ИМЕНА: в правилах users/$uid/name и friends/.../name зарезервированы twosome, admin, support — ставить их может только ваша почта. Сайт дополнительно проверяет похожие русские буквы, «поддержка», «модератор» и т.д.
 
 ПОРЯДОК ДЛЯ ДРУЗЕЙ (обновление):
@@ -126,6 +128,21 @@
           "s": { ".validate": "newData.isString() && newData.val().length <= 4" },
           "x": { ".validate": "newData.isString() && newData.val().length <= 200" },
           "t": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+    "inbox": {
+      ".write": "auth != null && auth.token.email === 'ВАША_ПОЧТА@gmail.com' && auth.token.email_verified === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".indexOn": ["t"],
+        "$id": {
+          ".validate": "newData.hasChildren(['t', 'text']) && newData.child('text').isString() && newData.child('text').val().length <= 500 && newData.child('t').isNumber()",
+          "t": { ".validate": "newData.isNumber()" },
+          "from": { ".validate": "newData.isString() && newData.val().length <= 40" },
+          "title": { ".validate": "newData.isString() && newData.val().length <= 60" },
+          "text": { ".validate": "newData.isString() && newData.val().length <= 500" },
           "$other": { ".validate": false }
         }
       }

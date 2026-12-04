@@ -404,6 +404,7 @@ html.menu-lock main > *:not(#ptop):not(#menu){visibility:hidden}
 <dialog id="ndlg" aria-labelledby="ntitle">
   <button class="x" id="nx" aria-label="Закрыть">✕</button>
   <h2 id="ntitle">Уведомления</h2>
+  <div id="inbox"></div>
   <div id="nlist"></div>
 </dialog>
 <dialog id="odlg">
@@ -427,7 +428,7 @@ html.menu-lock main > *:not(#ptop):not(#menu){visibility:hidden}
 <script src="stats.js?v=2"></script>
 <script src="push.js?v=6"></script>
 <script src="friends.js?v=8"></script>
-<script src="points.js?v=12"></script>
+<script src="points.js?v=12"></script><script src="inbox.js?v=1"></script>
 <script src="fx.js?v=5"></script>
 <script>
 document.addEventListener('gesturestart', e => e.preventDefault());
@@ -564,7 +565,7 @@ $('#td').onclick = () => open('truth.html');
   const base = (Array.isArray(window.NEWS) ? window.NEWS : []).filter(n => n && n.id && (n[lang] || n.ru));
   let list = base.slice();
   const seen = () => { try { return +localStorage.getItem(LSK) || 0; } catch (e) { return 0; } };
-  const unread = () => list.filter(n => n.id > seen()).length;
+  const unread = () => list.filter(n => n.id > seen()).length + (window.Inbox ? Inbox.unread() : 0);
   const paintBadge = () => {
     const u = unread(); nb.hidden = !u; nb.textContent = u > 9 ? '9+' : String(u);
     nbtn.setAttribute('aria-label', Tr('Что нового') + (u ? ' (' + u + ')' : ''));
@@ -592,6 +593,7 @@ $('#td').onclick = () => open('truth.html');
   $('#nx').onclick = () => ndlg.close();
   ndlg.addEventListener('click', e => { const r = ndlg.getBoundingClientRect(); if (e.target === ndlg && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) ndlg.close(); });
   ndlg.addEventListener('close', () => nbtn.focus({ preventScroll: true }));
+  addEventListener('kh-inbox', () => { paintBadge(); if (unread()) nbtn.classList.add('ring'); });
   paintBadge(); if (unread()) nbtn.classList.add('ring');
   /* Новости из панели владельца (база news/<время>): добавляются к списку из news.js */
   let tries = 0;

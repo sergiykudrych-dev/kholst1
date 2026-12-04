@@ -248,9 +248,12 @@ async function plSend() {
   const p = PL.to; if (!p || !PL.mx.trim() || PL.mb) return;
   PL.mb = true; PL.mn = 'Отправляем…'; renderPlayers();
   try {
-    const r = await msgPost('/admin/send', { uids: [p.u], title: PL.mt || 'Twosome', text: PL.mx, link: '', sid: String(Date.now()) });
+    let inb = false;   /* сообщение на сайте: «1 новое сообщение» вверху и текст в «Уведомлениях» */
+    try { await firebase.database().ref('inbox/' + p.u).push({ t: firebase.database.ServerValue.TIMESTAMP, from: 'Twosome', title: String(PL.mt || 'Twosome').slice(0, 60), text: PL.mx.trim().slice(0, 400) }); inb = true; } catch (e) {}
+    const r = await msgPost('/admin/send', { uids: [p.u], title: PL.mt || 'Twosome', text: PL.mx, link: '', sid: String(Date.now()) }).catch(() => ({ results: [] }));
     const x = (r.results || [])[0] || {};
-    PL.mn = x.ok ? '✓ Отправлено (' + (x.via === 'telegram' ? 'Telegram' : 'push') + ')' : x.err === 'no channel' ? 'Не дошло: у игрока нет канала связи (бот не может ему написать, push не включён).' : x.err === 'blocked' ? 'Не дошло: игрок заблокировал бота.' : 'Не дошло (' + (x.err || 'ошибка') + ').';
+    if (inb && !x.ok) { PL.mn = '✓ Сообщение ждёт игрока на сайте (в «Уведомлениях»): в Telegram или push оно не ушло, канала нет.'; PL.mx = ''; PL.mb = false; renderPlayers(); return; }
+    PL.mn = x.ok ? '✓ Отправлено (' + (x.via === 'telegram' ? 'Telegram' : 'push') + (inb ? ' и в «Уведомления» на сайте' : '') + ')' : x.err === 'no channel' ? 'Не дошло: у игрока нет канала связи (бот не может ему написать, push не включён).' : x.err === 'blocked' ? 'Не дошло: игрок заблокировал бота.' : 'Не дошло (' + (x.err || 'ошибка') + ').';
     if (x.ok) PL.mx = '';
   } catch (e) { PL.mn = 'Ошибка отправки (' + e.message + ').'; }
   PL.mb = false; renderPlayers();

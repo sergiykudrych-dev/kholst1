@@ -1,0 +1,72 @@
+/* Личные сообщения от владельца: «1 новое сообщение» вверху сайта, а полный текст — в «Уведомлениях».
+   База: inbox/<uid>/<id> = { t, from, text }. Пишет только владелец (из панели), читает только сам игрок. */
+(function () {
+  'use strict';
+  const KEY = 'kh_inbox_seen', T = s => (window.T ? window.T(s) : s);
+  let items = [], banner = null, closed = 0;
+  const seen = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+  const unread = () => items.filter(m => m.t > seen()).length;
+  const isHome = () => !!document.getElementById('ndlg');
+  const plural = n => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? ['новое сообщение'] : (a >= 2 && a <= 4 && (b < 12 || b > 14)) ? ['новых сообщения'] : ['новых сообщений']; };
+
+  function css() {
+    if (document.getElementById('inb-css')) return;
+    const s = document.createElement('style'); s.id = 'inb-css';
+    s.textContent = `.inb{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 4px);transform:translate(-50%,-140%);z-index:70;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 24px);padding:6px 6px 6px 16px;border:0;border-radius:26px;background:#fff;color:#4A1236;box-shadow:0 12px 30px -10px rgba(20,0,30,.6);font:800 15px Manrope,system-ui,sans-serif;cursor:pointer;transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
+.inb.on{transform:translate(-50%,0)}.inb i{font-style:normal;font-size:18px}.inb span{white-space:nowrap}
+.inb b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#F7D3E0;color:#8E0F45;font-size:16px}
+#inbox .nit{position:relative}#inbox .nit .fr{display:block;font-weight:800}#inbox .nit.unr{border-left:4px solid #C2185B}
+#inbox h3{margin:4px 2px 8px;font:800 12px Manrope,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:inherit;opacity:.8}`;
+    document.head.appendChild(s);
+  }
+  function paintBanner() {
+    const u = unread(), ndlg = document.getElementById('ndlg');
+    const show = u > 0 && !closed && !(ndlg && ndlg.open);
+    if (!show) { if (banner) banner.classList.remove('on'); return; }
+    css();
+    if (!banner) {
+      banner = document.createElement('button'); banner.type = 'button'; banner.className = 'inb';
+      banner.innerHTML = '<i aria-hidden="true">✉️</i><span></span><b aria-label="Закрыть">✕</b>';
+      banner.onclick = e => {
+        if (e.target.closest('b')) { closed = 1; paintBanner(); return; }
+        if (isHome()) { const nb = document.getElementById('news'); if (nb) nb.click(); } else location.href = 'index.html#inbox';
+        banner.classList.remove('on');
+      };
+      document.body.appendChild(banner);
+    }
+    banner.querySelector('span').textContent = u + ' ' + T(plural(u)[0]);
+    requestAnimationFrame(() => banner.classList.add('on'));
+  }
+  function render() {
+    const box = document.getElementById('inbox'); if (!box) return;
+    box.textContent = '';
+    if (!items.length) return;
+    css();
+    const was = seen(), h = document.createElement('h3'); h.textContent = T('Личные сообщения'); box.appendChild(h);
+    items.slice().sort((a, b) => b.t - a.t).forEach(m => {
+      const el = document.createElement('div'); el.className = 'nit' + (m.t > was ? ' unr' : '');
+      const fr = document.createElement('b'); fr.className = 'fr'; fr.textContent = (m.title || m.from || 'Twosome');
+      const p = document.createElement('p'); p.textContent = m.text;
+      const tm = document.createElement('time'); try { tm.textContent = new Date(m.t).toLocaleString((window.LANG === 'en' ? 'en-GB' : window.LANG === 'uk' ? 'uk-UA' : 'ru-RU'), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }); } catch (e) {}
+      el.append(fr, p, tm); box.appendChild(el);
+    });
+  }
+  const changed = () => { paintBanner(); try { window.dispatchEvent(new Event('kh-inbox')); } catch (e) {} };
+  window.Inbox = {
+    unread,
+    open() { render(); const top = items.reduce((m, x) => Math.max(m, x.t), 0); try { localStorage.setItem(KEY, String(Math.max(top, seen()))); } catch (e) {} paintBanner(); try { window.dispatchEvent(new Event('kh-inbox')); } catch (e) {} }
+  };
+  async function start() {
+    try {
+      const P = window.Profile; if (!(P && P.init && window.firebase && firebase.database)) return;
+      const uid = await P.init(); if (!uid) return;
+      firebase.database().ref('inbox/' + uid).orderByChild('t').limitToLast(30).on('value', s => {
+        const v = s.val() || {}; items = Object.keys(v).map(k => v[k]).filter(m => m && typeof m.t === 'number' && typeof m.text === 'string').map(m => ({ t: m.t, from: String(m.from || '').slice(0, 40), title: String(m.title || '').slice(0, 60), text: String(m.text).slice(0, 500) }));
+        render(); changed();
+      }, () => {});
+      const nd = document.getElementById('ndlg'); if (nd) new MutationObserver(() => { if (nd.open) window.Inbox.open(); else paintBanner(); }).observe(nd, { attributes: true, attributeFilter: ['open'] });
+      if (location.hash === '#inbox' && nd) { history.replaceState(null, '', location.pathname + location.search); setTimeout(() => { const nb = document.getElementById('news'); if (nb) nb.click(); }, 800); }
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 600)); else setTimeout(start, 600);
+})();
