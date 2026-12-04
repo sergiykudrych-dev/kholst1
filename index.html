@@ -255,6 +255,13 @@ dialog.scr .fadd .btn{background:#C2185B;color:#fff;border:0}
 .bnav button{height:52px;gap:3px}
 .menu,dialog.scr[open]{--nb:1}
 html body main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+/* блок «Сохраните профиль» читается на светлом фоне */
+dialog.scr .facc.warn{background:#FFF8FA;border:1.5px dashed #E7B1C6;color:#4A1236}
+dialog.scr .facc.warn b{color:#8E0F45}
+dialog.scr .facc.warn,dialog.scr .facc.warn *:not(button):not(a){color:inherit}
+dialog.scr .facc.warn b{color:#8E0F45}
+/* когда открыта клавиатура, нижняя панель не мешает вводу */
+html.kbd .bnav{display:none}
 /* компактные карточки игр */
 .game{gap:12px;padding:10px 12px;border-radius:22px}
 .game b{font-size:17px;line-height:1.2}.game small{font-size:12.5px;line-height:1.3}
@@ -413,13 +420,13 @@ html.menu-lock main > *:not(#ptop):not(#menu){visibility:hidden}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="version.js"></script><script src="version-check.js"></script>
-<script src="analytics.js?v=16"></script>
-<script src="profile.js?v=9"></script>
+<script src="analytics.js?v=17"></script>
+<script src="profile.js?v=10"></script>
 <script src="ads.js" data-mode="home"></script>
 <script src="news.js?v=3"></script>
 <script src="stats.js?v=2"></script>
 <script src="push.js?v=6"></script>
-<script src="friends.js?v=7"></script>
+<script src="friends.js?v=8"></script>
 <script src="points.js?v=12"></script>
 <script src="fx.js?v=5"></script>
 <script>
@@ -459,7 +466,7 @@ const Busy = (() => { let d = null; return {
     d.lastChild.textContent = (window.T ? T(t) : t); if (!d.open) { try { d.showModal(); } catch (e) {} } },
   hide() { if (d && d.open) d.close(); } }; })();
 const open = page => {
-  if (window.Track) Track.event('room_created', { game: page.replace(/\.html$/, '') });
+  if (window.Track) Track.event('room_created', { game: page.replace(/\.html$/, ''), det: 'private' });
   const code = [...crypto.getRandomValues(new Uint8Array(10))].map(n => 'abcdefghijkmnpqrstuvwxyz23456789'[n % 32]).join('');
   if (window.Friends && Friends.target()) {
     Busy.show('Отправляем приглашение…');
@@ -480,6 +487,12 @@ $('#memo').onclick = () => open('memory.html');
 $('#qs').onclick = () => open('questions.html');
 $('#sb').onclick = () => open('seabattle.html');
 $('#td').onclick = () => open('truth.html');
+/* клавиатура: прячем нижнюю панель, пока фокус в поле ввода */
+(function () {
+  const r = document.documentElement, isIn = el => el && /^(INPUT|TEXTAREA)$/.test(el.tagName) && !['checkbox', 'radio', 'button', 'submit'].includes(el.type);
+  const upd = () => r.classList.toggle('kbd', isIn(document.activeElement));
+  document.addEventListener('focusin', upd); document.addEventListener('focusout', () => setTimeout(upd, 50));
+})();
 /* Вкладки «Комнаты», «Друзья», «Новости» открываются как экраны: нижняя панель и счётчик остаются на месте */
 (function () {
   const MAP = { odlg: 'openr', fdlg: 'fr', ndlg: 'news' }, root = document.documentElement;
@@ -700,7 +713,7 @@ setVis('pri');
 /* метку «открытая» ставим перед переходом в игру; дальше комнату показывает в списке сама игра (profile.js) */
 function markPub() {
   if (vis !== 'pub' || !roomCode) return Promise.resolve();
-  try { window.Track && Track.event('open_created', { game: roomPage.replace(/\.html$/, '') }); } catch (e) {}
+  try { window.Track && Track.event('open_created', { game: roomPage.replace(/\.html$/, ''), det: 'open' }); } catch (e) {}
   const job = Profile.init().then(uid => uid && firebase.database().ref('rooms/' + roomCode + '/pub').set({ t: Date.now(), h: uid })).catch(() => {});
   return Promise.race([job, new Promise(r => setTimeout(r, 2500))]);
 }
@@ -744,7 +757,7 @@ function markPub() {
     firebase.database().ref('rooms/_open/' + k).transaction(x => { if (!x) return x; if (x.j) return; x.j = me; return x; }).then(res => {
       const v = res.snapshot.val();
       if (res.committed && v && v.j === me) {
-        try { window.Track && Track.event('open_joined', { game: room.g }); } catch (e) {}
+        try { window.Track && Track.event('open_joined', { game: room.g, who: room.n || '' }); } catch (e) {}
         location.href = new URL(room.g + '.html#room=' + k, location.href).href;
       } else { b.textContent = 'Занято'; Friends.toast('Эту комнату уже заняли — выберите другую'); }
     }).catch(() => { b.disabled = false; b.textContent = 'Играть'; Friends.toast('Не получилось, проверьте интернет'); });

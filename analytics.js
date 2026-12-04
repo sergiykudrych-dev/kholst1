@@ -50,8 +50,12 @@
       if (!ACT.has(name) || actN >= 150) return;
       try { if (localStorage.getItem('kh_me') === '1' || localStorage.getItem('kh_owner') === '1') return; } catch (e) {}   /* свои действия не пишем */
       const p = params || {}, g = String(p.game || p.method || (name === 'page_view' ? pageName() : '') || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 20);
-      let x = ''; if (name === 'chat_sent') { try { x = String(window.__khx || '').replace(/\s+/g, ' ').trim().slice(0, 200); window.__khx = ''; } catch (e) {} }   /* текст сообщения в чате, только в журнал владельца (не в Google Analytics) */
-      if (name === 'friend_request' || name === 'friend_added') { try { x = String(window.__khw || '').replace(/\s+/g, ' ').trim().slice(0, 60); window.__khw = ''; } catch (e) {} }   /* с кем: только в журнал владельца, не в Google Analytics */
+      const cl = v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 60);
+      let who = cl(p.who), det = cl(p.det), x = '';
+      if (name === 'friend_request' || name === 'friend_added') { try { if (!who) who = cl(window.__khw); window.__khw = ''; } catch (e) {} }
+      if (name === 'page_view' && pageName() === 'index') { try { if (sessionStorage.getItem('kh_ing')) { det = 'home'; sessionStorage.removeItem('kh_ing'); } } catch (e) {} }   /* вернулся из игры на главную */
+      if (name === 'chat_sent') { try { x = who + '\n' + String(window.__khx || '').replace(/\s+/g, ' ').trim().slice(0, 140); window.__khx = ''; } catch (e) {} }
+      else if (who || det) x = who + '\n' + det;   /* текст сообщения в чате, только в журнал владельца (не в Google Analytics) */
       const key = name + '|' + g + '|' + x, now = Date.now();
       if (key === actLast && now - actAt < 2000) return;   /* не дублируем одно и то же подряд */
       actLast = key; actAt = now;
@@ -89,7 +93,8 @@
     enabled: !!ID,
     status,
     event(name, params) {
-      act(name, Object.assign({ screen: pageName() }, params || {}));   /* журнал владельца ведётся всегда, независимо от согласия на Google Analytics */
+      act(name, Object.assign({ screen: pageName() }, params || {}));
+      if (params && (params.who !== undefined || params.det !== undefined)) { params = Object.assign({}, params); delete params.who; delete params.det; }   /* имена и подробности только в журнал владельца, не в Google Analytics */   /* журнал владельца ведётся всегда, независимо от согласия на Google Analytics */
       const p = Object.assign({ screen: pageName() }, params || {});
       if (status() !== 'denied') own(name, p);   /* свои обезличенные счётчики для панели: не зависят от согласия на Google Analytics (только «Отказаться» их отключает) */
       if (!ID || status() === 'denied') return;
@@ -127,7 +132,17 @@
       const show = () => { if (document.querySelector('.pf-ov')) return setTimeout(show, 700); banner(); };   /* не поверх окна «Как вас зовут?» */
       setTimeout(show, 900);
     }
-    if (GAMES.includes(pageName())) T.event('game_open', { game: pageName() });
+    if (GAMES.includes(pageName())) {
+      try { sessionStorage.setItem('kh_ing', '1'); } catch (e) {}
+      (async () => {
+        let who = '', det = 'self';
+        try {
+          const P = window.Profile; if (P && P.ready) await P.ready;
+          if (P && P.me === 2) { det = 'invited'; for (let i = 0; i < 12 && !who; i++) { const o = P.names && P.names[1]; if (o && o.name) who = o.name; else await new Promise(r => setTimeout(r, 250)); } }
+        } catch (e) {}
+        T.event('game_open', { game: pageName(), who, det });
+      })();
+    }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

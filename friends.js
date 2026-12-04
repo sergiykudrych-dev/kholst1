@@ -291,7 +291,7 @@
     } catch (e) {}
   };
   F.sendInvite = (page, room) => {
-    ev('invite_sent', { game: String(page).replace(/\.html$/, '') });
+    ev('invite_sent', { game: String(page).replace(/\.html$/, ''), who: (target && target.name) || '' });
     const to = target.uid;
     const ref = db.ref('invites/' + to).push({ from: me, name: P.name() || null, avatar: P.avatar() || null, page: String(page).replace(/\.html$/, ''), room, t: Date.now() });
     // ждём отправку уведомления не дольше 1.5 с, чтобы не задерживать переход в игру

@@ -67,7 +67,7 @@ button.go{width:100%;padding:15px;border:0;border-radius:16px;background:var(--r
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="profile.js?v=9"></script>
+<script src="profile.js?v=10"></script>
 <script>
 const $ = s => document.querySelector(s), out = $('#out');
 const GAMES = { paint: 'Холст', word: 'Угадай слово', number: 'Угадай число', egg: 'Не урони яйцо', chips: 'Чипсы-сюрприз', tictactoe: 'Крестики-нолики', memory: 'Найди пару', questions: 'Вопросы друг другу', monster: 'Создай монстра', seabattle: 'Морской бой', truth: 'Правда или действие', index: 'главную', privacy: 'политику', panel: 'панель' };
@@ -163,12 +163,39 @@ function draw() {
     const tm = document.createElement('span'); tm.className = 'tm'; tm.textContent = hms(e.t);
     const tx = document.createElement('span'); tx.className = 'tx';
     const nk = document.createElement('span'); nk.className = 'nk'; nk.textContent = e.n;
-    const ac = document.createElement('span'); ac.className = 'ac'; ac.textContent = ' ' + info[0];
-    tx.append(nk, ac);
-    if (e.a === 'page_view' && e.s) { const sr = document.createElement('span'); sr.className = 'gm'; sr.textContent = e.s === 'tg' ? ' через Telegram' : ' через браузер'; tx.appendChild(sr); }
-    if (e.g && gname(e.g) && !(e.a === 'page_view' && ['index', 'privacy', 'panel'].includes(e.g))) { const gm = document.createElement('span'); gm.className = 'gm'; gm.textContent = ' — ' + gname(e.g); tx.appendChild(gm); }
-    if (e.x && (e.a === 'friend_request' || e.a === 'friend_added')) { const fw = document.createElement('b'); fw.className = 'gm'; fw.textContent = (e.a === 'friend_request' ? ' → кому: ' : ' ← от кого: ') + e.x; tx.appendChild(fw); }
-    else if (e.x) { const q = document.createElement('div'); q.className = 'qt'; q.textContent = '«' + e.x + '»'; tx.appendChild(q); }
+    const hasNl = e.x.includes('\n'), xs = e.x.split('\n');
+    const fr = e.a === 'friend_request' || e.a === 'friend_added';
+    const who = hasNl ? xs[0] : (fr ? e.x : ''), det = hasNl ? xs.slice(1).join('\n') : '', legacy = hasNl || fr ? '' : e.x;
+    const add = (t, b) => { const s = document.createElement(b ? 'b' : 'span'); s.className = b ? 'who' : 'ac'; s.textContent = t; tx.appendChild(s); };
+    const gm = () => { if (e.g && gname(e.g) && !(e.a === 'page_view' && ['index', 'privacy', 'panel'].includes(e.g))) { const m = document.createElement('span'); m.className = 'gm'; m.textContent = ' — ' + gname(e.g); tx.appendChild(m); } };
+    let quote = legacy;
+    tx.appendChild(nk);
+    switch (e.a) {
+      case 'page_view':
+        if (det === 'home') add(' вернулся(ась) на главную'); else { add(' ' + info[0]); if (e.s) add(e.s === 'tg' ? ' через Telegram' : ' через браузер'); }
+        break;
+      case 'invite_sent': add(' → '); if (who) add(who, 1); add(': приглашение'); gm(); break;
+      case 'game_open':
+        add(' открыл(а) игру'); gm();
+        if (who) { add(' · по приглашению от '); add(who, 1); } else if (det === 'invited') add(' · по ссылке'); else if (det === 'self') add(' · сам(а)');
+        break;
+      case 'room_created': add(' создал(а) комнату'); gm(); if (det === 'private') add(' · закрытая'); break;
+      case 'open_created': add(' открыл(а) публичную комнату'); gm(); break;
+      case 'open_joined': add(' зашёл(ла) в комнату'); if (who) { add(' '); add(who, 1); } gm(); break;
+      case 'partner_joined': add(' · к нему зашёл(ла) '); add(who || 'партнёр', !!who); gm(); break;
+      case 'game_complete':
+        add(' закончили партию'); gm(); if (who) { add(' · против '); add(who, 1); }
+        if (det === 'win') { add(' · победил(а) '); add(e.n, 1); } else if (det === 'loss') { add(' · победил(а) '); add(who || 'соперник', !!who); } else if (det === 'draw') add(' · ничья');
+        break;
+      case 'report_sent': add(' пожаловался(лась) на '); add(who || 'игрока', !!who); break;
+      case 'chat_sent':
+        if (who) { add(' → '); add(who, 1); } else add(' написал(а) в чате');
+        quote = hasNl ? det : legacy; break;
+      case 'friend_request': add(' отправил(а) запрос в друзья → '); if (who) add(who, 1); break;
+      case 'friend_added': add(' принял(а) запрос в друзья'); if (who) { add(' ← от '); add(who, 1); } break;
+      default: add(' ' + info[0]); gm();
+    }
+    if (quote) { const q = document.createElement('div'); q.className = 'qt'; q.textContent = '«' + quote + '»'; tx.appendChild(q); }
     if (e.c) { const cd = document.createElement('span'); cd.className = 'cd'; cd.textContent = ' · код ' + e.c; tx.appendChild(cd); }
     if (chg.has(e.k)) { const cg = document.createElement('div'); cg.className = 'chg'; cg.textContent = '⚠ код сменился: ' + chg.get(e.k) + ' → ' + e.c; tx.appendChild(cg); }
     if (e.u && /^[\w-]{3,60}$/.test(e.u)) { const wl = document.createElement('a'); wl.className = 'wl'; wl.textContent = '✉ Написать'; wl.href = 'panel.html?to=' + encodeURIComponent(e.u) + '&n=' + encodeURIComponent(e.n || ''); wl.style.cssText = 'margin-left:8px;font-size:12px;font-weight:700;color:inherit;opacity:.7;white-space:nowrap'; tx.appendChild(wl); }

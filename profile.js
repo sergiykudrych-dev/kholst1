@@ -227,7 +227,7 @@
         const v = s.val() || {}; P.names = { 1: v.p1 || null, 2: v.p2 || null }; P.notify(); flush();
         leftNote(v['p' + (3 - me)]);
         try { window.Fx && Fx.players(v['p' + (3 - me)]); } catch (e) {}
-        if (me === 1 && v.p1 && v.p2 && !P._pj) { P._pj = 1; ev('partner_joined'); }
+        if (me === 1 && v.p1 && v.p2 && !P._pj) { P._pj = 1; ev('partner_joined', { who: (v.p2 && v.p2.name) || '' }); }
         openSync(v);
       }, P.denied);
       /* открытая комната: метка rooms/<room>/pub ставится на главной при создании */
@@ -313,7 +313,7 @@
     let r = null;
     if (v && P.tracker) { try { r = P.tracker.calc(v); } catch (e) {} }
     try { window.Fx && Fx.state(v, r); } catch (e) {}
-    if (v && P.tracker) { if (r) { ev('game_complete', { game: P.tracker.game, result: r, host: P.me === 1 }); P.record(P.tracker.game, v, r);
+    if (v && P.tracker) { if (r) { ev('game_complete', { game: P.tracker.game, result: r, host: P.me === 1, who: ((P.names[3 - P.me] || {}).name) || '', det: String(r) }); P.record(P.tracker.game, v, r);
       if (!P._fb) { P._fb = 1; const g = P.tracker.game, go = () => { try { window.Feedback && Feedback.maybe(g); } catch (e) {} };   /* окно отзыва после партии */
         if (window.Feedback) go(); else { const sc = document.createElement('script'); sc.src = 'feedback.js?v=1'; sc.onload = go; document.head.appendChild(sc); } } } }
   }, P.denied));
