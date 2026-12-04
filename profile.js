@@ -80,6 +80,7 @@
       const nm = clean(r.name);
       if (P.isLinked() && nm && nm !== P.name()) {
         store.set('kh_name', nm); store.set('kh_avatar', AV.includes(r.avatar) ? r.avatar : ''); store.set('kh_skip', '');
+        try { if (P.notify) P.notify(); } catch (e) {} try { paintWho(); } catch (e) {}
         return;
       }
       await P.push();
@@ -169,7 +170,7 @@
       } else if (td && !window.TG_AUTH_URL) P.tgDbg = 'нет адреса входа (старый файл)';
       if (!u) { try { u = (await auth.signInAnonymously()).user; } catch (e) {} }
       P.uid = u ? u.uid : null;
-      if (P.uid) { try { await Promise.race([P.sync(), new Promise(r => setTimeout(r, 2500))]); } catch (e) {} }
+      if (P.uid) { try { await Promise.race([P.sync(), new Promise(r => setTimeout(r, 600))]); } catch (e) {} }
       return P.uid;
     })();
     return P._init;

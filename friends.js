@@ -307,9 +307,16 @@
   };
   F.open = async function () {
     if (!ready) F.init();
+    let done = false; ready.then(() => { done = true; }, () => { done = true; });
+    await Promise.resolve();
+    if (!F.off) {   /* окно открываем сразу, пока идёт загрузка — показываем «Загружаем…» */
+      dialog(); say('');
+      if (!done) { const fl = $('#flist'); if (fl) fl.innerHTML = '<div class="none" role="status">Загружаем…</div>'; }
+      if (!dlg.open) dlg.showModal();
+    }
     await ready;
-    if (F.off) return F.toast('Друзья пока недоступны: включите анонимный вход и обновите правила базы');
-    dialog(); render(); say(''); dlg.showModal(); try { P.tgAskWrite(); } catch (e) {} try { document.activeElement.blur(); } catch (e) {}
+    if (F.off) { try { if (dlg && dlg.open) dlg.close(); } catch (e) {} return F.toast('Друзья пока недоступны: включите анонимный вход и обновите правила базы'); }
+    dialog(); render(); say(''); if (!dlg.open) dlg.showModal(); try { P.tgAskWrite(); } catch (e) {} try { document.activeElement.blur(); } catch (e) {}
   };
 
   F.init = function () {
