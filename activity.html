@@ -176,7 +176,7 @@ function draw() {
       case 'page_view':
         if (det === 'home') add(' вернулся(ась) на главную'); else { add(' ' + info[0]); if (e.s) add(e.s === 'tg' ? ' через Telegram' : ' через браузер'); }
         break;
-      case 'invite_sent': add(' → '); if (who) add(who, 1); add(': приглашение'); gm(); break;
+      case 'invite_sent': add(' отправил(а) приглашение'); if (who) { add(' '); add(who, 1); } gm(); break;
       case 'game_open':
         add(' открыл(а) игру'); gm();
         if (who) { add(' · по приглашению от '); add(who, 1); } else if (det === 'invited') add(' · по ссылке'); else if (det === 'self') add(' · сам(а)');
@@ -193,11 +193,11 @@ function draw() {
         break;
       case 'report_sent': add(' пожаловался(лась) на '); add(who || 'игрока', !!who); break;
       case 'chat_sent':
-        if (who) { add(' → '); add(who, 1); } else add(' написал(а) в чате');
+        if (who) { add(' отправил(а) сообщение '); add(who, 1); } else add(' написал(а) в чате');
         gm();
         quote = hasNl ? det : legacy; break;
-      case 'friend_request': add(' отправил(а) запрос в друзья → '); if (who) add(who, 1); break;
-      case 'friend_added': add(' принял(а) запрос в друзья'); if (who) { add(' ← от '); add(who, 1); } break;
+      case 'friend_request': add(' отправил(а) запрос в друзья'); if (who) { add(' '); add(who, 1); } break;
+      case 'friend_added': add(' принял(а) запрос в друзья'); if (who) { add(' от '); add(who, 1); } break;
       default: add(' ' + info[0]); gm();
     }
     if (quote) { const q = document.createElement('div'); q.className = 'qt'; q.textContent = '«' + quote + '»'; tx.appendChild(q); }
