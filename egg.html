@@ -31,7 +31,7 @@
 <meta name="twitter:image" content="https://twosome.games/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700&family=Marck+Script&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>html{background:#FFE9F0}
 :root{--ink:#4A1236;--rose:#C2185B;--deep:#8E0F45;--mute:#8A5570}
 *{box-sizing:border-box;margin:0}
@@ -42,7 +42,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:8px;pad
 .chip{padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.78);font-weight:700;font-size:14px;color:var(--deep);text-decoration:none}
 #view{flex:1;display:flex;flex-direction:column;align-items:center;width:100%;max-width:520px;margin:0 auto;padding:0 10px max(12px,env(safe-area-inset-bottom))}
 .mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;width:100%;text-align:center}
-h1{font:400 clamp(34px,10vw,48px)/1.1 'Marck Script',cursive;color:var(--deep)}
+h1{font:800 clamp(34px,10vw,48px)/1.1 Manrope,system-ui,sans-serif;color:var(--deep)}
 .pick{display:grid;gap:12px;width:100%}
 .pick button{padding:20px;border-radius:24px;background:rgba(255,255,255,.82);box-shadow:0 14px 34px -18px rgba(142,15,69,.6);font-size:22px;font-weight:700}
 .pick small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
@@ -63,7 +63,7 @@ h1{font:400 clamp(34px,10vw,48px)/1.1 'Marck Script',cursive;color:var(--deep)}
 .start:disabled{opacity:.4;cursor:default}
 .over{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:rgba(74,18,54,.45);backdrop-filter:blur(3px)}
 .card{width:100%;max-width:400px;padding:28px 22px 22px;border-radius:28px;background:#FFF8FA;text-align:center;box-shadow:0 30px 70px -20px rgba(74,18,54,.6)}
-.card h2{font:400 42px/1.1 'Marck Script',cursive;color:var(--deep)}
+.card h2{font:800 42px/1.1 Manrope,system-ui,sans-serif;color:var(--deep)}
 .big{margin:10px 0 14px;font-weight:700;font-size:26px;letter-spacing:2px;text-transform:uppercase;color:var(--rose);word-break:break-word}
 .card a{display:inline-block;margin-top:12px;color:var(--mute);font-size:14px}
 .toast{position:fixed;left:50%;bottom:max(24px,calc(env(safe-area-inset-bottom) + 12px));transform:translateX(-50%);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none}
@@ -134,9 +134,9 @@ textarea{width:100%;padding:12px 14px;border:1.5px solid #F3B6CC;border-radius:1
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="analytics.js?v=15"></script>
-<script src="profile.js?v=4"></script>
-<script src="fx.js?v=5"></script><script src="points.js?v=11" data-mode="game"></script>
-<script src="chat.js?v=5"></script>
+<script src="profile.js?v=5"></script>
+<script src="fx.js?v=5"></script><script src="points.js?v=12" data-mode="game"></script>
+<script src="chat.js?v=6"></script>
 <script src="gamekit.js?v=8"></script>
 <script src="ads.js" data-mode="game"></script>
 <script>

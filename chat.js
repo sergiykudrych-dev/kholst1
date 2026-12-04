@@ -29,7 +29,7 @@ body.ch-open #view,body.ch-open .adx-game{opacity:.35;filter:saturate(.7);transi
 .ch-sh.kb{top:var(--kt);height:var(--kh);transform:none}
 .ch-gr{display:none}
 .ch-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 6px 18px;font-weight:800;font-size:17px;color:#8E0F45;flex:none}
-.ch-hd button{width:36px;height:36px;border:0;border-radius:50%;background:#F7E1EA;color:#8E0F45;font-size:15px;cursor:pointer}
+.ch-hd button{cursor:pointer}
 .ch-ls{flex:1;min-height:0;overflow-y:auto;padding:6px 14px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .ch-m{max-width:78%;padding:9px 13px;border-radius:18px;font-weight:600;font-size:15px;line-height:1.3;word-wrap:break-word;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
 .ch-m.l{align-self:flex-start;background:#FFF0F5;color:#4A1236;border-bottom-left-radius:6px}

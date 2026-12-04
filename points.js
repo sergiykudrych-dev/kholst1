@@ -31,7 +31,7 @@
     s.textContent = `.pt-ov{position:fixed;inset:0;z-index:60;box-sizing:border-box;display:flex;align-items:flex-end;justify-content:center;padding:0;background:rgba(20,4,36,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);font-family:Manrope,system-ui,sans-serif}
 .pt-card{position:relative;box-sizing:border-box;width:100%;max-width:560px;max-height:88vh;max-height:88dvh;overflow:auto;padding:22px 18px calc(22px + env(safe-area-inset-bottom));border-radius:30px 30px 0 0;background:#FFF8FA;color:#4A1236;box-shadow:0 -12px 40px rgba(20,4,36,.5)}
 .pt-card::before{content:'';display:block;width:44px;height:5px;margin:-12px auto 12px;border-radius:3px;background:#E0C3D0}
-.pt-x{position:absolute;right:14px;top:18px;width:44px;height:44px;border:0;border-radius:50%;background:#F7D3E0;color:#8E0F45;font-size:18px;cursor:pointer}
+.pt-x{position:absolute;right:14px;top:18px}
 .pt-card h2{margin:0 52px 14px 0;font:800 22px/1.2 Manrope,system-ui,sans-serif;color:#4A1236}
 .pt-bal{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:linear-gradient(135deg,#4A1457,#8E2A74);color:#fff}
 .pt-coin{flex:none;display:block;width:48px;height:48px}.pt-bt{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
