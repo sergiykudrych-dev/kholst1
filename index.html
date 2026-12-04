@@ -229,10 +229,22 @@ html body main{padding-bottom:calc(106px + env(safe-area-inset-bottom))}
 html body.hasbell main,html body main{padding-top:var(--st);gap:12px}
 h1{font-size:clamp(34px,10.5vw,46px)!important;letter-spacing:-1.2px!important}
 .h1s{margin-top:8px!important}
-dialog.scr[open]{position:fixed;inset:auto;left:0;right:0;margin:0 auto;top:calc(var(--st) + 60px);bottom:auto;height:auto;max-height:calc(100dvh - var(--st) - 60px - 100px - env(safe-area-inset-bottom));width:min(560px,calc(100vw - 20px));overflow:auto;z-index:25;border-radius:26px;padding:18px 16px 20px;box-shadow:0 12px 36px rgba(20,4,36,.45)}
+dialog.scr[open]{position:fixed;inset:auto;left:0;right:0;margin:0 auto;top:calc(var(--st) + 58px);bottom:auto;height:auto;max-height:calc(100dvh - var(--st) - 58px - 96px - env(safe-area-inset-bottom));width:min(560px,100vw);overflow:auto;z-index:25;border-radius:0;padding:6px 16px 14px;background:transparent!important;box-shadow:none!important;color:#fff}
 dialog.scr .x{display:none!important}
-dialog.scr h2{font:800 28px/1.15 Manrope,system-ui,sans-serif!important;letter-spacing:-.5px;text-align:left!important;margin:0 0 10px!important}
-dialog.scr > p{text-align:left}
+dialog.scr h2{font:800 32px/1.1 Manrope,system-ui,sans-serif!important;letter-spacing:-.6px;text-align:left!important;margin:0 0 10px!important;color:#fff!important;text-shadow:none!important}
+dialog.scr > p{text-align:left;color:#FFE6F0!important}
+dialog.scr .or2{background:#FFF8FA;box-shadow:0 12px 28px rgba(42,10,70,.3);border-radius:24px}
+dialog.scr .orfoot{margin-top:12px;padding:14px;border:1.5px dashed rgba(255,255,255,.5);border-radius:22px;background:rgba(255,255,255,.14)}
+dialog.scr .orfoot p,dialog.scr .onone,dialog.scr .nempty{color:#FFE6F0!important}
+dialog.scr .safe{color:#FFC2DA!important}
+dialog.scr #flist h3{color:#FFC2DA;margin:16px 0 6px}
+dialog.scr .frow{background:#FFF8FA;border:0;border-radius:20px;padding:10px 14px;margin-top:8px;box-shadow:0 10px 24px rgba(42,10,70,.28)}
+dialog.scr #flist .none,dialog.scr #fmsg,dialog.scr .facc{color:#FFE6F0}
+dialog.scr .facc.ok b{color:#9DF0C0}
+dialog.scr .fcard{box-shadow:0 12px 28px rgba(42,10,70,.3);background:#FFF8FA}
+dialog.scr .fadd .link{background:#fff}
+dialog.scr .fcard,dialog.scr .frow,dialog.scr .or2,dialog.scr .nit{color:#4A1236}
+dialog.scr .fadd .btn{background:#C2185B;color:#fff;border:0}
 html.scr-open main > *:not(#ptop){visibility:hidden}
 </style>
 <link rel="stylesheet" href="bg.css?v=4">
