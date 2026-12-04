@@ -2,7 +2,7 @@
 <html lang="ru" class="dark">
 <head>
 <meta charset="utf-8">
-<script src="i18n.js?v=10"></script>
+<script src="i18n.js?v=11"></script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -223,6 +223,17 @@ html body main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .bnav{padding:6px 10px calc(24px + env(safe-area-inset-bottom))}
 html body main{padding-bottom:calc(106px + env(safe-area-inset-bottom))}
 .menu{bottom:calc(86px + env(safe-area-inset-bottom))}
+
+/* v4: вкладки — экраны с постоянной нижней панелью, контент выше */
+:root{--st:max(10px,calc(env(safe-area-inset-top) - 6px))}
+html body.hasbell main,html body main{padding-top:var(--st);gap:12px}
+h1{font-size:clamp(34px,10.5vw,46px)!important;letter-spacing:-1.2px!important}
+.h1s{margin-top:8px!important}
+dialog.scr[open]{position:fixed;inset:auto;left:0;right:0;margin:0 auto;top:calc(var(--st) + 60px);bottom:calc(92px + env(safe-area-inset-bottom));height:auto;max-height:none;width:min(560px,calc(100vw - 20px));overflow:auto;z-index:25;border-radius:26px;padding:18px 16px 20px;box-shadow:0 12px 36px rgba(20,4,36,.45)}
+dialog.scr .x{display:none!important}
+dialog.scr h2{font:800 28px/1.15 Manrope,system-ui,sans-serif!important;letter-spacing:-.5px;text-align:left!important;margin:0 0 10px!important}
+dialog.scr > p{text-align:left}
+html.scr-open main > *:not(#ptop){visibility:hidden}
 </style>
 <link rel="stylesheet" href="bg.css?v=4">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8836412552272748" crossorigin="anonymous"></script>
@@ -359,7 +370,7 @@ html body main{padding-bottom:calc(106px + env(safe-area-inset-bottom))}
 <script src="analytics.js?v=15"></script>
 <script src="profile.js?v=4"></script>
 <script src="ads.js" data-mode="home"></script>
-<script src="news.js?v=2"></script>
+<script src="news.js?v=3"></script>
 <script src="stats.js?v=2"></script>
 <script src="push.js?v=6"></script>
 <script src="friends.js?v=4"></script>
@@ -423,6 +434,29 @@ $('#memo').onclick = () => open('memory.html');
 $('#qs').onclick = () => open('questions.html');
 $('#sb').onclick = () => open('seabattle.html');
 $('#td').onclick = () => open('truth.html');
+/* Вкладки «Комнаты», «Друзья», «Новости» открываются как экраны: нижняя панель и счётчик остаются на месте */
+(function () {
+  const MAP = { odlg: 'openr', fdlg: 'fr', ndlg: 'news' }, root = document.documentElement;
+  const setNav = id => { document.querySelectorAll('#bnav button').forEach(b => b.classList.toggle('on', b.id === id)); };
+  const openScr = () => document.querySelector('dialog.scr[open]');
+  const sm = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = function () {
+    if (!MAP[this.id]) return sm.call(this);
+    document.querySelectorAll('dialog.scr[open]').forEach(d => { if (d !== this) d.close(); });
+    this.classList.add('scr');
+    if (!this.open) this.show();
+    window.scrollTo(0, 0); root.classList.add('scr-open'); setNav(MAP[this.id]);
+    if (!this._scr) { this._scr = 1; this.addEventListener('close', () => { const o = openScr(); if (o) setNav(MAP[o.id]); else { root.classList.remove('scr-open'); const m = $('#menu'); setNav(m && !m.hidden ? 'burger' : 'nv-games'); } }); }
+  };
+  $('#bnav').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const menu = $('#menu'), o = openScr();
+    if (menu && !menu.hidden && b.id !== 'burger') $('#mback').click();
+    if (o && MAP[o.id] === b.id) { o.close(); e.stopImmediatePropagation(); e.preventDefault(); return; }
+    if (b.id === 'nv-games' || b.id === 'burger') document.querySelectorAll('dialog.scr[open]').forEach(d => d.close());
+  }, true);
+})();
+
 /* Меню ☰ (имя, уведомления, статистика, язык) и колокольчик «Что нового» */
 (function () {
   const burger = $('#burger'), menu = $('#menu'), back = $('#mback'), root = document.documentElement;
