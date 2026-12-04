@@ -60,6 +60,7 @@
       const rec = { u: uid, n: (n || 'без имени').slice(0, 40), a: name, t: firebase.database.ServerValue.TIMESTAMP };
       if (g) rec.g = g;
       if (x) rec.x = x;
+      try { rec.s = Profile.inTg && Profile.inTg() ? 'tg' : 'web'; } catch (e) {}   /* откуда зашёл: Telegram или браузер */
       try {   /* код друга и устройство: чтобы в журнале видеть код человека и когда он меняется */
         const c = String(localStorage.getItem('kh_fcode') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 12); if (c) rec.c = c;
         let d = localStorage.getItem('kh_dev'); if (!d) { d = Math.random().toString(36).slice(2, 12); localStorage.setItem('kh_dev', d); } rec.d = d.replace(/[^a-z0-9]/g, '').slice(0, 12);

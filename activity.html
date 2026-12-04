@@ -131,7 +131,7 @@ function build() {
 function addRec(day, id, r, fresh) {
   if (!r || typeof r.t !== 'number' || typeof r.a !== 'string') return;
   const k = day + '/' + id; if (EV.has(k)) return;
-  EV.set(k, { k, t: r.t, n: String(r.n || 'без имени').slice(0, 40), a: r.a.slice(0, 30), g: String(r.g || '').slice(0, 20), u: String(r.u || ''), x: String(r.x || '').slice(0, 200), c: String(r.c || '').slice(0, 12), d: String(r.d || '').slice(0, 12), fresh: !!fresh });
+  EV.set(k, { k, t: r.t, n: String(r.n || 'без имени').slice(0, 40), a: r.a.slice(0, 30), g: String(r.g || '').slice(0, 20), s: r.s === 'tg' ? 'tg' : r.s === 'web' ? 'web' : '', u: String(r.u || ''), x: String(r.x || '').slice(0, 200), c: String(r.c || '').slice(0, 12), d: String(r.d || '').slice(0, 12), fresh: !!fresh });
 }
 async function fetchDays() {
   EV = new Map(); live.forEach(f => f()); live = [];
@@ -164,6 +164,7 @@ function draw() {
     const nk = document.createElement('span'); nk.className = 'nk'; nk.textContent = e.n;
     const ac = document.createElement('span'); ac.className = 'ac'; ac.textContent = ' ' + info[0];
     tx.append(nk, ac);
+    if (e.a === 'page_view' && e.s) { const sr = document.createElement('span'); sr.className = 'gm'; sr.textContent = e.s === 'tg' ? ' через Telegram' : ' через браузер'; tx.appendChild(sr); }
     if (e.g && gname(e.g) && !(e.a === 'page_view' && ['index', 'privacy', 'panel'].includes(e.g))) { const gm = document.createElement('span'); gm.className = 'gm'; gm.textContent = ' — ' + gname(e.g); tx.appendChild(gm); }
     if (e.x) { const q = document.createElement('div'); q.className = 'qt'; q.textContent = '«' + e.x + '»'; tx.appendChild(q); }
     if (e.c) { const cd = document.createElement('span'); cd.className = 'cd'; cd.textContent = ' · код ' + e.c; tx.appendChild(cd); }

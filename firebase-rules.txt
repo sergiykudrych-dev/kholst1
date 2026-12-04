@@ -123,6 +123,7 @@
           "g": { ".validate": "newData.isString()" },
           "c": { ".validate": "newData.isString() && newData.val().length <= 12" },
           "d": { ".validate": "newData.isString() && newData.val().length <= 12" },
+          "s": { ".validate": "newData.isString() && newData.val().length <= 4" },
           "x": { ".validate": "newData.isString() && newData.val().length <= 200" },
           "t": { ".validate": "newData.isNumber()" },
           "$other": { ".validate": false }
@@ -320,6 +321,7 @@
           "g": { ".validate": "newData.isString()" },
           "c": { ".validate": "newData.isString() && newData.val().length <= 12" },
           "d": { ".validate": "newData.isString() && newData.val().length <= 12" },
+          "s": { ".validate": "newData.isString() && newData.val().length <= 4" },
           "x": { ".validate": "newData.isString() && newData.val().length <= 200" },
           "t": { ".validate": "newData.isNumber()" },
           "$other": { ".validate": false }
