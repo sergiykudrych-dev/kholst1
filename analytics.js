@@ -49,7 +49,7 @@
     try {
       if (!ACT.has(name) || actN >= 150) return;
       try { if (localStorage.getItem('kh_me') === '1' || localStorage.getItem('kh_owner') === '1') return; } catch (e) {}   /* свои действия не пишем */
-      const p = params || {}, g = String(p.game || p.method || (name === 'page_view' ? pageName() : '') || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 20);
+      const p = params || {}, g = String(p.game || p.method || (name === 'page_view' || GAMES.includes(pageName()) ? pageName() : '') || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 20);
       const cl = v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 60);
       let who = cl(p.who), det = cl(p.det), x = '';
       if (name === 'friend_request' || name === 'friend_added') { try { if (!who) who = cl(window.__khw); window.__khw = ''; } catch (e) {} }

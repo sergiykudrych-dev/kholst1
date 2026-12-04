@@ -190,6 +190,7 @@ function draw() {
       case 'report_sent': add(' пожаловался(лась) на '); add(who || 'игрока', !!who); break;
       case 'chat_sent':
         if (who) { add(' → '); add(who, 1); } else add(' написал(а) в чате');
+        gm();
         quote = hasNl ? det : legacy; break;
       case 'friend_request': add(' отправил(а) запрос в друзья → '); if (who) add(who, 1); break;
       case 'friend_added': add(' принял(а) запрос в друзья'); if (who) { add(' ← от '); add(who, 1); } break;
