@@ -28,17 +28,22 @@
   function css() {
     if (cssDone) return; cssDone = true;
     const s = document.createElement('style');
-    s.textContent = `.pt-ov{position:fixed;inset:0;z-index:60;box-sizing:border-box;display:grid;place-items:center;padding:16px 12px;background:rgba(74,18,54,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);font-family:Manrope,system-ui,sans-serif}
-.pt-card{position:relative;box-sizing:border-box;width:calc(100% - 24px);max-width:340px;margin:0 auto;max-height:88vh;overflow:auto;padding:22px 18px 18px;border-radius:26px;background:#FFF8FA;color:#4A1236;box-shadow:0 30px 70px -20px rgba(74,18,54,.6)}
-.pt-x{position:absolute;right:12px;top:12px;width:38px;height:38px;border:0;border-radius:50%;background:#FFE4EF;color:#B5295C;font-size:18px;cursor:pointer}
-.pt-card h2{margin:0 40px 12px 0;font:400 34px/1.1 'Marck Script',cursive;color:#8E0F45}
-.pt-bal{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:18px;background:#FFF3D1;border:2px solid #F0B429;color:#6B4400;font-weight:800}
-.pt-bal b{font-size:26px;margin-left:auto}.pt-sub{display:flex;justify-content:space-between;margin:8px 4px 0;font-size:13px;font-weight:700;color:#8A5570}
-.pt-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
-.pt-i{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border-radius:20px;background:#fff;text-align:center}
-.pt-i b{font-size:15px}.pt-i small{font-size:12px;font-weight:700;color:#8A5570}
-.pt-i button{width:100%;min-height:40px;margin-top:4px;border:0;border-radius:12px;background:#B5295C;color:#fff;font:800 14px Manrope,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
-.pt-i button:disabled{background:#E3C9D4;cursor:default}
+    s.textContent = `.pt-ov{position:fixed;inset:0;z-index:60;box-sizing:border-box;display:flex;align-items:flex-end;justify-content:center;padding:0;background:rgba(20,4,36,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);font-family:Manrope,system-ui,sans-serif}
+.pt-card{position:relative;box-sizing:border-box;width:100%;max-width:560px;max-height:88vh;max-height:88dvh;overflow:auto;padding:22px 18px calc(22px + env(safe-area-inset-bottom));border-radius:30px 30px 0 0;background:#FFF8FA;color:#4A1236;box-shadow:0 -12px 40px rgba(20,4,36,.5)}
+.pt-card::before{content:'';display:block;width:44px;height:5px;margin:-12px auto 12px;border-radius:3px;background:#E0C3D0}
+.pt-x{position:absolute;right:14px;top:18px;width:44px;height:44px;border:0;border-radius:50%;background:#F7D3E0;color:#8E0F45;font-size:18px;cursor:pointer}
+.pt-card h2{margin:0 52px 14px 0;font:800 22px/1.2 Manrope,system-ui,sans-serif;color:#4A1236}
+.pt-bal{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:linear-gradient(135deg,#4A1457,#8E2A74);color:#fff}
+.pt-coin{flex:none;display:block;width:48px;height:48px}.pt-bt{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.pt-n{font-size:14px;font-weight:700;color:#FFE6F0}.pt-n b{font-size:34px;line-height:1;color:#fff;margin-right:4px}
+.pt-bar{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden}.pt-bar i{display:block;height:6px;border-radius:3px;background:#FFD36B}
+.pt-bt small{font-size:13px;font-weight:700;color:#FFE6F0}
+.pt-lab{margin:18px 2px 4px;font:800 12px Manrope,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#7A4260}
+.pt-g{display:block;margin:0 0 8px}
+.pt-i{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #F3D5E1}.pt-i:first-child{border-top:0}
+.pt-i .t{flex:1;min-width:0;display:flex;flex-direction:column}.pt-i b{font-size:16px}.pt-i small{font-size:13px;color:#7A4260}
+.pt-i button{flex:none;width:auto;min-height:44px;padding:0 16px;margin:0;border:0;border-radius:22px;background:#C2185B;color:#fff;font:800 13.5px Manrope,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.pt-i button:disabled{background:#EAD7E0;color:#7A4260;cursor:default}
 .pt-gst{display:flex;flex-direction:column;gap:6px;margin:10px 0 0;padding:12px;border-radius:16px;background:#FFF1D6;border:1.5px solid #F2A81D;font-size:13px;line-height:1.4;color:#6B4400}.pt-gst b{font-size:15px}.pt-gst .r{display:flex;gap:8px;margin-top:4px}.pt-gst button{flex:1;min-height:42px;border-radius:21px;border:1.5px solid transparent;font:800 14px Manrope,system-ui,sans-serif;cursor:pointer}.pt-gst .tg{background:#229ED9;color:#fff}.pt-gst .gg{background:#fff;border-color:#C2185B;color:#C2185B}
 .pt-note{margin:6px 2px;font-size:13px;line-height:1.45;color:#6B3A55}.pt-warn{color:#B5295C;font-weight:700}
 .pt-cf{margin:12px 0;padding:14px;border-radius:18px;background:#fff;text-align:center;font-weight:700}.pt-cf .r{display:flex;gap:8px;margin-top:10px}
@@ -58,11 +63,14 @@
     const note = '<p class="pt-note">Победа +1, ничья 0, поражение −1. Очки только за партии с живым партнёром, не больше 10 в сутки.</p><p class="pt-note pt-warn">Накручивать очки нельзя: за нечестную игру очки сгорают.</p>';
     function view(d, msg) {
       const bal = d ? d.balance : 0;
-      box.innerHTML = `<div class="pt-bal"><span>🪙</span><span>Ваши очки</span><b>${bal}</b></div>
+      const unit = n => { const l = n % 10, l2 = n % 100; return l2 >= 11 && l2 <= 14 ? 'очков' : l === 1 ? 'очко' : l >= 2 && l <= 4 ? 'очка' : 'очков'; };
+      const tod = d ? d.today : 0, pct = Math.min(100, Math.round(bal / 150 * 100));
+      const coin = '<svg class="pt-coin" viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="cgq" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9A3"/><stop offset="1" stop-color="#F2A81D"/></linearGradient></defs><circle cx="22" cy="22" r="21" fill="url(#cgq)"/><circle cx="22" cy="22" r="16" fill="none" stroke="#C9820C" stroke-opacity=".55" stroke-width="2"/><path d="M22 11.5l3 6.2 6.8.9-5 4.7 1.3 6.8L22 26.8l-6.1 3.3 1.3-6.8-5-4.7 6.8-.9z" fill="#FFF6D6" stroke="#C9820C" stroke-opacity=".6" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+      box.innerHTML = `<div class="pt-bal">${coin}<span class="pt-bt"><span class="pt-n"><b>${bal}</b>${unit(bal)} · сегодня +${tod} из 10</span><span class="pt-bar"><i style="width:${pct}%"></i></span><small>${bal >= 150 ? 'Можно заказать подарок' : 'До первого подарка: ' + (150 - bal) + ' очков'}</small></span></div>
 ${d && d.guest ? '<div class="pt-gst"><b>Очки не начисляются</b><span>Пока не подключён Telegram или Google, партии не дают очков. Войдите, и очки начнут копиться.</span><div class="r"><button type="button" class="tg" data-m="tg">Через Telegram</button><button type="button" class="gg" data-m="google">Через Google</button></div></div>' : ''}
-<div class="pt-sub"><span>Засчитано сегодня</span><span>${d ? d.today : 0} / 10</span></div>
+<div class="pt-sub pt-lab">Подарки в Telegram</div>
 ${msg ? `<p class="pt-note pt-warn">${esc(msg)}</p>` : ''}
-<div class="pt-g">${GIFTS.map(g => `<div class="pt-i"><b>${g[1]}</b><small>${g[3]} ⭐ · ${g[2]} очков</small><button type="button" data-g="${g[0]}"${bal < g[2] || (d && d.guest) ? ' disabled' : ''}>${d && d.guest ? 'Нужен вход' : bal < g[2] ? 'Не хватает очков' : 'Заказать'}</button></div>`).join('')}</div>
+<div class="pt-g">${GIFTS.map(g => `<div class="pt-i"><span class="t"><b>${g[1]} подарок</b><small>${g[2]} очков</small></span><button type="button" data-g="${g[0]}"${bal < g[2] || (d && d.guest) ? ' disabled' : ''}>${d && d.guest ? 'Нужен вход' : bal < g[2] ? 'Не хватает ' + (g[2] - bal) : 'Заказать'}</button></div>`).join('')}</div>
 <p class="pt-note">1 звезда Telegram = 3 очка. Подарок отправим вручную в Telegram в течение нескольких дней.</p>${note}`;
     }
     function confirm(g) {

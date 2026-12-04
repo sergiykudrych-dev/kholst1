@@ -246,6 +246,15 @@ dialog.scr .fadd .link{background:#fff}
 dialog.scr .fcard,dialog.scr .frow,dialog.scr .or2,dialog.scr .nit{color:#4A1236}
 dialog.scr .fadd .btn{background:#C2185B;color:#fff;border:0}
 html.scr-open main > *:not(#ptop){visibility:hidden}
+/* «Ещё» — полноэкранная вкладка */
+#mback{display:none!important}
+html.menu-lock main > *:not(#ptop):not(#menu){visibility:hidden}
+.menu{position:fixed;left:0!important;right:0;margin:0 auto;top:calc(var(--st) + 58px)!important;bottom:auto!important;width:min(560px,100vw)!important;max-height:calc(100dvh - var(--st) - 58px - 96px - env(safe-area-inset-bottom));overflow:auto;border-radius:0;padding:6px 16px 14px;background:transparent;box-shadow:none;border:0;color:#fff;animation:none}
+.menu .mh{font:800 32px/1.1 Manrope,system-ui,sans-serif;letter-spacing:-.6px;margin:0 0 12px;color:#fff}
+.mcard{border-radius:24px;background:#FFF8FA;padding:6px;box-shadow:0 12px 28px rgba(42,10,70,.3);color:#4A1236}
+.mcard .mrow:not(#bell):not(.mlang)::after{content:'›';margin-left:auto;font-size:24px;line-height:1;color:#B58AA2;flex:none}
+.mcard .mrow+.mrow,.mcard .mrow+.mlang,.mcard .mlang+.mrow{border-top:1px solid #F3D5E1;border-radius:0}
+.pcard{margin-bottom:12px;border-radius:24px;box-shadow:0 12px 28px rgba(42,10,70,.3)}
 </style>
 <link rel="stylesheet" href="bg.css?v=4">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8836412552272748" crossorigin="anonymous"></script>
@@ -256,11 +265,14 @@ html.scr-open main > *:not(#ptop){visibility:hidden}
   <div class="ptop" id="ptop"></div>
   <div class="mback" id="mback" hidden></div>
   <nav class="menu" id="menu" aria-label="Ещё" tabindex="-1" hidden>
+    <h2 class="mh">Ещё</h2>
     <div class="pcard" id="who"></div>
+    <div class="mcard">
     <button class="mrow" id="st" type="button"><i aria-hidden="true">📊</i><span>Статистика</span></button>
     <button class="mrow" id="bell" type="button" data-row="1" hidden></button>
     <div class="mlang"><span class="ml"><i aria-hidden="true">🌐</i> Язык</span><div class="mlb" id="langm" role="group" aria-label="Язык"><button type="button" data-l="ru">RU</button><button type="button" data-l="uk">UA</button><button type="button" data-l="en">EN</button></div></div>
     <a class="mrow sup" href="https://t.me/twosome_support" target="_blank" rel="noopener"><i aria-hidden="true">💬</i><span>Поддержка в Telegram</span></a>
+    </div>
   </nav>
   <h1>Во что сыграем?<span class="h1s">Игры для двоих онлайн</span></h1>
   <p class="lead">Выберите игру <b>→</b> отправьте ссылку <b>→</b> играйте</p>
@@ -342,7 +354,7 @@ html.scr-open main > *:not(#ptop){visibility:hidden}
   <button type="button" id="nv-games" class="on" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Игры</span></button>
   <button type="button" id="openr"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21"/><path d="M3 21h18"/><circle cx="14.5" cy="12.5" r=".9" fill="currentColor"/></svg><b class="bd g" id="rbadge" hidden></b></span><span>Комнаты</span></button>
   <button type="button" id="fr" aria-label="Друзья"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14.6c2.3.2 3.7 1.7 4 4.4"/></svg><b class="bd" id="frn" hidden></b></span><span>Друзья</span></button>
-  <button type="button" id="news" aria-haspopup="dialog"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><b class="bd" id="newsn" hidden></b></span><span>Новости</span></button>
+  <button type="button" id="news" aria-haspopup="dialog"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><b class="bd" id="newsn" hidden></b></span><span>Уведомления</span></button>
   <button type="button" id="burger" aria-expanded="false" aria-controls="menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span>Ещё</span></button>
 </nav>
 <span id="openn" hidden></span>
@@ -362,7 +374,7 @@ html.scr-open main > *:not(#ptop){visibility:hidden}
 
 <dialog id="ndlg" aria-labelledby="ntitle">
   <button class="x" id="nx" aria-label="Закрыть">✕</button>
-  <h2 id="ntitle">Что нового</h2>
+  <h2 id="ntitle">Уведомления</h2>
   <div id="nlist"></div>
 </dialog>
 <dialog id="odlg">
@@ -386,7 +398,7 @@ html.scr-open main > *:not(#ptop){visibility:hidden}
 <script src="stats.js?v=2"></script>
 <script src="push.js?v=6"></script>
 <script src="friends.js?v=4"></script>
-<script src="points.js?v=10"></script>
+<script src="points.js?v=11"></script>
 <script src="fx.js?v=5"></script>
 <script>
 document.addEventListener('gesturestart', e => e.preventDefault());
