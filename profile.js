@@ -68,9 +68,22 @@
   P.push = async function () {
     try {
       if (!P.name() || P._pushing) return; P._pushing = 1;
-      const uid = await P.init(); if (!uid) return;
+      const uid = P.uid || await P.init(); if (!uid) return;
       await firebase.database().ref('users/' + uid).update({ name: P.name(), avatar: P.avatar() || null, updated: firebase.database.ServerValue.TIMESTAMP });
     } catch (e) {} finally { P._pushing = 0; }
+  };
+  /* Имя у входа через Telegram/Google общее на всех устройствах: берём из профиля в базе. Без входа — отправляем своё. */
+  P.sync = async function () {
+    try {
+      const uid = P.uid; if (!uid) return;
+      const r = (await firebase.database().ref('users/' + uid).once('value')).val() || {};
+      const nm = clean(r.name);
+      if (P.isLinked() && nm && nm !== P.name()) {
+        store.set('kh_name', nm); store.set('kh_avatar', AV.includes(r.avatar) ? r.avatar : ''); store.set('kh_skip', '');
+        return;
+      }
+      await P.push();
+    } catch (e) {}
   };
   P.reserved = isReserved;
   P.save = function (name, avatar, force) {
@@ -156,7 +169,7 @@
       } else if (td && !window.TG_AUTH_URL) P.tgDbg = 'нет адреса входа (старый файл)';
       if (!u) { try { u = (await auth.signInAnonymously()).user; } catch (e) {} }
       P.uid = u ? u.uid : null;
-      if (P.uid) setTimeout(() => P.push(), 800);   /* имя и аватар из телефона — в профиль, чтобы друзья видели актуальное */
+      if (P.uid) { try { await Promise.race([P.sync(), new Promise(r => setTimeout(r, 2500))]); } catch (e) {} }
       return P.uid;
     })();
     return P._init;
