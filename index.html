@@ -229,7 +229,7 @@ html body main{padding-bottom:calc(106px + env(safe-area-inset-bottom))}
 html body.hasbell main,html body main{padding-top:var(--st);gap:12px}
 h1{font-size:clamp(34px,10.5vw,46px)!important;letter-spacing:-1.2px!important}
 .h1s{margin-top:8px!important}
-dialog.scr[open]{position:fixed;inset:auto;left:0;right:0;margin:0 auto;top:calc(var(--st) + 60px);bottom:calc(92px + env(safe-area-inset-bottom));height:auto;max-height:none;width:min(560px,calc(100vw - 20px));overflow:auto;z-index:25;border-radius:26px;padding:18px 16px 20px;box-shadow:0 12px 36px rgba(20,4,36,.45)}
+dialog.scr[open]{position:fixed;inset:auto;left:0;right:0;margin:0 auto;top:calc(var(--st) + 60px);bottom:auto;height:auto;max-height:calc(100dvh - var(--st) - 60px - 100px - env(safe-area-inset-bottom));width:min(560px,calc(100vw - 20px));overflow:auto;z-index:25;border-radius:26px;padding:18px 16px 20px;box-shadow:0 12px 36px rgba(20,4,36,.45)}
 dialog.scr .x{display:none!important}
 dialog.scr h2{font:800 28px/1.15 Manrope,system-ui,sans-serif!important;letter-spacing:-.5px;text-align:left!important;margin:0 0 10px!important}
 dialog.scr > p{text-align:left}
