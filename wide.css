@@ -71,3 +71,18 @@ html body .wl{display:block;position:fixed;top:16px;right:24px;z-index:33}
 .wlm button.on{background:#FFE3EE}
 html body .ptop{right:84px}
 @media (max-width:1099px){html body .ptop{right:80px}html body .wl{right:20px;top:14px}}
+/* Экраны-вкладки (Комнаты, Друзья, Уведомления) как страницы на широком экране */
+html body dialog.scr[open]{top:104px;width:min(760px,calc(100vw - 80px));max-height:calc(100dvh - 128px);padding:0 4px 24px;border-radius:0}
+html body dialog.scr h2{font-size:clamp(36px,4vw,52px)!important;margin-bottom:12px!important}
+html body dialog.scr > p{font-size:17px;margin:0 0 18px}
+html body dialog#odlg.scr[open]{width:min(1180px,calc(100vw - 80px))}
+html body dialog#odlg.scr #olist{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+html body dialog#odlg.scr .or2{margin-top:0}
+html body dialog#odlg.scr .orfoot{margin-top:18px;max-width:560px;padding:20px}
+html body dialog#odlg.scr .safe{max-width:560px;text-align:left}
+@media (max-width:1099px){html body dialog.scr[open]{top:150px;max-height:calc(100dvh - 170px)}}
+html body dialog.scr h2{padding:0!important;text-align:left!important}
+html body dialog#odlg.scr[open]{width:min(1100px,calc(100vw - 80px))}
+html body dialog.scr .onone{text-align:left}
+html body dialog.scr[open]{padding:0 0 24px}
+@media (max-width:1099px){html body dialog#odlg.scr[open],html body dialog.scr[open]{width:calc(100vw - 56px)}}
