@@ -162,3 +162,6 @@ html body .bnav{background:rgba(255,255,255,.16)}
 html body .menu{top:104px!important;width:min(560px,calc(100vw - 80px))!important;max-height:calc(100dvh - 128px);padding:0 0 24px}
 html body .menu .mh{text-align:center;font-size:clamp(36px,4vw,52px);margin:0 0 36px}
 @media (max-width:1099px){html body .menu{top:150px!important;max-height:calc(100dvh - 170px);width:calc(100vw - 56px)!important;max-width:560px}}
+/* карточка «Сохраните профиль»: светлый фон — тёмный текст (перебивает цвет #FFE6F0 выше) */
+html body dialog#fdlg.scr #facc.warn{color:#4A1236;background:#FFF8FA}
+html body dialog#fdlg.scr #facc.warn b{color:#8E0F45}

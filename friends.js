@@ -310,6 +310,20 @@
       catch (err) { const t = P.authError(err); if (t) F.toast(t); }
       return;
     }
+    if (m === 'tg' && !F.off) {   /* Telegram: без окна «Друзья» — сразу получаем код и открываем бота */
+      try {
+        F.toast('Готовим вход…');
+        const tok = await firebase.auth().currentUser.getIdToken();
+        const r = await fetch(tgBase() + '/login/start', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ idToken: tok }) });
+        const j = r.ok ? await r.json() : null;
+        if (!j || !j.code) { F.toast('Не получилось. Попробуйте позже.'); return; }
+        P._tgs = 'https://t.me/twosomegames_bot?start=S' + j.code;
+        try { localStorage.setItem('kh_tgs', JSON.stringify({ c: j.code, t: Date.now() })); } catch (e) {}
+        tgPoll(j.code, Date.now() + 10 * 60e3);
+        location.href = 'tg://resolve?domain=twosomegames_bot&start=S' + j.code;
+      } catch (e) { F.toast('Не получилось. Попробуйте позже.'); }
+      return;
+    }
     await F.open();
     const t = () => document.querySelector('#facc button[data-a="' + (m === 'tg' ? 'tglogin' : 'google') + '"]');
     for (let i = 0; i < 20 && !t(); i++) await new Promise(r => setTimeout(r, 150));
