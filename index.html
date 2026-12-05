@@ -54,7 +54,7 @@ h1{font:800 clamp(52px,16vw,84px)/1 Manrope,system-ui,sans-serif;color:var(--dee
 .go{margin-left:auto;color:var(--rose);font-size:24px}
 .toprow{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:nowrap;margin:-4px 0 12px}.toprow #who{min-width:0;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.toprow .who{height:42px;padding:0 16px}.toprow .who.ic{position:relative;flex:none;width:42px;padding:0;justify-content:center;font-size:19px;line-height:1}.bdg{position:absolute;right:-3px;top:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#C2185B;color:#fff;font:700 11px/18px Manrope,sans-serif;font-style:normal;text-align:center}.lead b{color:var(--rose)}
 .who{margin:0;padding:9px 16px;border:0;border-radius:999px;background:rgba(255,255,255,.8);color:var(--deep);font:700 14px Manrope,sans-serif;cursor:pointer}
-.wlogo,.wlead,.wsteps,.wfeat,.whd{display:none}
+.wlogo,.wlead,.wsteps,.wfeat,.whd,.wl{display:none}
 .foot{text-align:center;font-size:12px}.foot a,.foot span{color:var(--mute)}
 .soon{padding:18px;border:2px dashed rgba(194,24,91,.35);border-radius:28px;text-align:center;color:var(--mute);font-size:14px}
 dialog{border:0;border-radius:28px;padding:26px 22px 22px;width:min(400px,calc(100vw - 32px));margin:auto;background:#FFF8FA;color:var(--ink);box-shadow:0 30px 70px -20px rgba(74,18,54,.6)}
@@ -289,12 +289,13 @@ html.menu-lock main > *:not(#ptop):not(#menu){visibility:hidden}
 .pcard{margin-bottom:12px;border-radius:24px;box-shadow:0 12px 28px rgba(42,10,70,.3)}
 </style>
 <link rel="stylesheet" href="bg.css?v=4">
-<link rel="stylesheet" href="wide.css?v=5" media="(min-width:700px)">
+<link rel="stylesheet" href="wide.css?v=6" media="(min-width:700px)">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8836412552272748" crossorigin="anonymous"></script>
 </head>
 <body>
 <div id="hearts" aria-hidden="true"></div>
 <a class="wlogo" href="/">Twosome.games</a>
+<div class="wl" id="wl"><button type="button" class="wlb" id="wlb" aria-haspopup="true" aria-expanded="false" aria-label="Язык"></button><div class="wlm" id="wlm" hidden><button type="button" data-l="ru">RU</button><button type="button" data-l="uk">UA</button><button type="button" data-l="en">EN</button></div></div>
 <main>
   <div class="ptop" id="ptop"></div>
   <div class="mback" id="mback" hidden></div>
@@ -497,6 +498,11 @@ $('#memo').onclick = () => open('memory.html');
 $('#qs').onclick = () => open('questions.html');
 $('#sb').onclick = () => open('seabattle.html');
 $('#wpl').onclick = () => $('#sb').click();
+{ const L = window.LANG || 'ru', wb = $('#wlb'), wm = $('#wlm');
+  wb.textContent = L === 'uk' ? 'UA' : L.toUpperCase();
+  wm.querySelectorAll('button').forEach(b => { if (b.dataset.l === L) b.classList.add('on'); b.onclick = () => { if (b.dataset.l !== L && window.setLang) setLang(b.dataset.l); else { wm.hidden = true; wb.setAttribute('aria-expanded', 'false'); } }; });
+  wb.onclick = e => { e.stopPropagation(); wm.hidden = !wm.hidden; wb.setAttribute('aria-expanded', String(!wm.hidden)); };
+  document.addEventListener('click', () => { wm.hidden = true; wb.setAttribute('aria-expanded', 'false'); }); }
 $('#td').onclick = () => open('truth.html');
 /* клавиатура: прячем нижнюю панель, пока фокус в поле ввода */
 (function () {
