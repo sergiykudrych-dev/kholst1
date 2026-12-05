@@ -124,11 +124,18 @@
     document.body.appendChild(d);
   }
 
+  function euZone() {
+    try {
+      const z = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      return /^Europe\/(Berlin|Busingen|Paris|Madrid|Rome|Vatican|San_Marino|Lisbon|Amsterdam|Brussels|Vienna|Warsaw|Prague|Budapest|Bucharest|Sofia|Athens|Helsinki|Mariehamn|Stockholm|Copenhagen|Dublin|London|Jersey|Guernsey|Isle_of_Man|Zurich|Vaduz|Vilnius|Riga|Tallinn|Zagreb|Ljubljana|Bratislava|Luxembourg|Malta|Monaco|Oslo|Andorra)$|^Atlantic\/(Madeira|Canary|Azores|Reykjavik)$/.test(z);
+    } catch (e) { return false; }
+  }
+
   const start = () => {
     setTimeout(() => { if (!GAMES.includes(pageName())) act('page_view'); }, 1500);
     if (status() !== 'denied') setTimeout(() => own('page_view'), 1600);   /* просмотр страницы и «новый человек» считаем и без согласия на GA */   /* заход на страницу — в журнал владельца всегда (ник к этому моменту уже известен) */
     if (!ID) return;
-    if (status() === 'granted') load(); else if (status() === null && pageName() !== 'privacy') {
+    if (status() === 'granted') load(); else if (status() === null && pageName() !== 'privacy' && !euZone()) {   /* в ЕС/Великобритании/Швейцарии согласие спрашивает Google (окно AdSense), второе окно не показываем */
       const show = () => { if (document.querySelector('.pf-ov')) return setTimeout(show, 700); banner(); };   /* не поверх окна «Как вас зовут?» */
       setTimeout(show, 900);
     }
