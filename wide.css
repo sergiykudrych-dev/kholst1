@@ -141,3 +141,8 @@ html body dialog#fdlg.scr #facc.ok{display:none}
 html body dialog#fdlg.scr h2,html body dialog#ndlg.scr h2{margin-bottom:36px!important}
 /* Язык уже есть вверху: в «Ещё» не дублируем */
 html body .menu .mlang{display:none}
+/* Плашка под шапкой: при прокрутке контент не просвечивает сквозь меню */
+html::after{content:'';position:fixed;left:0;right:0;top:0;height:92px;z-index:30;pointer-events:none;background:linear-gradient(180deg,#2A0A46 0,#2A0A46 74px,rgba(42,10,70,0) 100%)}
+html:not(.dark)::after{background:linear-gradient(180deg,#FFEAF1 0,#FFEAF1 74px,rgba(255,234,241,0) 100%)}
+@media (max-width:1099px){html::after{height:150px;background:linear-gradient(180deg,#2A0A46 0,#2A0A46 128px,rgba(42,10,70,0) 100%)}html:not(.dark)::after{background:linear-gradient(180deg,#FFEAF1 0,#FFEAF1 128px,rgba(255,234,241,0) 100%)}}
+html body .bnav{background:rgba(70,26,102,.92)}
