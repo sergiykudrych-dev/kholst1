@@ -78,7 +78,7 @@ const GIFTS = { s: { c: 150, n: 'Малый подарок (50 звёзд)' }, m
 const DAY_CAP = 10, PAIR_CAP = 5;
 async function fbUser(idToken) {
   try {
-    const lk = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + FB_KEY, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ idToken: String(idToken || '') }) });
+    const lk = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + FB_KEY, { method: 'POST', headers: { 'content-type': 'application/json', 'referer': 'https://twosome.games/' }, body: JSON.stringify({ idToken: String(idToken || '') }) });
     return lk.ok ? ((await lk.json()).users || [])[0] || null : null;
   } catch (e) { return null; }
 }
@@ -189,7 +189,7 @@ export default {
       let idToken = ''; try { idToken = String((await req.json()).idToken || ''); } catch (e) {}
       let u = null;
       try {
-        const lk = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + FB_KEY, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ idToken }) });
+        const lk = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + FB_KEY, { method: 'POST', headers: { 'content-type': 'application/json', 'referer': 'https://twosome.games/' }, body: JSON.stringify({ idToken }) });
         u = lk.ok ? ((await lk.json()).users || [])[0] : null;
       } catch (e) {}
       if (!u) return out(403, { error: 'auth' });
@@ -212,7 +212,7 @@ export default {
       let b = {}; try { b = await req.json(); } catch (e) {}
       try {
         if (url.pathname === '/login/start') {
-          const lk = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + FB_KEY, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ idToken: String(b.idToken || '') }) });
+          const lk = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + FB_KEY, { method: 'POST', headers: { 'content-type': 'application/json', 'referer': 'https://twosome.games/' }, body: JSON.stringify({ idToken: String(b.idToken || '') }) });
           if (!lk.ok) return out(403, { error: 'auth' });
           const code = rnd(10);
           await adminDb(env, 'tglogin/' + code, 'PUT', { t: Date.now() });
@@ -243,7 +243,7 @@ export default {
       if (!idToken || !/^[\w-]{3,40}$/.test(String(to || '')) || !['invite', 'friend', 'accepted'].includes(type)) return out(400, 'args');
       let uid = null;
       try {
-        const lk = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + FB_KEY, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ idToken }) });
+        const lk = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + FB_KEY, { method: 'POST', headers: { 'content-type': 'application/json', 'referer': 'https://twosome.games/' }, body: JSON.stringify({ idToken }) });
         uid = lk.ok ? ((await lk.json()).users || [])[0].localId : null;
       } catch (e) {}
       if (!uid) return out(403, 'auth');
