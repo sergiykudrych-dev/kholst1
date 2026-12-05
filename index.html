@@ -211,7 +211,7 @@ html body main{padding-top:max(14px,calc(env(safe-area-inset-top) + 8px));paddin
 .pcard .r{display:flex;align-items:center;gap:14px}
 .pcard .av{flex:none;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:#F7D3E0;font-size:26px}.pcard.gst .av{background:#EAD7E0;color:#7A4260}
 .pcard .t{flex:1;min-width:0;display:flex;flex-direction:column}.pcard .t b{font:800 18px Manrope,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pcard .t small{font:600 13px/1.35 Manrope,sans-serif;color:#7A4260}
-.pcard .pacc{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid #F3D5E1}.pcard .pacc small{font:600 13px Manrope,sans-serif;color:#7A4260;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pcard .pacc .so{flex:none;height:36px;padding:0 16px;border:1.5px solid #E7B1C6;border-radius:18px;background:#fff;color:#8E0F45;font:800 13px Manrope,sans-serif;cursor:pointer}
+.macc{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid #F3D5E1;color:var(--ink)}.macc[hidden]{display:none}.macc>i{flex:none;width:30px;text-align:center;font-style:normal;font-size:22px;line-height:1}.macc .t{flex:1;min-width:0;display:flex;flex-direction:column}.macc .t b{font:800 15px Manrope,sans-serif}.macc .t small{font:600 12px Manrope,sans-serif;color:#7A4260;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.macc .so{flex:none;height:36px;padding:0 16px;border:1.5px solid #E7B1C6;border-radius:18px;background:#fff;color:#8E0F45;font:800 13px Manrope,sans-serif;cursor:pointer}
 .pcard .ed{flex:none;height:44px;padding:0 18px;border:1.5px solid #C2185B;border-radius:22px;background:#fff;color:#C2185B;font:800 14px Manrope,sans-serif;cursor:pointer}
 .pcard .lg{display:flex;flex-direction:column;gap:8px}.pcard .lg button{flex:none;height:46px;border-radius:23px;font-size:15px}
 .mrow.sup{text-decoration:none}
@@ -290,7 +290,7 @@ html.menu-lock main > *:not(#ptop):not(#menu){visibility:hidden}
 .pcard{margin-bottom:12px;border-radius:24px;box-shadow:0 12px 28px rgba(42,10,70,.3)}
 </style>
 <link rel="stylesheet" href="bg.css?v=4">
-<link rel="stylesheet" href="wide.css?v=17" media="(min-width:700px)">
+<link rel="stylesheet" href="wide.css?v=18" media="(min-width:700px)">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8836412552272748" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -307,6 +307,7 @@ html.menu-lock main > *:not(#ptop):not(#menu){visibility:hidden}
     <button class="mrow" id="st" type="button"><i aria-hidden="true">📊</i><span>Статистика</span></button>
     <button class="mrow" id="bell" type="button" data-row="1" hidden></button>
     <div class="mlang"><span class="ml"><i aria-hidden="true">🌐</i> Язык</span><div class="mlb" id="langm" role="group" aria-label="Язык"><button type="button" data-l="ru">RU</button><button type="button" data-l="uk">UA</button><button type="button" data-l="en">EN</button></div></div>
+    <div class="macc" id="macc" hidden></div>
     <a class="mrow sup" href="https://t.me/twosome_support" target="_blank" rel="noopener"><i aria-hidden="true">💬</i><span>Поддержка в Telegram</span></a>
     </div>
   </nav>
@@ -656,16 +657,23 @@ const paintWho = () => {
   t.append(nm, sm); r.append(av, t);
   if (!guest || has) { const ed = document.createElement('button'); ed.type = 'button'; ed.className = 'ed'; ed.textContent = Tr('Изменить'); ed.onclick = () => Profile.ask().then(paintWho); r.append(ed); }
   w.append(r);
-  if (!guest) {
-    const ac = document.createElement('div'); ac.className = 'pacc';
-    const em = document.createElement('small'); em.textContent = (Profile.isTg() || Profile.inTg()) ? Tr('Telegram подключён') : (Profile.email() || '');
-    ac.append(em);
-    if (!Profile.inTg()) {
-      const so = document.createElement('button'); so.type = 'button'; so.className = 'so'; so.textContent = Tr('Выйти'); let ask = false;
-      so.onclick = async () => { if (!ask) { ask = true; so.textContent = Tr('Точно выйти? Друзья пропадут до входа'); return; } try { await Profile.signOut(); } catch (e) {} location.reload(); };
-      ac.append(so);
+  const mc = $('#macc');
+  if (mc) {
+    mc.textContent = ''; mc.hidden = guest;
+    if (!guest) {
+      const tg = Profile.isTg() || Profile.inTg(), em = Profile.email();
+      const ic = document.createElement('i'); ic.setAttribute('aria-hidden', 'true'); ic.textContent = tg ? '✈️' : '✅';
+      const tx = document.createElement('span'); tx.className = 't';
+      const b1 = document.createElement('b'); b1.textContent = tg ? Tr('Telegram подключён') : Tr('Вход через Google');
+      tx.append(b1);
+      if (!tg && em) { const s2 = document.createElement('small'); s2.textContent = em; s2.setAttribute('data-noi18n', ''); tx.append(s2); }
+      mc.append(ic, tx);
+      if (!Profile.inTg()) {
+        const so = document.createElement('button'); so.type = 'button'; so.className = 'so'; so.textContent = Tr('Выйти'); let ask = false;
+        so.onclick = async () => { if (!ask) { ask = true; so.textContent = Tr('Точно?'); return; } try { await Profile.signOut(); } catch (e) {} location.reload(); };
+        mc.append(so);
+      }
     }
-    w.append(ac);
   }
   if (guest) {
     const lg = document.createElement('div'); lg.className = 'lg';
