@@ -121,3 +121,5 @@ html body dialog#fdlg.scr #facc{grid-column:2;margin:0;text-align:left;color:#FF
 @media (max-width:1099px){html body dialog#fdlg.scr[open]{width:calc(100vw - 56px);grid-template-columns:minmax(0,1fr)}html body dialog#fdlg.scr #flist{grid-row:auto}html body dialog#fdlg.scr .fcard.sec,html body dialog#fdlg.scr .sec:not(.fcard),html body dialog#fdlg.scr #facc,html body dialog#fdlg.scr #flist{grid-column:1}}
 html body dialog#odlg.scr h2,html body dialog#odlg.scr > p:not(.safe){text-align:center!important;margin-left:auto;margin-right:auto}
 html body dialog#odlg.scr #olist{margin-top:36px}
+html body dialog#fdlg.scr h2{text-align:center!important}
+html body dialog#fdlg.scr #facc.ok{display:none}
