@@ -91,6 +91,12 @@ body:has(> .adx-game) .sea.setup{width:min(100%,calc(100dvh - 410px))}
 .k-pill{flex-shrink:0}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .shake{animation:shake .25s 2}
+@media (min-width:900px){
+header,#view{max-width:1100px}
+.k-row{display:flex;gap:28px;justify-content:center;align-items:flex-start;width:100%}
+.k-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.k-row .sea.big{width:min(100%,calc(var(--free) * .8))}
+}
 </style>
 <link rel="stylesheet" href="gamehead.css?v=9">
 <style>header #inv.has{display:none}</style>
@@ -113,7 +119,7 @@ body:has(> .adx-game) .sea.setup{width:min(100%,calc(100dvh - 410px))}
 <script src="analytics.js?v=21"></script>
 <script src="profile.js?v=11"></script>
 <script src="fx.js?v=5"></script><script src="points.js?v=12" data-mode="game"></script><script src="inbox.js?v=5"></script>
-<script src="chat.js?v=7"></script>
+<script src="chat.js?v=8"></script>
 <script src="gamekit.js?v=8"></script>
 <script src="ads.js" data-mode="game"></script>
 <script>
@@ -191,6 +197,7 @@ function analyze(fleet, shots) { // что видно на поле fleet пос
 }
 
 /* ---------- отрисовка поля ---------- */
+const wide = () => window.matchMedia && matchMedia('(min-width:900px)').matches;
 function board({ fleet, shots, showShips, cls, clickable, zone, dragI, bad, last }) {
   const small = /small/.test(cls), A = analyze(fleet, shots);
   let h = `<div class="sea ${cls}">`;
@@ -273,9 +280,12 @@ if (!window.firebase || !/^https:\/\//.test(cfg.databaseURL || '')) {
     const shotsN = [...(S['x' + S.win] || '')].filter(x => x === '1').length;
     const ov = p === 'over' && showOver ? `<div class="over"><div class="card" id="ovc"><div class="big2">${won ? '🚢🎉' : '💌'}</div><h2>${won ? 'Вы победили!' : 'Победил ' + Kit.esc(Kit.nm(other))}</h2><p class="hint" style="margin-top:6px">Весь флот потоплен за ${shotsN} ${pl3(shotsN)}</p><button class="again start" data-act="again">Играть ещё</button><a class="home" href="index.html">На главную</a></div></div>` : '';
     ui.innerHTML = `<div class="k-pl">${pl(me)}${pl(other)}</div>` + (st ? `<div class="k-pill ${myTurn && S.lb === me && S.lr !== 'm' ? 'ok' : ''}" style="min-height:40px;font-size:16px">${st}</div>` : '') +
-      `<div class="lab">${Kit.esc(Kit.av(other))} Флот партнёра <em>осталось ${A.left} из 10</em></div>` +
-      board({ fleet: thF, shots: myShots, showShips: p === 'over', cls: 'big', clickable: myTurn, last: S.lb === me && S.lr !== 'k' ? S.li : -1 }) +
-      `<div class="lab">Ваш флот</div>` + board({ fleet: myF, shots: thShots, showShips: true, cls: 'small', last: S.lb === other && S.lr !== 'k' ? S.li : -1 }) + ov;
+      (wide()
+        ? `<div class="k-row"><div class="k-col"><div class="lab">Ваш флот</div>` + board({ fleet: myF, shots: thShots, showShips: true, cls: 'big', last: S.lb === other && S.lr !== 'k' ? S.li : -1 }) + `</div>` +
+          `<div class="k-col"><div class="lab">${Kit.esc(Kit.av(other))} Флот партнёра <em>осталось ${A.left} из 10</em></div>` + board({ fleet: thF, shots: myShots, showShips: p === 'over', cls: 'big', clickable: myTurn, last: S.lb === me && S.lr !== 'k' ? S.li : -1 }) + `</div></div>`
+        : `<div class="lab">${Kit.esc(Kit.av(other))} Флот партнёра <em>осталось ${A.left} из 10</em></div>` +
+          board({ fleet: thF, shots: myShots, showShips: p === 'over', cls: 'big', clickable: myTurn, last: S.lb === me && S.lr !== 'k' ? S.li : -1 }) +
+          `<div class="lab">Ваш флот</div>` + board({ fleet: myF, shots: thShots, showShips: true, cls: 'small', last: S.lb === other && S.lr !== 'k' ? S.li : -1 })) + ov;
     if (p === 'over' && !showOver) overT = setTimeout(() => { showOver = true; render(); }, 1400);
     if (won && showOver && wonKey !== S.games) { wonKey = S.games; const el = document.getElementById('ovc'); if (el) { const r = el.getBoundingClientRect(); setTimeout(() => Kit.burst(r.left + r.width / 2, r.top + r.height / 2, 40), 350); } }
   }
@@ -354,6 +364,7 @@ if (!window.firebase || !/^https:\/\//.test(cfg.databaseURL || '')) {
     else if (a === 'fire') fire(+b.dataset.i);
     else if (a === 'again') again();
   };
+  if (window.matchMedia) { const mq = matchMedia('(min-width:900px)'); const rr = () => { if (S) render(); }; mq.addEventListener ? mq.addEventListener('change', rr) : mq.addListener(rr); }
 }
 </script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b768ba0e7ece4c259e179c15b129aa55"}'></script><!-- End Cloudflare Web Analytics -->

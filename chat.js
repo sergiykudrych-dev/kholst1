@@ -54,7 +54,13 @@ body.ch-open #view,body.ch-open .adx-game{opacity:.35;filter:saturate(.7);transi
 .ch-cd button:disabled{opacity:.6}
 .ch-cd .ok{display:block;text-align:center;font:700 13px Manrope,system-ui,sans-serif;color:#1E6B45;background:#E6F6EE;border-radius:12px;padding:9px}
 .ch-q button.cd{background:#4A1236;color:#fff}
-.ch-hd .ch-rep{width:auto;padding:0 12px;border-radius:99px;font:800 12px Manrope,system-ui,sans-serif;margin-left:auto;margin-right:8px}`;
+.ch-hd .ch-rep{width:auto;padding:0 12px;border-radius:99px;font:800 12px Manrope,system-ui,sans-serif;margin-left:auto;margin-right:8px}
+@media (min-width:1100px){
+body.ch-dock{padding-right:392px}
+body.ch-dock .ch-sh,body.ch-dock .ch-sh.on,body.ch-dock .ch-sh.kb{left:auto;right:16px;top:16px;bottom:16px;height:auto;width:360px;max-width:none;margin:0;transform:none;opacity:1;visibility:visible;border-radius:26px}
+body.ch-dock .ch-dim,body.ch-dock #ch-btn,body.ch-dock .ch-x,body.ch-dock .ch-bub{display:none!important}
+body.ch-dock.ch-open #view,body.ch-dock.ch-open .adx-game{opacity:1;filter:none}
+}`;
   document.head.appendChild(css);
 
   const other = () => 3 - me;
@@ -96,6 +102,7 @@ body.ch-open #view,body.ch-open .adx-game{opacity:.35;filter:saturate(.7);transi
     if (kb) { sheet.style.setProperty('--kt', (vv.offsetTop + 10) + 'px'); sheet.style.setProperty('--kh', Math.min(560, vv.height - 20) + 'px'); }
   }
   function toggle(v) {
+    if (!v && document.body.classList.contains('ch-dock')) return;
     open = v; mount();
     sheet.classList.toggle('on', v); document.querySelector('.ch-dim').classList.toggle('on', v); document.body.classList.toggle('ch-open', v); fitKeyboard();
     if (v) { unread = 0; setBadge(); try { sessionStorage.setItem(seenKey, String(msgs.length ? msgs[msgs.length - 1].k : '')); } catch (e) {} draw(); const b = document.querySelector('.ch-bub'); if (b) b.classList.remove('on'); }
@@ -226,6 +233,14 @@ body.ch-open #view,body.ch-open .adx-game{opacity:.35;filter:saturate(.7);transi
       const q = ref.limitToLast ? ref.limitToLast(KEEP) : ref;
       let initial = true; setTimeout(() => { initial = false; }, 1500);
       watchFriend(); setInterval(watchFriend, 3000);
+      /* большой экран: чат всегда открыт справа */
+      const mq = window.matchMedia ? matchMedia('(min-width:1100px)') : null;
+      const dock = () => {
+        if (!mq) return;
+        if (mq.matches) { document.body.classList.add('ch-dock'); if (!open) { toggle(true); } }
+        else if (document.body.classList.contains('ch-dock')) { document.body.classList.remove('ch-dock'); toggle(false); }
+      };
+      if (mq) { dock(); (mq.addEventListener ? mq.addEventListener('change', dock) : mq.addListener(dock)); }
       if (Profile.pubReady) Profile.pubReady.then(() => { if (open) draw(); syncQuick(); });
       q.on('child_added', s => {
         const v = s.val() || {}; if (typeof v.t !== 'string') return;
