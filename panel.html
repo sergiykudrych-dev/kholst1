@@ -103,6 +103,30 @@ h1{font-size:36px}.sub{font-size:15px}
 @media(min-width:1900px){main{max-width:1640px}.pane:not([hidden]){column-count:3}}
 @media(min-width:900px){#p-players:not([hidden]),#p-msg:not([hidden]),#p-log:not([hidden]),#p-clr:not([hidden]),#p-news:not([hidden]),#p-fb:not([hidden]){column-count:1;max-width:940px}}
 @media(min-width:900px) and (max-width:1100px){.pane:not([hidden]){column-count:1}}
+/* Красивее: стеклянные карточки, липкие вкладки, ровная сетка */
+@media(min-width:900px){
+html body{background:radial-gradient(1200px 600px at 85% -10%,#FFD3E3 0,transparent 60%),linear-gradient(165deg,#FFEAF1,#FFC9DC 55%,#F8A9C9) fixed}
+main{max-width:1280px}
+a.back{padding:6px 12px;margin-bottom:10px;border-radius:99px;background:rgba(255,255,255,.7)}
+h1{font-size:40px;letter-spacing:-.01em}
+.card,.k,details.more{border:1px solid rgba(255,255,255,.75);box-shadow:0 14px 34px -22px rgba(142,15,69,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card{border-radius:26px}
+.card .ct{font-size:19px}
+.tabs{position:sticky;top:12px;z-index:30;background:rgba(255,255,255,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 12px 28px -18px rgba(142,15,69,.6);border:1px solid rgba(255,255,255,.8)}
+.tabs button{border-radius:14px;transition:background .15s,color .15s}
+.tabs button.on{box-shadow:0 8px 16px -8px rgba(194,24,91,.7)}
+#out:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:20px;align-items:start;column-count:auto}
+#out>*{margin-bottom:0}
+#out>.note,#out>.msg,#out>details.more{grid-column:1/-1}
+.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.k{padding:18px;border-radius:20px;background:rgba(255,255,255,.9)}
+.k b{font-size:38px;background:linear-gradient(135deg,#C2185B,#8E0F45);-webkit-background-clip:text;background-clip:text;color:transparent}
+.k span{display:block;margin-top:6px;font-size:14px;line-height:1.35}
+.chips{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.chip{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:14px}
+#p-players:not([hidden]),#p-msg:not([hidden]),#p-log:not([hidden]),#p-clr:not([hidden]),#p-news:not([hidden]),#p-fb:not([hidden]){margin:0 auto;width:100%;max-width:880px}
+.pl:hover,.cl:hover{background:rgba(255,227,238,.5)}
+}
 </style>
 <link rel="stylesheet" href="bg.css?v=4">
 </head>
