@@ -33,3 +33,6 @@ header{position:relative;z-index:20}
 header #inv{position:absolute;left:50%;transform:translateX(-50%);max-width:calc(100% - 232px)!important}
 header .ch-b{margin-left:auto}
 header #fx-btn{margin-left:0}
+
+/* Планшет и шире: кнопки шапки по краям экрана */
+@media(min-width:700px){header{max-width:none!important;width:100%;padding-left:max(24px,env(safe-area-inset-left))!important;padding-right:max(24px,env(safe-area-inset-right))!important;box-sizing:border-box}}
