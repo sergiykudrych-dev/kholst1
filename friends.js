@@ -16,6 +16,7 @@
 #fdlg .x{top:12px;right:12px;width:36px;height:36px;border-radius:50%;background:#F7E1EA;font-size:15px;line-height:36px;padding:0;color:#8E0F45}
 #fdlg button:focus{outline:none}#fdlg button:focus-visible{outline:2px solid #C2185B;outline-offset:2px}
 #fdlg .sec{display:grid;gap:10px;margin:0 0 14px}
+#fdlg #facc.ok{display:none}
 .fcard{padding:14px;border-radius:20px;background:#fff;text-align:center}
 .flab{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8A5570}
 .fcode{margin:4px 0 10px;font:800 32px/1.1 Manrope,system-ui,sans-serif;letter-spacing:5px;color:#8E0F45;-webkit-user-select:all;user-select:all}

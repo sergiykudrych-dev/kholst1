@@ -123,3 +123,12 @@ html body dialog#odlg.scr h2,html body dialog#odlg.scr > p:not(.safe){text-align
 html body dialog#odlg.scr #olist{margin-top:36px}
 html body dialog#fdlg.scr h2{text-align:center!important}
 html body dialog#fdlg.scr #facc.ok{display:none}
+/* Планшет: код и добавление друга одной карточкой */
+@media (max-width:1099px){
+  html body dialog#fdlg.scr[open]{row-gap:0}
+  html body dialog#fdlg.scr h2{margin-bottom:16px!important}
+  html body dialog#fdlg.scr .fcard.sec{border-radius:28px 28px 0 0;padding-bottom:12px;box-shadow:none;margin-bottom:0}
+  html body dialog#fdlg.scr .sec:not(.fcard){margin:0;border-radius:0 0 28px 28px;padding-top:12px}
+  html body dialog#fdlg.scr #flist{margin-top:16px}
+  html body dialog#fdlg.scr #facc{margin-top:16px}
+}
