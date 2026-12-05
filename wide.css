@@ -50,3 +50,15 @@ html body main>.wfeat{display:none}
   html body main>h1,html body main>.wlead{text-align:center}
   html body main>.wsteps{justify-content:center}
 }
+/* Модальные окна на широких экранах: по центру, просторнее */
+html body dialog{width:min(480px,calc(100vw - 48px));padding:32px 30px 28px;border-radius:32px}
+html body dialog h2{font-size:30px}
+html body dialog p{font-size:15px}
+html body .pt-ov{align-items:center;padding:24px}
+html body .pt-card{max-width:520px;max-height:calc(100dvh - 48px);padding:30px 28px;border-radius:32px;box-shadow:0 30px 70px -20px rgba(20,4,36,.7)}
+html body .pt-card::before{display:none}
+html body .pt-x{right:18px;top:22px}
+html body .pt-card h2{font-size:28px;margin-bottom:18px}
+/* Место под полосу прокрутки красим тем же градиентом, что и фон */
+html{background:linear-gradient(180deg,#FFEAF1 0%,#FFEAF1 4%,#FFC9DC 55%,#F8A9C9 94%,#F8A9C9 100%) fixed!important}
+html.dark{background:linear-gradient(180deg,#2A0A46 0%,#2A0A46 4%,#5E1A66 34%,#C93D7C 76%,#E8548C 94%,#E8548C 100%) fixed!important}
