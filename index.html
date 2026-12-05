@@ -319,6 +319,21 @@ html.menu-lock main > *:not(#ptop):not(#menu){visibility:hidden}
   <div class="whd"><h2>Все игры</h2><span>11 игр</span></div>
   <div class="gban" id="gban" hidden><button class="gx" id="gx" type="button" aria-label="Закрыть"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><p><i>!</i><span>Очки хранятся только на этом устройстве. Войдите, чтобы они не пропали, если очистить браузер или сменить телефон.</span></p><div class="gb2"><button class="tg" type="button" data-m="tg">Через Telegram</button><button class="gg" type="button" data-m="google">Через Google</button></div></div>
   <button class="back2" id="back2" type="button" hidden></button>
+<script>(() => {
+  const NAMES = { paint: ['🎨', 'Холст'], word: ['🔤', 'Угадай слово'], number: ['🔢', 'Угадай число'], egg: ['🥚', 'Не урони яйцо'], chips: ['🎁', 'Фишки'], tictactoe: ['❌', 'Крестики-нолики'], memory: ['🧩', 'Найди пару'], questions: ['❓', 'Вопросы друг другу'], monster: ['👾', 'Создай монстра'], seabattle: ['🚢', 'Морской бой'], truth: ['🤔', 'Правда или действие'] };
+  let L = null; try { L = JSON.parse(localStorage.getItem('kh_last') || 'null'); } catch (e) {}
+  const b = document.getElementById('back2');
+  if (!L || !NAMES[L.p] || !/^[\w-]+$/.test(L.r || '') || Date.now() - (L.t || 0) > 12 * 3600e3) return;
+  const [em, nm] = NAMES[L.p], ago = Math.round((Date.now() - L.t) / 60000);
+  b.innerHTML = `<i>${em}</i><span class="t"><b>Вернуться в игру</b><small>${nm}${L.n ? ' · с ' + L.n.replace(/[<>&"]/g, '') : ''} · ${ago < 1 ? 'только что' : ago < 60 ? ago + ' мин назад' : Math.round(ago / 60) + ' ч назад'}</small></span><span class="bx" data-x="1" aria-label="Скрыть">✕</span>`;
+  b.hidden = false;
+  b.onclick = e => {
+    if (e.target.closest('[data-x]')) { try { localStorage.removeItem('kh_last'); } catch (_) {} b.hidden = true; return; }
+    try { window.Track && Track.event('game_return', { game: L.p, who: L.n || '' }); } catch (_) {}
+    const go = new URL(L.p + '.html#room=' + L.r + (L.h ? '&host=1' : ''), location.href).href;
+    setTimeout(() => { location.href = go; }, 250);   /* даём записаться в журнал */
+  };
+})();</script>
   <button class="game hero" id="sb">
     <span class="tile"><svg width="46" height="30" viewBox="0 0 46 30"><path d="M3 16h40l-5 9H8z" fill="#fff"/><rect x="14" y="8" width="14" height="8" rx="2" fill="#fff"/><rect x="30" y="11" width="6" height="5" rx="1" fill="#FFE08A"/><path d="M21 8V2" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M21 3h7l-2 2.5 2 2.5h-7" fill="#FFE08A"/></svg></span>
     <span><b>Морской бой<em class="new">Новая</em></b><small>Расставьте флот и найдите корабли партнёра</small></span>
@@ -709,21 +724,6 @@ Push.installButton($('#inst'));
 Push.bellButton($('#bell'));
 setTimeout(() => { if (window.firebase && firebase.apps.length) Push.refresh(); }, 3000);
 
-(() => {
-  const NAMES = { paint: ['🎨', 'Холст'], word: ['🔤', 'Угадай слово'], number: ['🔢', 'Угадай число'], egg: ['🥚', 'Не урони яйцо'], chips: ['🎁', 'Фишки'], tictactoe: ['❌', 'Крестики-нолики'], memory: ['🧩', 'Найди пару'], questions: ['❓', 'Вопросы друг другу'], monster: ['👾', 'Создай монстра'], seabattle: ['🚢', 'Морской бой'], truth: ['🤔', 'Правда или действие'] };
-  let L = null; try { L = JSON.parse(localStorage.getItem('kh_last') || 'null'); } catch (e) {}
-  const b = $('#back2');
-  if (!L || !NAMES[L.p] || !/^[\w-]+$/.test(L.r || '') || Date.now() - (L.t || 0) > 12 * 3600e3) return;
-  const [em, nm] = NAMES[L.p], ago = Math.round((Date.now() - L.t) / 60000);
-  b.innerHTML = `<i>${em}</i><span class="t"><b>Вернуться в игру</b><small>${nm}${L.n ? ' · с ' + L.n.replace(/[<>&"]/g, '') : ''} · ${ago < 1 ? 'только что' : ago < 60 ? ago + ' мин назад' : Math.round(ago / 60) + ' ч назад'}</small></span><span class="bx" data-x="1" aria-label="Скрыть">✕</span>`;
-  b.hidden = false;
-  b.onclick = e => {
-    if (e.target.closest('[data-x]')) { try { localStorage.removeItem('kh_last'); } catch (_) {} b.hidden = true; return; }
-    try { window.Track && Track.event('game_return', { game: L.p, who: L.n || '' }); } catch (_) {}
-    const go = new URL(L.p + '.html#room=' + L.r + (L.h ? '&host=1' : ''), location.href).href;
-    setTimeout(() => { location.href = go; }, 250);   /* даём записаться в журнал */
-  };
-})();
 $('#sharesite').onclick = e => Fx.shareSite(e.currentTarget);
 try { if (localStorage.getItem('kh_owner') === '1') Ver.mount($('#ver')); } catch (e) {}
 $('#x').onclick = () => dlg.close();
