@@ -144,6 +144,8 @@
   P.init = function () {
     if (P._init) return P._init;
     P._init = (async () => {
+      /* Роботов (проверка рекламы Google, поисковые и тестовые браузеры) не заводим как игроков: без входа нет профиля, статистики и записей в базе */
+      try { if (navigator.webdriver || /bot|crawl|spider|slurp|adsbot|mediapartners|apis-google|google-inspectiontool|google-read-aloud|storebot|lighthouse|pagespeed|headlesschrome|phantomjs|python-requests|curl\//i.test(navigator.userAgent || '')) { P.bot = true; return null; } } catch (e) {}
       const cfg = window.FIREBASE_CONFIG || {};
       if (!window.firebase || !/^https:\/\//.test(cfg.databaseURL || '')) return null;
       if (!firebase.apps.length) firebase.initializeApp(cfg);
