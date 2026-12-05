@@ -138,6 +138,12 @@ html body .pane>*{margin-bottom:0;column-span:none;width:100%;max-width:none;box
 /* 30 дней: тонкие столбики */
 .days{gap:3px}.d u{font-size:10px;margin-bottom:2px}.d span{font-size:10px}.d i{border-radius:4px 4px 2px 2px}.d i.we{background:#E07BA3}.d i.now{background:var(--deep)}
 @media(max-width:600px){.days{gap:2px}.d u{display:none}.d span{font-size:8px}}
+/* Вкладки всегда в одну строку */
+@media(min-width:700px){
+html body .tabs{flex-wrap:nowrap!important;overflow-x:auto!important;justify-content:flex-start;gap:2px;padding:5px}
+html body .tabs button{flex:1 1 auto!important;padding:0 clamp(8px,1.1vw,16px)!important;font-size:clamp(13px,1.05vw,15px)!important;white-space:nowrap}
+}
+@media(min-width:900px){main{max-width:min(1240px,calc(100vw - 48px))}}
 </style>
 <link rel="stylesheet" href="bg.css?v=4">
 </head>
