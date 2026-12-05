@@ -153,7 +153,8 @@ html body .bnav{background:rgba(70,26,102,.92)}
 /* Мягкое «матовое стекло» вместо сплошной фиолетовой плашки */
 html::after,html:not(.dark)::after{background:none!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);-webkit-mask-image:linear-gradient(180deg,#000 0,#000 72%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 72%,transparent 100%)}
 html body .bnav{background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 10px 30px -14px rgba(20,0,30,.4)}
-html body dialog#ndlg.scr .nit,html body dialog#ndlg.scr .nit *{text-align:center}
+html body dialog#ndlg.scr .nit,html body dialog#ndlg.scr .nit *{text-align:left}
+html body dialog#ndlg.scr h2{text-align:center!important}
 html::after,html:not(.dark)::after{background:rgba(74,18,70,.5)!important}
 html body .bnav{background:rgba(255,255,255,.16)}
 @media (max-width:1099px){html::after,html:not(.dark)::after{height:160px;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 80%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 80%,transparent 100%)}}
