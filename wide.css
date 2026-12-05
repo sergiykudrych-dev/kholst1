@@ -89,4 +89,14 @@ html body dialog.scr[open]{padding:0 0 24px}
 html body dialog#odlg.scr .orfoot{margin-left:auto;margin-right:auto}
 html body dialog#odlg.scr .safe,html body dialog#odlg.scr .onone{text-align:center;margin-left:auto;margin-right:auto}
 html body dialog#odlg.scr .safe{margin-left:auto!important;margin-right:auto!important}
-html body dialog#odlg.scr #olist>.onone,html body dialog#odlg.scr #olist>*:only-child{grid-column:1/-1;text-align:center;margin-left:auto;margin-right:auto}
+html body dialog#odlg.scr #olist>.onone{grid-column:1/-1;text-align:center;margin-left:auto;margin-right:auto}
+
+/* Карточка открытой комнаты */
+html body dialog#odlg.scr #olist{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;align-items:start}
+html body dialog#odlg.scr .or2{display:grid;grid-template-columns:60px minmax(0,1fr);column-gap:14px;row-gap:16px;align-items:center;padding:20px;border-radius:26px;box-shadow:0 18px 40px -18px rgba(20,0,30,.65)}
+html body dialog#odlg.scr .or2>i{width:60px;height:60px;font-size:32px}
+html body dialog#odlg.scr .or2 b{font-size:19px}
+html body dialog#odlg.scr .or2 small{font-size:14px;margin-top:4px}
+html body dialog#odlg.scr .or2 small.w{font-size:13px}
+html body dialog#odlg.scr .or2 button{grid-column:1/-1;width:100%;height:46px;padding:0;font-size:15px}
+html body dialog#odlg.scr .orfoot{margin-top:28px}
