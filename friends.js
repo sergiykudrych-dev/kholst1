@@ -124,10 +124,11 @@
         up['friends/' + uid + '/' + me] = { status: 'in', name: P.name(), avatar: P.avatar() || null, t };
       }
       const wh = (cur && cur.status === 'in' ? cur.name : (up['friends/' + me + '/' + uid] || {}).name) || 'без имени'; window.__khw = wh + ' (' + code + ')';
-      await db.ref().update(up); ev(cur && cur.status === 'in' ? 'friend_added' : 'friend_request'); F.notify(cur && cur.status === 'in' ? 'accepted' : 'friend', uid);
+      try { await db.ref().update(up); } catch (e1) { /* имя друга могло не пройти проверку правил — пробуем без копирования имени/аватара */ const k = 'friends/' + me + '/' + uid; if (up[k] && (up[k].name || up[k].avatar)) { up[k] = { status: up[k].status, t: up[k].t }; try { await db.ref().update(up); } catch (e2) { e2.first = e1; throw e2; } } else throw e1; }
+      ev(cur && cur.status === 'in' ? 'friend_added' : 'friend_request'); F.notify(cur && cur.status === 'in' ? 'accepted' : 'friend', uid);
       const i = $('#fin'); if (i) i.value = '';
       say(cur && cur.status === 'in' ? 'Вы теперь друзья!' : 'Запрос отправлен');
-    } catch (e) { say('Не получилось. Проверьте интернет и правила базы.'); }
+    } catch (e) { say('Не получилось. Проверьте интернет и правила базы.' + (e && e.code ? ' (' + e.code + ')' : '')); }
   }
 
   const unlink = uid => { const up = {}; up['friends/' + me + '/' + uid] = null; up['friends/' + uid + '/' + me] = null; return db.ref().update(up); };
