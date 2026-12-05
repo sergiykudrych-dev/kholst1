@@ -67,7 +67,7 @@
 
   /* ---- вид ---- */
   var css = document.createElement('style');
-  css.textContent = 'body.tk,html:has(body.tk){background:#ECEEF6}body.tk #hide,body.tk #hbar,body.tk #empty{display:none!important}body.tk.hiding::after{display:none}' +
+  css.textContent = 'body.tk,html:has(body.tk){background:#ECEEF6}body.tk #hide,body.tk #hbar,body.tk #empty,body.tk .zoom{display:none!important}body.tk.hiding::after{display:none}' +
     '.tkp{position:fixed;z-index:6;top:84px;left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));padding:14px 16px 16px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 28px -12px rgba(27,29,58,.3)}.tkp[hidden],.tkb[hidden],.tkm[hidden]{display:none}' +
     '.tkh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}.tkh b{font-weight:800;font-size:13px;color:var(--accent)}.tkd{display:flex;gap:5px}.tkd i{width:26px;height:6px;border-radius:3px;background:var(--line)}.tkd i.on{background:var(--accent)}.tkd i.cur{background:var(--coral)}' +
     '.tkl{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--coral)}.tkp h2{margin:2px 0 6px;font:600 20px/1.2 Unbounded,Manrope,sans-serif}.tkp p{font-size:15px;line-height:1.5}.tkn{margin-top:10px;padding:8px 12px;border-radius:12px;background:var(--soft);color:var(--accent);font-size:13px;font-weight:700}' +
