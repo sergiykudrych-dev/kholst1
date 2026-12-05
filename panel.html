@@ -81,6 +81,26 @@ button.go{width:100%;padding:15px;border:0;border-radius:16px;background:var(--r
 .pli b{display:block;font-size:15px}.pli small{display:block;margin-top:2px;color:var(--mute);font-size:12.5px}
 .plm{flex:none;width:40px;height:36px;border:1.5px solid var(--rose);border-radius:10px;background:#fff;color:var(--rose);font-size:17px;cursor:pointer}
 .plc{margin-top:10px;padding:12px;border-radius:14px;background:#FFE3EE}.plc b{display:block}.plc small{display:block;margin:2px 0 6px;color:var(--mute)}
+/* Компьютер и планшет: широкая панель, вкладки в ряд, карточки в колонки */
+@media(min-width:900px){
+main{max-width:1240px;padding:32px 40px 56px}
+h1{font-size:36px}.sub{font-size:15px}
+.hd{margin-bottom:20px}.rf{padding:11px 18px;font-size:15px}
+.tabs{flex-wrap:wrap;overflow:visible;gap:6px;padding:6px;margin-bottom:20px}
+.tabs button{flex:0 0 auto;padding:0 18px;font-size:15px;min-height:46px}
+.tabs button:not(.on):hover{background:#FFE3EE}
+.pane:not([hidden]){display:block;column-count:2;column-gap:20px}
+.pane>*{break-inside:avoid;margin-bottom:20px}
+.pane>.note,.pane>.msg,.pane>details.more{column-span:all}
+.pane .card{padding:24px}
+.grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.days{height:170px}.plw{max-height:460px}
+.fr{grid-template-columns:150px 1fr 84px;font-size:15px}
+.hero .big b{font-size:68px}
+.chips{grid-template-columns:repeat(4,1fr)}
+}
+@media(min-width:1500px){main{max-width:1440px}.pane:not([hidden]){column-count:3}}
+@media(min-width:900px) and (max-width:1100px){.pane:not([hidden]){column-count:1}}
 </style>
 <link rel="stylesheet" href="bg.css?v=4">
 </head>
