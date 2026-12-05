@@ -135,6 +135,9 @@ html body .pane>*{margin-bottom:0;column-span:none;width:100%;max-width:none;box
 .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .tabs{justify-content:center}
 }
+/* 30 дней: тонкие столбики */
+.days{gap:3px}.d u{font-size:10px;margin-bottom:2px}.d span{font-size:10px}.d i{border-radius:4px 4px 2px 2px}.d i.we{background:#E07BA3}.d i.now{background:var(--deep)}
+@media(max-width:600px){.days{gap:2px}.d u{display:none}.d span{font-size:8px}}
 </style>
 <link rel="stylesheet" href="bg.css?v=4">
 </head>
@@ -512,8 +515,8 @@ function render(daily, total) {
   const tot = rows.reduce((a, x) => a + x.v, 0), mx = Math.max(1, ...rows.map(x => x.v));
   const srcHtml = rows.length ? rows.map(x => `<div class="fr"><span>${x.n}</span><div class="bar"><i style="width:${x.v / mx * 100}%"></i></div><b>${fmt(x.v)} <small>${Math.round(x.v / tot * 100)}%</small></b></div>`).join('') : '<p class="pc">Пока нет данных.</p>';
   const chips = [['ig', 'Instagram'], ['tt', 'TikTok'], ['th', 'Threads'], ['tg', 'Telegram']].map(([k, n]) => `<button type="button" class="chip" data-v="https://twosome.games/${k}" aria-label="Скопировать ссылку для ${n}">twosome.games/${k}</button>`).join('');
-  const d7p = d7.map(D('p_all')), maxP = Math.max(1, ...d7p), WD = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
-  const bars = d7.map((d, i) => `<div class="d"><u>${d7p[i]}</u><i class="${d === today ? 'now' : ''}" style="height:${Math.max(d7p[i] / maxP * 80, 2)}%"></i><span${d === today ? ' class="td"' : ''}>${WD[new Date(d + 'T12:00:00Z').getUTCDay()]}</span></div>`).join('');
+  const d7p = d30.map(D('p_all')), maxP = Math.max(1, ...d7p), WD = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+  const bars = d30.map((d, i) => { const wd = new Date(d + 'T12:00:00Z').getUTCDay(); return `<div class="d" title="${d} · ${WD[wd]}"><u>${d7p[i]}</u><i class="${d === today ? 'now' : ''}${wd === 0 || wd === 6 ? ' we' : ''}" style="height:${Math.max(d7p[i] / maxP * 80, 2)}%"></i><span${d === today ? ' class="td"' : ''}>${+d.slice(8)}</span></div>`; }).join('');
   const bt = +(() => { try { return localStorage.getItem('kh_base_t'); } catch (e) { return 0; } })() || 0;
   const resetHtml = `<p class="pc" style="margin:0">${bt ? 'Счётчик сброшен ' + new Date(bt).toLocaleString('ru-RU', { timeZone: 'Europe/Sofia', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + '. ' : ''}Сброс стирает все счётчики в базе (посетители, источники, комнаты, игры, приглашения), считать заново начнёт с нуля.</p>${RMSG ? `<p class="say" style="margin:0">${RMSG}</p>` : ''}<button type="button" class="rs" id="rs">Сбросить все счётчики</button>`;
 
@@ -526,7 +529,7 @@ ${me ? '<div class="ok">✓ Ваши заходы с этого устройст
 <div class="fun">${srcHtml}</div>
 <p class="pc" style="margin:0">«Напрямую» — ссылка открылась без пометки. Так часто выглядят переходы из приложений Instagram и TikTok. Чтобы видеть точнее, ставьте в профили короткие ссылки:</p>
 <div class="chips">${chips}</div></div>
-<div class="card"><span class="ct">Люди по дням</span><div class="days">${bars}</div><p class="pc" style="margin:0">В среднем в день за неделю: <b>${(sum('p_all', d7) / 7).toFixed(1)}</b>. Дни по времени UTC.</p></div>
+<div class="card"><span class="ct">Люди по дням · 30 дней</span><div class="days">${bars}</div><p class="pc" style="margin:0">За 30 дней, число под столбиком — день месяца, светлые — выходные. В среднем в день: за неделю <b>${(sum('p_all', d7) / 7).toFixed(1)}</b>, за 30 дней <b>${(sum('p_all', d30) / 30).toFixed(1)}</b>. Время UTC.</p></div>
 `;
 
   /* Статистика: всё, что считается, по порядку и понятными словами */
