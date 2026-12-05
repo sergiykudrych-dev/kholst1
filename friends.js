@@ -302,6 +302,14 @@
 
   /* Войти из любого места сайта: открываем окно «Друзья» и нажимаем нужную кнопку входа */
   F.signin = async function (m) {
+    /* Если «Друзья» не поднялись (например, база не приняла запись), вход через Google всё равно должен работать */
+    if (!ready) F.init();
+    try { await ready; } catch (e) {}
+    if (F.off && m !== 'tg') {
+      try { F.toast('Открываем вход…'); await P.linkGoogle(); setTimeout(() => location.reload(), 400); }
+      catch (err) { const t = P.authError(err); if (t) F.toast(t); }
+      return;
+    }
     await F.open();
     const t = () => document.querySelector('#facc button[data-a="' + (m === 'tg' ? 'tglogin' : 'google') + '"]');
     for (let i = 0; i < 20 && !t(); i++) await new Promise(r => setTimeout(r, 150));
