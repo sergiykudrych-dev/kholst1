@@ -127,6 +127,14 @@ h1{font-size:40px;letter-spacing:-.01em}
 #p-players:not([hidden]),#p-msg:not([hidden]),#p-log:not([hidden]),#p-clr:not([hidden]),#p-news:not([hidden]),#p-fb:not([hidden]){margin:0 auto;width:100%;max-width:880px}
 .pl:hover,.cl:hover{background:rgba(255,227,238,.5)}
 }
+/* Одна колонка: всё подряд сверху вниз, без разброса */
+@media(min-width:900px){
+main{max-width:980px}
+html body .pane:not([hidden]){display:flex!important;flex-direction:column;gap:18px;column-count:auto!important;max-width:none!important;width:100%;margin:0}
+html body .pane>*{margin-bottom:0;column-span:none}
+.grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tabs{justify-content:center}
+}
 </style>
 <link rel="stylesheet" href="bg.css?v=4">
 </head>
