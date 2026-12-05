@@ -152,6 +152,10 @@ export default {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body)
     });
 
+    /* Запросы из браузера принимаем только с нашего сайта (чужие сайты получают 403). Вебхук Telegram приходит без Origin и проверяется секретом. */
+    const reqOrigin = req.headers.get('origin');
+    if (reqOrigin && url.pathname !== '/hook' && !ORIGINS.includes(reqOrigin)) return new Response('{"error":"origin"}', { status: 403, headers: { 'content-type': 'application/json' } });
+
     /* Разовая привязка Telegram к этому Worker: открыть /setup?key=<SECRET> */
     if (url.pathname === '/setup' && env.SECRET && url.searchParams.get('key') === env.SECRET) {
       const r = await api('setWebhook', { url: url.origin + '/hook', secret_token: env.SECRET, allowed_updates: ['message'] });
