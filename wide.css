@@ -86,3 +86,7 @@ html body dialog#odlg.scr[open]{width:min(1100px,calc(100vw - 80px))}
 html body dialog.scr .onone{text-align:left}
 html body dialog.scr[open]{padding:0 0 24px}
 @media (max-width:1099px){html body dialog#odlg.scr[open],html body dialog.scr[open]{width:calc(100vw - 56px)}}
+html body dialog#odlg.scr .orfoot{margin-left:auto;margin-right:auto}
+html body dialog#odlg.scr .safe,html body dialog#odlg.scr .onone{text-align:center;margin-left:auto;margin-right:auto}
+html body dialog#odlg.scr .safe{margin-left:auto!important;margin-right:auto!important}
+html body dialog#odlg.scr #olist>.onone,html body dialog#odlg.scr #olist>*:only-child{grid-column:1/-1;text-align:center;margin-left:auto;margin-right:auto}
