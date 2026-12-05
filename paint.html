@@ -272,6 +272,7 @@ function render() {
   const d = devicePixelRatio || 1;
   ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, innerWidth, innerHeight);
   ctx.setTransform(d * cam.k, 0, 0, d * cam.k, d * cam.x, d * cam.y);
+  if (window.__tkDraw) __tkDraw(ctx);
   objs.forEach(draw); if (cur) draw(cur); if (sel) drawSel(sel);
   $('#empty').classList.toggle('off', !!(objs.length || cur || txtOpen));
   $('#zv').textContent = Math.round(cam.k * 100) + '%';
@@ -305,10 +306,11 @@ const pos = e => [(e.clientX - cam.x) / cam.k, (e.clientY - cam.y) / cam.k];
 const ptrs = new Map(); let gest = null, panning = null, space = false;
 cv.addEventListener('pointerdown', e => {
   ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-  if (ptrs.size === 2) return startGesture();
+  if (ptrs.size === 2) return window.__tkLock ? null : startGesture();
   if (ptrs.size > 2) return;
-  if (e.button === 1 || (e.button === 0 && space)) { e.preventDefault(); cv.setPointerCapture(e.pointerId); commitText(); panning = { sx: e.clientX, sy: e.clientY, cx: cam.x, cy: cam.y }; return; }
+  if (!window.__tkLock && (e.button === 1 || (e.button === 0 && space))) { e.preventDefault(); cv.setPointerCapture(e.pointerId); commitText(); panning = { sx: e.clientX, sy: e.clientY, cx: cam.x, cy: cam.y }; return; }
   if (e.button > 0) return; cv.setPointerCapture(e.pointerId); const p = pos(e); commitText();
+  if (window.__tkBlock && __tkBlock(p)) return;
   if (tool === 'select') {
     const h = sel && handleAt(sel, p);
     if (h) { drag = { k: 'size', h, o: sel, bb: bbox(sel), sx: Math.sign(sel.w) || 1, sy: Math.sign(sel.h) || 1, ar: Math.abs(sel.w / sel.h) || 1 }; return; }
@@ -491,6 +493,7 @@ $('#reveal').onclick = () => {
 
 /* ---------- масштаб и перемещение ---------- */
 function zoomAt(cx, cy, f) {
+  if (window.__tkLock) return;
   const k = clampK(cam.k * f), r = k / cam.k; commitText();
   cam.x = cx - (cx - cam.x) * r; cam.y = cy - (cy - cam.y) * r; cam.k = k; render();
 }
@@ -577,6 +580,7 @@ setTool('select'); ui(); btns(); fit();
   };
 })();
 </script>
+<script src="paint-tasks.js?v=1"></script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b768ba0e7ece4c259e179c15b129aa55"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
