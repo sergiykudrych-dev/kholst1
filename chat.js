@@ -56,9 +56,17 @@ body.ch-open #view,body.ch-open .adx-game{opacity:.35;filter:saturate(.7);transi
 .ch-q button.cd{background:#4A1236;color:#fff}
 .ch-hd .ch-rep{width:auto;padding:0 12px;border-radius:99px;font:800 12px Manrope,system-ui,sans-serif;margin-left:auto;margin-right:8px}
 @media (min-width:1100px){
-body.ch-dock{padding-right:392px}
 body.ch-dock header{max-width:none!important;padding-left:max(16px,env(safe-area-inset-left))!important;padding-right:16px!important;box-sizing:border-box}
+body.ch-dock:has(#kl) #view{margin-top:34px}
+}
+@media (min-width:1100px) and (max-width:1499px){
+body.ch-dock{padding-right:392px}
 body.ch-dock #kl{left:calc((100% - 392px)/2)}
+}
+@media (min-width:1500px){
+body.ch-dock header{padding-right:392px!important}
+}
+@media (min-width:1100px){
 body.ch-dock .ch-sh,body.ch-dock .ch-sh.on,body.ch-dock .ch-sh.kb{left:auto;right:16px;top:16px;bottom:16px;height:auto;width:360px;max-width:none;margin:0;transform:none;opacity:1;visibility:visible;border-radius:26px}
 body.ch-dock .ch-dim,body.ch-dock #ch-btn,body.ch-dock .ch-x,body.ch-dock .ch-bub{display:none!important}
 body.ch-dock.ch-open #view,body.ch-dock.ch-open .adx-game{opacity:1;filter:none}
