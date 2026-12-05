@@ -243,7 +243,7 @@ document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab
 /* «Журнал» и «Очистка» — те же страницы, показанные прямо во вкладке (открываются один раз) */
 function embed(id, src) {
   const box = document.getElementById(id); if (!box || box.firstChild) return;
-  const f = document.createElement('iframe'); f.src = src + '?embed=1'; f.title = id === 'p-log' ? 'Журнал действий' : 'Очистка данных';
+  const f = document.createElement('iframe'); f.src = src + '?embed=1&v=' + encodeURIComponent(window.SITE_VERSION || Date.now()); f.title = id === 'p-log' ? 'Журнал действий' : 'Очистка данных';
   f.style.cssText = 'display:block;width:100%;height:70vh;border:0;background:transparent';
   f.onload = () => { try { const d = f.contentDocument, fit = () => { f.style.height = Math.max(300, d.documentElement.scrollHeight) + 'px'; }; fit(); new ResizeObserver(fit).observe(d.body); } catch (e) {} };
   box.appendChild(f);
