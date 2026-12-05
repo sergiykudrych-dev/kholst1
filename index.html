@@ -685,7 +685,7 @@ const paintWho = () => {
       mc.append(ic, tx);
       if (!Profile.inTg()) {
         const so = document.createElement('button'); so.type = 'button'; so.className = 'so'; so.textContent = Tr('Выйти'); let ask = false;
-        so.onclick = async () => { if (!ask) { ask = true; so.textContent = Tr('Точно?'); return; } try { await Profile.signOut(); } catch (e) {} location.reload(); };
+        so.onclick = async e => { e.stopPropagation(); so.disabled = true; try { await Profile.signOut(); } catch (err) {} location.reload(); };
         mc.append(so);
       }
     }
