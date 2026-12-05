@@ -1,0 +1,18 @@
+/* Планшет и компьютер (от 700px). Телефон не затрагивается. */
+.bnav{top:16px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:min(640px,calc(100% - 360px));max-width:none;padding:6px;gap:4px;border-radius:99px;background:rgba(255,255,255,.18);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 10px 30px -14px rgba(20,0,30,.5)}
+.bnav button{flex-direction:row;gap:8px;height:42px;border-radius:99px;color:#fff;font-size:14px}
+.bnav button.on{background:rgba(255,255,255,.22);color:#fff}
+.bnav button.on .ic{background:none}
+.bnav .ic{width:22px;height:22px}
+.bnav button svg{width:20px;height:20px}
+.bnav .bd{top:-8px;right:-14px}
+html body .ptop{position:fixed;top:16px;right:24px;z-index:32;min-height:0;display:block}
+.ptop .toprow{margin:0}
+html body main{max-width:1180px;padding:100px 40px 48px!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+html body main>*{grid-column:1/-1}
+html body main>.game{grid-column:auto}
+html body main>h1{text-align:left;font-size:clamp(44px,5vw,64px);margin-top:12px}
+html body main>.lead{text-align:left;font-size:17px;margin-bottom:8px}
+.game b{font-size:19px}
+@media (min-width:1100px){html body main{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1099px){.bnav{left:20px;transform:none;width:calc(100% - 250px);gap:0}.bnav button{font-size:13px;gap:6px}.ptop{right:20px}html body main{padding:96px 28px 40px!important}}
