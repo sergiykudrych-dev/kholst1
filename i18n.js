@@ -39,7 +39,7 @@
   if (L === 'ru') return;
 
   /* словарь грузим синхронно, пока страница ещё разбирается */
-  document.write('<script src="i18n-' + L + '.js?v=18"><\/script>');   /* версию словаря поднимаем при каждой правке переводов */
+  document.write('<script src="i18n-' + L + '.js?v=19"><\/script>');   /* версию словаря поднимаем при каждой правке переводов */
 
   const CYR = /[А-Яа-яЁё]/;
   const SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, NOSCRIPT: 1 };
