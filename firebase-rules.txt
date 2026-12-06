@@ -17,7 +17,7 @@
 (Authentication → Sign-in method → Anonymous).
 
 
-ВАРИАНТ 1 (рекомендую) — «только со входом» (обновлено 24.11.2026: защита комнат, чата, жалоб и счётчиков; добавлен блок activity — журнал действий)
+ВАРИАНТ 1 (рекомендую) — «только со входом» (обновлено 06.12.2026: время партии в history нельзя ставить из будущего; было 24.11.2026: защита комнат, чата, жалоб и счётчиков; добавлен блок activity — журнал действий)
 --------------------------------------------
 {
   "rules": {
@@ -78,7 +78,7 @@
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && auth.uid === $uid",
         "$id": {
-          ".validate": "newData.hasChildren(['game', 'res', 't']) && (newData.child('res').val() === 'win' || newData.child('res').val() === 'loss' || newData.child('res').val() === 'draw' || newData.child('res').val() === 'coop')"
+          ".validate": "newData.hasChildren(['game', 'res', 't']) && (newData.child('res').val() === 'win' || newData.child('res').val() === 'loss' || newData.child('res').val() === 'draw' || newData.child('res').val() === 'coop') && newData.child('t').isNumber() && newData.child('t').val() <= now + 60000 && newData.child('t').val() >= now - 604800000 && newData.child('game').isString() && newData.child('game').val().length <= 30 && (!newData.child('opp').exists() || (newData.child('opp').isString() && newData.child('opp').val().length <= 60))"
         }
       }
     },
@@ -292,7 +292,7 @@
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && auth.uid === $uid",
         "$id": {
-          ".validate": "newData.hasChildren(['game', 'res', 't']) && (newData.child('res').val() === 'win' || newData.child('res').val() === 'loss' || newData.child('res').val() === 'draw' || newData.child('res').val() === 'coop')"
+          ".validate": "newData.hasChildren(['game', 'res', 't']) && (newData.child('res').val() === 'win' || newData.child('res').val() === 'loss' || newData.child('res').val() === 'draw' || newData.child('res').val() === 'coop') && newData.child('t').isNumber() && newData.child('t').val() <= now + 60000 && newData.child('t').val() >= now - 604800000 && newData.child('game').isString() && newData.child('game').val().length <= 30 && (!newData.child('opp').exists() || (newData.child('opp').isString() && newData.child('opp').val().length <= 60))"
         }
       }
     },

@@ -107,9 +107,11 @@ async function calcPoints(env, uid, guest) {
   const [hist, meta] = await Promise.all([adminDb(env, 'history/' + uid), adminDb(env, 'points/' + uid)]);
   const m = meta || {}, from = Number(m.from) || 0;
   let cursor = Number(m.cursor) || 0, balance = Math.max(0, Number(m.balance) || 0), day = m.day || '', dayGot = Number(m.dayGot) || 0, pair = m.pair && typeof m.pair === 'object' ? m.pair : {}, dbl = Math.max(0, Number(m.dbl) || 0), skip = m.skip || null, lastWin = Number(m.lastWin) || 0;
-  const fresh = Object.values(hist || {}).filter(h => h && h.opp && h.t && h.opp !== uid && h.t > cursor && h.t >= from).sort((x, y) => x.t - y.t);
+  /* время записи задаёт сам игрок, поэтому ему не верим: записи «из будущего» не берём, а сутки для дневного лимита считаем по серверным часам */
+  const nowMs = Date.now();
+  const fresh = Object.values(hist || {}).filter(h => h && h.opp && typeof h.opp === 'string' && Number.isFinite(h.t) && h.opp !== uid && h.t > cursor && h.t >= from && h.t <= nowMs + 60e3).sort((x, y) => x.t - y.t);
   fresh.forEach(h => {
-    const d = dayOf(h.t);
+    const d = dayOf(nowMs);
     if (d !== day) { day = d; dayGot = 0; pair = {}; }
     cursor = h.t;
     if (guest) return;   /* гость без Telegram и почты: партии сыграны, но очки не начисляются */
