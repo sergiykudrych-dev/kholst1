@@ -23,7 +23,7 @@ window.PARTNER_BOT = 'LoveIsPhoto_bot';
 // App Check (защита базы от скриптов, которые массово создают анонимные аккаунты).
 // Как включить: Firebase → App Check → зарегистрировать веб-приложение с reCAPTCHA v3, публичный «site key» вставить сюда.
 // Пока пусто — ничего не подключается и сайт работает как раньше.
-window.APPCHECK_SITE_KEY = '';
+window.APPCHECK_SITE_KEY = '6Lc10UAuAAAAAFQf3Ze5VRa2Gr989Ko_5ARNodpK';   // публичный ключ reCAPTCHA v3 (не секретный)
 (function () {
   try {
     var k = window.APPCHECK_SITE_KEY;
