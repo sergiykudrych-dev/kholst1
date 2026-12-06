@@ -19,3 +19,21 @@ window.PUSH_URL = 'https://twosome-push.sergiykudrych2001.workers.dev/';
 window.TG_AUTH_URL = 'https://twosome-bot.sergiykudrych2001.workers.dev/auth';
 // Реклама бота-партнёра Sketch Heart (рисунок «Love is…» по фото). Пусто — реклама не показывается.
 window.PARTNER_BOT = 'LoveIsPhoto_bot';
+
+// App Check (защита базы от скриптов, которые массово создают анонимные аккаунты).
+// Как включить: Firebase → App Check → зарегистрировать веб-приложение с reCAPTCHA v3, публичный «site key» вставить сюда.
+// Пока пусто — ничего не подключается и сайт работает как раньше.
+window.APPCHECK_SITE_KEY = '';
+(function () {
+  try {
+    var k = window.APPCHECK_SITE_KEY;
+    if (!k || !window.firebase || !firebase.initializeApp) return;
+    document.write('<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"><\/script>');
+    var init = firebase.initializeApp;
+    firebase.initializeApp = function () {
+      var app = init.apply(this, arguments);
+      try { if (firebase.appCheck) firebase.appCheck(app).activate(k, true); } catch (e) {}
+      return app;
+    };
+  } catch (e) {}
+})();
