@@ -23,7 +23,7 @@ window.PARTNER_BOT = 'LoveIsPhoto_bot';
 // App Check (защита базы от скриптов, которые массово создают анонимные аккаунты).
 // Как включить: Firebase → App Check → зарегистрировать веб-приложение с reCAPTCHA v3, публичный «site key» вставить сюда.
 // Пока пусто — ничего не подключается и сайт работает как раньше.
-window.APPCHECK_SITE_KEY = '6Lc10UAuAAAAAFQf3Ze5VRa2Gr989Ko_5ARNodpK';   // публичный ключ reCAPTCHA v3 (не секретный)
+window.APPCHECK_SITE_KEY = '6LczM0AuAAAAAEB5S0mhSYFO_D5fXB6s6DKyviaM';   // публичный ключ reCAPTCHA Enterprise (не секретный)
 (function () {
   try {
     var k = window.APPCHECK_SITE_KEY;
@@ -32,7 +32,7 @@ window.APPCHECK_SITE_KEY = '6Lc10UAuAAAAAFQf3Ze5VRa2Gr989Ko_5ARNodpK';   // пу
     var init = firebase.initializeApp;
     firebase.initializeApp = function () {
       var app = init.apply(this, arguments);
-      try { if (firebase.appCheck) firebase.appCheck(app).activate(k, true); } catch (e) {}
+      try { if (firebase.appCheck) firebase.appCheck(app).activate(firebase.appCheck.ReCaptchaEnterpriseProvider ? new firebase.appCheck.ReCaptchaEnterpriseProvider(k) : k, true); } catch (e) {}
       return app;
     };
   } catch (e) {}
