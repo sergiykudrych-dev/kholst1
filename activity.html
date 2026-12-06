@@ -149,6 +149,8 @@ async function fetchDays() {
   live.push(() => ref.off('child_added', h));
 }
 function draw() {
+  /* человек мог выбрать имя уже после первых действий: подставляем известное имя в его более ранние записи «без имени» */
+  { const nm = new Map(); [...EV.values()].sort((x, y) => x.t - y.t).forEach(e => { if (e.u && e.n && e.n !== 'без имени') nm.set(e.u, e.n); }); EV.forEach(e => { if (e.n === 'без имени' && e.u && nm.has(e.u)) e.n = nm.get(e.u); }); }
   /* смена кода: по устройству (или по аккаунту, если устройство неизвестно) сравниваем коды в порядке времени */
   const chg = new Map(), lastC = new Map();
   [...EV.values()].sort((x, y) => x.t - y.t).forEach(e => { if (!e.c) return; const key = e.d || e.u; const p = lastC.get(key); if (p && p !== e.c) chg.set(e.k, p); lastC.set(key, e.c); });
