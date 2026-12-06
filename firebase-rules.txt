@@ -27,7 +27,7 @@
         ".read": "auth != null",
         ".write": "auth != null && auth.uid === $uid",
         "name": {
-          ".validate": "newData.isString() && newData.val().length <= 40 && ((!newData.val().matches(/^.*[Tt][Ww][Oo][Ss][Oo][Mm][Ee].*$/) && !newData.val().matches(/^ *([Aa][Dd][Mm][Ii][Nn]|[Aa][Дд][Мм][Ии][Нн]|[Ss][Uu][Pp][Pp][Oo][Rr][Tt]) *$/)) || (auth.token.email === 'ВАША_ПОЧТА@gmail.com' && auth.token.email_verified === true))"
+          ".validate": "newData.isString() && newData.val().length <= 40 && ((!newData.val().matches(/^.*[Tt][Ww][Oo][Ss][Oo][Mm][Ee].*$/) && !newData.val().matches(/^.*([Aa][Dd][Mm][Ii][Nn]|[Аа][Дд][Мм][Ии][Нн]|[Аа][Дд][Мм][Іі][Нн]|[Ss][Uu][Pp][Pp][Oo][Rr][Tt]|[Пп][Оо][Дд][Дд][Ее][Рр][Жж][Кк]|[Пп][Іі][Дд][Тт][Рр][Ии][Мм][Кк]|[Mm][Oo][Dd][Ee][Rr][Aa][Tt][Oo][Rr]|[Мм][Оо][Дд][Ее][Рр][Аа][Тт][Оо][Рр]).*$/)) || (auth.token.email === 'ВАША_ПОЧТА@gmail.com' && auth.token.email_verified === true))"
         },
         "avatar": {
           ".validate": "newData.isString() && newData.val().length <= 16"
@@ -48,7 +48,7 @@
         "$fid": {
           ".write": "auth != null && (auth.uid === $uid || (auth.uid === $fid && (!newData.exists() || (newData.child('status').val() === 'in' && (!data.exists() || data.child('status').val() === 'in')) || (newData.child('status').val() === 'ok' && data.child('status').val() === 'out'))))",
           "name": {
-            ".validate": "newData.isString() && newData.val().length <= 40 && ((!newData.val().matches(/^.*[Tt][Ww][Oo][Ss][Oo][Mm][Ee].*$/) && !newData.val().matches(/^ *([Aa][Dd][Mm][Ii][Nn]|[Aa][Дд][Мм][Ии][Нн]|[Ss][Uu][Pp][Pp][Oo][Rr][Tt]) *$/)) || (auth.token.email === 'ВАША_ПОЧТА@gmail.com' && auth.token.email_verified === true))"
+            ".validate": "newData.isString() && newData.val().length <= 40 && ((!newData.val().matches(/^.*[Tt][Ww][Oo][Ss][Oo][Mm][Ee].*$/) && !newData.val().matches(/^.*([Aa][Dd][Mm][Ii][Nn]|[Аа][Дд][Мм][Ии][Нн]|[Аа][Дд][Мм][Іі][Нн]|[Ss][Uu][Pp][Pp][Oo][Rr][Tt]|[Пп][Оо][Дд][Дд][Ее][Рр][Жж][Кк]|[Пп][Іі][Дд][Тт][Рр][Ии][Мм][Кк]|[Mm][Oo][Dd][Ee][Rr][Aa][Tt][Oo][Rr]|[Мм][Оо][Дд][Ее][Рр][Аа][Тт][Оо][Рр]).*$/)) || (auth.token.email === 'ВАША_ПОЧТА@gmail.com' && auth.token.email_verified === true))"
           },
           "avatar": {
             ".validate": "newData.isString() && newData.val().length <= 16"
@@ -190,7 +190,7 @@
           ".write": "auth != null && (newData.exists() ? newData.child('h').val() === (data.exists() ? data.child('h').val() : auth.uid) && (!data.child('j').exists() || newData.child('j').val() === data.child('j').val()) : (data.child('h').val() === auth.uid || data.child('j').exists()))",
           ".validate": "$k.matches(/^[a-z0-9]{6,20}$/) && newData.child('g').isString() && newData.child('g').val().length <= 20 && newData.child('t').isNumber()",
           "n": {
-            ".validate": "newData.isString() && newData.val().length <= 40 && ((!newData.val().matches(/^.*[Tt][Ww][Oo][Ss][Oo][Mm][Ee].*$/) && !newData.val().matches(/^ *([Aa][Dd][Mm][Ii][Nn]|[Aa][Дд][Мм][Ии][Нн]|[Ss][Uu][Pp][Pp][Oo][Rr][Tt]) *$/)) || (auth.token.email === 'ВАША_ПОЧТА@gmail.com' && auth.token.email_verified === true))"
+            ".validate": "newData.isString() && newData.val().length <= 40 && ((!newData.val().matches(/^.*[Tt][Ww][Oo][Ss][Oo][Mm][Ee].*$/) && !newData.val().matches(/^.*([Aa][Dd][Mm][Ii][Nn]|[Аа][Дд][Мм][Ии][Нн]|[Аа][Дд][Мм][Іі][Нн]|[Ss][Uu][Pp][Pp][Oo][Rr][Tt]|[Пп][Оо][Дд][Дд][Ее][Рр][Жж][Кк]|[Пп][Іі][Дд][Тт][Рр][Ии][Мм][Кк]|[Mm][Oo][Dd][Ee][Rr][Aa][Tt][Oo][Rr]|[Мм][Оо][Дд][Ее][Рр][Аа][Тт][Оо][Рр]).*$/)) || (auth.token.email === 'ВАША_ПОЧТА@gmail.com' && auth.token.email_verified === true))"
           },
           "a": {
             ".validate": "newData.isString() && newData.val().length <= 16"
@@ -214,7 +214,7 @@
           "$p": {
             ".validate": "$p === 'p1' || $p === 'p2'",
             "name": {
-              ".validate": "newData.isString() && newData.val().length <= 40 && ((!newData.val().matches(/^.*[Tt][Ww][Oo][Ss][Oo][Mm][Ee].*$/) && !newData.val().matches(/^ *([Aa][Dd][Mm][Ii][Nn]|[Aa][Дд][Мм][Ии][Нн]|[Ss][Uu][Pp][Pp][Oo][Rr][Tt]) *$/)) || (auth.token.email === 'ВАША_ПОЧТА@gmail.com' && auth.token.email_verified === true))"
+              ".validate": "newData.isString() && newData.val().length <= 40 && ((!newData.val().matches(/^.*[Tt][Ww][Oo][Ss][Oo][Mm][Ee].*$/) && !newData.val().matches(/^.*([Aa][Dd][Mm][Ii][Nn]|[Аа][Дд][Мм][Ии][Нн]|[Аа][Дд][Мм][Іі][Нн]|[Ss][Uu][Pp][Pp][Oo][Rr][Tt]|[Пп][Оо][Дд][Дд][Ее][Рр][Жж][Кк]|[Пп][Іі][Дд][Тт][Рр][Ии][Мм][Кк]|[Mm][Oo][Dd][Ee][Rr][Aa][Tt][Oo][Rr]|[Мм][Оо][Дд][Ее][Рр][Аа][Тт][Оо][Рр]).*$/)) || (auth.token.email === 'ВАША_ПОЧТА@gmail.com' && auth.token.email_verified === true))"
             },
             "avatar": {
               ".validate": "newData.isString() && newData.val().length <= 16"
