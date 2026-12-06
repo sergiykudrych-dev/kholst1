@@ -27,13 +27,15 @@
     const s = norm(ls.get('kh_lang')); if (s) return s;
     const t = tgLang(); if (t) return t;
     const list = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']).map(norm);
-    return list.find(Boolean) || 'en';
+    return list.find(Boolean) || 'ru';   /* язык не из списка (болгарский, азербайджанский, румынский…): русский понятнее большинству */
   }
   const L = detect();
   window.LANG = L;
   document.documentElement.lang = L;
   window.setLang = l => { l = norm(l) || 'ru'; ls.set('kh_lang', l); try { const u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); history.replaceState(null, '', u.pathname + u.search + u.hash); } } catch (e) {} location.reload(); };
   window.T = s => s;
+  /* английская версия политики конфиденциальности */
+  if (L === 'en') document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('a[href="privacy.html"]').forEach(x => x.setAttribute('href', 'privacy-en.html')));
   if (L === 'ru') return;
 
   /* словарь грузим синхронно, пока страница ещё разбирается */

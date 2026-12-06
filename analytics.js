@@ -119,7 +119,7 @@
 #kh-consent button.y{background:#C2185B;color:#fff}`;
     document.head.appendChild(css);
     const d = document.createElement('div'); d.id = 'kh-consent';
-    d.innerHTML = `<div class="kc" role="dialog" aria-label="Согласие на статистику"><p>Мы считаем анонимную статистику посещений (Google Analytics), чтобы улучшать игры. Имена, почты и коды комнат в Google не передаются. Отдельно владелец сайта ведёт закрытый журнал действий (ник, время, что сделано) — он ведётся всегда, см. <a href="privacy.html">политику</a>.</p><div class="kb"><button type="button" data-v="denied">Отказаться</button><button type="button" class="y" data-v="granted">Принять</button></div></div>`;
+    d.innerHTML = `<div class="kc" role="dialog" aria-label="Согласие на статистику"><p>Мы считаем анонимную статистику посещений (Google Analytics), чтобы улучшать игры. Имена, почты и коды комнат в Google не передаются. Отдельно владелец сайта ведёт закрытый журнал действий (ник, время, что сделано) — он ведётся всегда, см. <a href="${window.LANG === 'en' ? 'privacy-en.html' : 'privacy.html'}">политику</a>.</p><div class="kb"><button type="button" data-v="denied">Отказаться</button><button type="button" class="y" data-v="granted">Принять</button></div></div>`;
     d.onclick = e => { const b = e.target.closest('button'); if (b) T.set(b.dataset.v); };
     document.body.appendChild(d);
   }
@@ -135,7 +135,7 @@
     setTimeout(() => { if (!GAMES.includes(pageName())) act('page_view'); }, 1500);
     if (status() !== 'denied') setTimeout(() => own('page_view'), 1600);   /* просмотр страницы и «новый человек» считаем и без согласия на GA */   /* заход на страницу — в журнал владельца всегда (ник к этому моменту уже известен) */
     if (!ID) return;
-    if (status() === 'granted') load(); else if (status() === null && pageName() !== 'privacy' && !euZone()) {   /* в ЕС/Великобритании/Швейцарии согласие спрашивает Google (окно AdSense), второе окно не показываем */
+    if (status() === 'granted') load(); else if (status() === null && !/^privacy/.test(pageName()) && !euZone()) {   /* в ЕС/Великобритании/Швейцарии согласие спрашивает Google (окно AdSense), второе окно не показываем */
       const show = () => { if (document.querySelector('.pf-ov')) return setTimeout(show, 700); banner(); };   /* не поверх окна «Как вас зовут?» */
       setTimeout(show, 900);
     }
