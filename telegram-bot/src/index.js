@@ -147,7 +147,46 @@ const GAP = { invite: 20e3, friend: 864e5, accepted: 864e5 }, PER_HOUR = 20;
 
 const WELCOME = 'Привет! Здесь игры для двоих онлайн 💗\nПравда или действие, Морской бой, Холст, Тест на совпадение и другие.\nНажмите «Играть» и отправьте код партнёру.';
 
+
+/* ===== Уборка по расписанию (Cron Trigger) =====
+   Удаляет «пустых» игроков: запись users/<uid> только с кодом друга (без имени), нет друзей и очков, не заходили 14 дней, вместе с их кодом.
+   Для тех, о ком ничего не известно, сначала ставит метку cleanup/seen/<uid>, удаляет только при следующем проходе спустя 14 дней.
+   Также убирает просроченные коды входа через Telegram (tglogin). Пока переменная CLEANUP не равна «on», ничего не удаляет (только считает): итог в cleanup/last. */
+async function cleanupUsers(env, dry) {
+  const t = await adminToken(env), now = Date.now(), MAXAGE = 14 * 864e5, CAP = 300;
+  const get = async (p, qs = '') => { const r = await fetch(`${DB}/${p}.json?access_token=${encodeURIComponent(t)}${qs}`); if (!r.ok) throw new Error('db ' + r.status + ' ' + p); return r.json(); };
+  const [users, friends, points, players, codes, cs, tgl] = await Promise.all([get('users'), get('friends', '&shallow=true'), get('points', '&shallow=true'), get('players'), get('codes'), get('cleanup/seen'), get('tglogin')]);
+  const U = users || {}, F = friends || {}, Pn = points || {}, PL = players || {}, C = codes || {}, S = cs || {};
+  const upd = {}; let del = 0, stamp = 0, keep = 0;
+  for (const u of Object.keys(U)) {
+    const r = U[u];
+    if (!r || typeof r !== 'object' || Object.keys(r).some(k => k !== 'code') || typeof r.code !== 'string') { if (S[u]) upd['cleanup/seen/' + u] = null; continue; }
+    if (F[u] || Pn[u] || u.startsWith('tg_')) { keep++; continue; }
+    const seen = PL[u] && Number(PL[u].seen) || 0;
+    if (seen && now - seen < MAXAGE) { keep++; continue; }
+    if (!seen) {
+      const st = Number(S[u]) || 0;
+      if (!st) { if (stamp < CAP) { upd['cleanup/seen/' + u] = now; stamp++; } continue; }
+      if (now - st < MAXAGE) { keep++; continue; }
+    }
+    if (del >= CAP) continue;
+    upd['users/' + u] = null; if (C[r.code] === u) upd['codes/' + r.code] = null; upd['cleanup/seen/' + u] = null; del++;
+  }
+  let tg = 0;
+  for (const k of Object.keys(tgl || {})) { const v = tgl[k]; if (!v || !Number(v.t) || now - Number(v.t) > 3600e3) { upd['tglogin/' + k] = null; tg++; } }
+  if (!dry && Object.keys(upd).length) {
+    const r = await fetch(`${DB}/.json?access_token=${encodeURIComponent(t)}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(upd) });
+    if (!r.ok) throw new Error('cleanup patch ' + r.status);
+  }
+  const sum = { t: now, dry: !!dry, users: Object.keys(U).length, delete: del, stamp: stamp, keep: keep, tglogin: tg };
+  await adminDb(env, 'cleanup/last', 'PUT', sum);
+  return sum;
+}
+
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(cleanupUsers(env, env.CLEANUP !== 'on').catch(e => console.log('cleanup failed', String(e && e.message || e))));
+  },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const api = (method, body) => fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/${method}`, {
@@ -336,7 +375,7 @@ export default {
       } catch (e) {}
       try {
         if (url.pathname === '/points') {
-          if (ctx && !seenCC.get('k:' + uid)) { seenCC.set('k:' + uid, 1); ctx.waitUntil(ensureFriendCode(env, uid).catch(() => seenCC.delete('k:' + uid))); }
+          if (ctx && !seenCC.get('k:' + uid)) { seenCC.set('k:' + uid, 1); ctx.waitUntil(adminDb(env, 'users/' + uid + '/name').then(n => n ? ensureFriendCode(env, uid) : seenCC.delete('k:' + uid)).catch(() => seenCC.delete('k:' + uid))); }   /* код — только тем, кто назвал себя; остальным он создаётся при открытии «Друзья» */
           return out(200, pub(await calcPoints(env, uid, guest)));
         }
         if (url.pathname === '/double') {   /* ×2 за рекламу: +1 очко за каждую победу, один раз */

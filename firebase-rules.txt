@@ -17,7 +17,7 @@
 (Authentication → Sign-in method → Anonymous).
 
 
-ВАРИАНТ 1 (рекомендую) — «только со входом» (обновлено 06.12.2026: время партии в history нельзя ставить из будущего; было 24.11.2026: защита комнат, чата, жалоб и счётчиков; добавлен блок activity — журнал действий)
+ВАРИАНТ 1 (рекомендую) — «только со входом» (обновлено 06.12.2026: узел presence убран (им никто не пользовался, а он показывал uid онлайн-игроков); время партии в history нельзя ставить из будущего; было 24.11.2026: защита комнат, чата, жалоб и счётчиков; добавлен блок activity — журнал действий)
 --------------------------------------------
 {
   "rules": {
@@ -80,16 +80,6 @@
         "$id": {
           ".validate": "newData.hasChildren(['game', 'res', 't']) && (newData.child('res').val() === 'win' || newData.child('res').val() === 'loss' || newData.child('res').val() === 'draw' || newData.child('res').val() === 'coop') && newData.child('t').isNumber() && newData.child('t').val() <= now + 60000 && newData.child('t').val() >= now - 604800000 && newData.child('game').isString() && newData.child('game').val().length <= 30 && (!newData.child('opp').exists() || (newData.child('opp').isString() && newData.child('opp').val().length <= 60))"
         }
-      }
-    },
-    "presence": {
-      ".write": "auth != null && auth.token.email === 'ВАША_ПОЧТА@gmail.com' && auth.token.email_verified === true",
-      ".read": "auth != null",
-      "$uid": {
-        ".write": "auth != null && auth.uid === $uid",
-        ".validate": "newData.hasChildren(['t'])",
-        "t": { ".validate": "newData.isNumber() && newData.val() === now" },
-        "$other": { ".validate": false }
       }
     },
     "feedback": {
@@ -294,16 +284,6 @@
         "$id": {
           ".validate": "newData.hasChildren(['game', 'res', 't']) && (newData.child('res').val() === 'win' || newData.child('res').val() === 'loss' || newData.child('res').val() === 'draw' || newData.child('res').val() === 'coop') && newData.child('t').isNumber() && newData.child('t').val() <= now + 60000 && newData.child('t').val() >= now - 604800000 && newData.child('game').isString() && newData.child('game').val().length <= 30 && (!newData.child('opp').exists() || (newData.child('opp').isString() && newData.child('opp').val().length <= 60))"
         }
-      }
-    },
-    "presence": {
-      ".write": "auth != null && auth.token.email === 'ВАША_ПОЧТА@gmail.com' && auth.token.email_verified === true",
-      ".read": "auth != null",
-      "$uid": {
-        ".write": "auth != null && auth.uid === $uid",
-        ".validate": "newData.hasChildren(['t'])",
-        "t": { ".validate": "newData.isNumber() && newData.val() === now" },
-        "$other": { ".validate": false }
       }
     },
     "feedback": {

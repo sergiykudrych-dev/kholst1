@@ -53,7 +53,9 @@
   };
   const say = m => { const e = $('#fmsg'); if (e) e.textContent = m || ''; };
 
-  async function ensureCode() {
+  let codeP = null;   /* код создаём один раз: сразу только тем, кто уже назвал себя, остальным — когда откроют «Друзья» */
+  const ensureCode = () => codeP || (codeP = makeCode().catch(e => { codeP = null; throw e; }));
+  async function makeCode() {
     const u = (await db.ref('users/' + me).once('value')).val() || {};
     if (u.code) { myCode = u.code; try { localStorage.setItem('kh_fcode', myCode); } catch (e) {} return; }
     for (let i = 0; i < 8; i++) {
@@ -339,6 +341,7 @@
       if (!dlg.open) dlg.showModal();
     }
     await ready;
+    if (!F.off) { try { await ensureCode(); } catch (e) { F.off = true; } }
     if (F.off) { try { if (dlg && dlg.open) dlg.close(); } catch (e) {} return F.toast('Друзья пока недоступны: включите анонимный вход и обновите правила базы'); }
     dialog(); render(); say(''); if (!dlg.open) dlg.showModal(); try { P.tgAskWrite(); } catch (e) {} try { document.activeElement.blur(); } catch (e) {}
   };
@@ -347,7 +350,7 @@
     if (ready) return ready;
     ready = P.init().then(uid => {
       if (!uid) throw new Error('noauth');
-      db = firebase.database(); me = uid; return ensureCode();
+      db = firebase.database(); me = uid; return P.has() ? ensureCode() : null;
     }).then(() => {
       listen(); tgResume();
       const m = location.hash.match(/add=([A-Za-z0-9]{4,10})/);
