@@ -104,7 +104,7 @@
       ov.innerHTML = `<div class="pf-card" role="dialog" aria-modal="true"><h2>Как вас зовут?</h2><p>Так вас увидит второй игрок</p>
 <input class="pf-in" maxlength="20" placeholder="Ваше имя" autocomplete="off" value="${esc(P.name())}" aria-label="Ваше имя">
 <div class="pf-av">${AV.map(a => `<button type="button" data-a="${a}" class="${a === av ? 'on' : ''}" aria-label="${a}">${a}</button>`).join('')}</div>
-<button class="pf-ok" type="button">Готово</button><button class="pf-skip" type="button">Пропустить</button></div>`;
+<button class="pf-ok" type="button">Готово</button></div>`;
       document.body.appendChild(ov);
       const inp = ov.querySelector('.pf-in'), ok = ov.querySelector('.pf-ok');
       const hint = ov.querySelector('.pf-card p'), hint0 = hint.textContent;
@@ -117,7 +117,7 @@
       const close = v => { ov.remove(); res(v); };
       ok.onclick = () => { if (!clean(inp.value)) return; P.save(inp.value, av); close(true); };
       inp.onkeydown = e => { if (e.key === 'Enter') ok.click(); };
-      ov.querySelector('.pf-skip').onclick = () => { store.set('kh_skip', '1'); close(false); };
+      setTimeout(() => { try { inp.focus(); } catch (e) {} }, 50);
     });
   };
 
@@ -237,7 +237,7 @@
       P.pubReady = db.ref('rooms/' + room + '/pub').once('value').then(s => { P.pub = s.val() || null; openSync(P.names && { p1: P.names[1], p2: P.names[2] }); return P.pub; }).catch(() => null);
       return P.publish();
     });
-    P.ready.then(() => { if (!P.has() && !P.skipped()) P.ask().then(ok => ok && P.publish()); });
+    P.ready.then(() => { if (!P.has()) P.ask().then(ok => ok && P.publish()); });
     if (chip) { chip.style.cursor = 'pointer'; chip.onclick = () => P.ask().then(ok => ok && P.publish()); }
     P.notify();
     return P.ready;
