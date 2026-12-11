@@ -4,6 +4,8 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 new MutationObserver(() => document.documentElement.classList.toggle('dlg-lock', !!document.querySelector('dialog[open]')))
   .observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'], childList: true });
 const $ = s => document.querySelector(s), dlg = $('#dlg'), link = $('#link');
+/* модули (новости, друзья, push…) подгружаются boot.js по нажатию; onMod запускает код, когда модуль появился */
+const onMod = (n, fn) => { if (window.__khHas && __khHas(n)) fn(); else addEventListener('kh-mod-' + n, fn, { once: true }); };
 let roomPage = '', roomCode = '';
 const paintFriends = () => {
   const box = $('#rfr'); if (!box) return;
@@ -124,7 +126,8 @@ $('#td').onclick = () => open('truth.html');
     const on = b.dataset.l === cur; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
     b.onclick = () => { if (b.dataset.l !== cur && window.setLang) setLang(b.dataset.l); else closeMenu(true); };
   });
-  /* Что нового */
+  /* Что нового: файл news.js грузится, когда нажали на «Уведомления» */
+  onMod('news', () => {
   const nbtn = $('#news'), nb = $('#newsn'), ndlg = $('#ndlg'), nlist = $('#nlist');
   const LSK = 'kh_news_seen', lang = ['ru', 'uk', 'en'].includes(cur) ? cur : 'ru';
   const base = (Array.isArray(window.NEWS) ? window.NEWS : []).filter(n => n && n.id && (n[lang] || n.ru));
@@ -173,6 +176,7 @@ $('#td').onclick = () => open('truth.html');
       list = extra.concat(base).sort((a, b) => b.id - a.id); paintBadge(); if (unread()) nbtn.classList.add('ring');
     }).catch(() => {});
   })();
+  });
 })();
 /* Бот-партнёр Sketch Heart: ссылка с меткой, внутри Telegram открываем через Telegram */
 (function () {
@@ -240,10 +244,8 @@ $('#gx').onclick = () => { try { localStorage.setItem('kh_gban', String(Date.now
 $('#gban').onclick = e => { const b = e.target.closest('button[data-m]'); if (b) Friends.signin(b.dataset.m); };
 /* имя спрашиваем при первом действии (игра, друзья, чип профиля), а не при заходе на главную */
 $('#fr').onclick = () => Friends.open();
-const late = window.__khLate || Promise.resolve();   /* второстепенные скрипты докачиваются после основных */
-$('#st').onclick = () => late.then(() => Stats.open());
-Friends.init();
-Friends.onList = () => { if (dlg.open) paintFriends(); };
+$('#st').onclick = () => Stats.open();   /* stats.js подгружается при открытии меню «Ещё» */
+onMod('friends', () => { Friends.init(); Friends.onList = () => { if (dlg.open) paintFriends(); }; });
 $('#rfr').onclick = e => {
   const bb = e.target.closest('button[data-bot]');
   if (bb) { if (window.Track) Track.event('bot_game', { game: roomPage.replace(/\.html$/, '') }); location.href = BOTS[roomPage]; return; }
@@ -253,13 +255,13 @@ $('#rfr').onclick = e => {
     () => markPub().then(() => { created(roomPage); location.href = new URL(roomPage + '#room=' + roomCode + '&host=1', location.href).href; setTimeout(Busy.hide, 8000); }),
     () => { Busy.hide(); b.disabled = false; Friends.toast('Не удалось отправить, попробуйте ссылкой'); });
 };
-late.then(() => {
+onMod('push', () => {
   Push.installButton($('#inst'));
   Push.bellButton($('#bell'));
   setTimeout(() => { if (window.firebase && firebase.apps.length) Push.refresh(); }, 3000);
 });
 
-$('#sharesite').onclick = e => { const el = e.currentTarget; late.then(() => Fx.shareSite(el)); };
+$('#sharesite').onclick = e => Fx.shareSite(e.currentTarget);
 try { if (localStorage.getItem('kh_owner') === '1') Ver.mount($('#ver')); } catch (e) {}
 $('#x').onclick = () => dlg.close();
 dlg.onclick = e => { const r = dlg.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close(); };
