@@ -28,6 +28,7 @@
       const f = OWN[name], keys = f && f(params || {}); if (!keys) return;
       try { if (localStorage.getItem('kh_me') === '1' || localStorage.getItem('kh_owner') === '1') return; } catch (e) {}   /* свои заходы и игры владельца не считаем нигде */
       if (/^promo_/.test(name)) { try { if (localStorage.getItem('kh_me') === '1' || localStorage.getItem('kh_owner') === '1') return; } catch (e) {} }   /* свои нажатия на рекламу не считаем */
+      if (!window.Profile && window.__khBoot) await window.__khBoot;   /* главная грузит Firebase позже: ждём */
       if (!(window.Profile && window.firebase && firebase.database && Profile.init)) return;
       const uid = await Profile.init(); if (!uid) return;
       const db = firebase.database(), inc = firebase.database.ServerValue.increment(1), day = new Date().toISOString().slice(0, 10);
@@ -59,6 +60,7 @@
       const key = name + '|' + g + '|' + x, now = Date.now();
       if (key === actLast && now - actAt < 2000) return;   /* не дублируем одно и то же подряд */
       actLast = key; actAt = now;
+      if (!window.Profile && window.__khBoot) await window.__khBoot;   /* главная грузит Firebase позже: ждём */
       if (!(window.Profile && window.firebase && firebase.database && Profile.init)) return;
       const uid = await Profile.init(); if (!uid) return;
       let n = ''; try { n = String((Profile.name && Profile.name()) || ''); } catch (e) {}
@@ -204,6 +206,7 @@
     let ss = null; try { ss = sessionStorage.getItem('kh_vis'); } catch (e) {}
     if (ss) return;                                   /* одно посещение на сессию, не каждая страница */
     try { sessionStorage.setItem('kh_vis', '1'); } catch (e) {}
+    if (!window.Profile && window.__khBoot) await window.__khBoot;
     if (!(window.Profile && Profile.init && window.firebase)) return;
     const uid = await Profile.init(); if (!uid) return;
     const db = firebase.database(), inc = firebase.database.ServerValue.increment(1), day = new Date().toISOString().slice(0, 10);
