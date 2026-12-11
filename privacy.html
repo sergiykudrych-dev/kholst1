@@ -71,6 +71,10 @@ button.y{background:var(--rose);color:#fff}
 <b id="st">Статистика: —</b>
 <div class="row"><button type="button" data-v="denied">Отказаться</button><button type="button" class="y" data-v="granted">Принять</button></div>
 </div>
+<h2>Журнал действий и счётчик заходов (ведутся всегда)</h2>
+<p>Независимо от выбора про Google Analytics, владелец сайта ведёт закрытый журнал действий в нашей базе Firebase: имя (ник), время, что сделано (открыл игру, создал комнату, отправил приглашение), игра, откуда зашли (Telegram или браузер), код друга и случайный идентификатор устройства. Для сообщений в чате сохраняется их текст (до 140 знаков). Журнал виден только владельцу сайта и не передаётся третьим лицам; владелец может удалять старые записи.</p>
+<p>Кроме того, при заходе сайт отправляет на наш сервер один обезличенный сигнал: день и источник (например, «Telegram» или «Instagram»). Без cookie, без аккаунта и без адреса.</p>
+
 <h2>Защита от злоупотреблений</h2>
 <p>Чтобы отличать людей от скриптов, которые массово создают аккаунты, мы используем Google reCAPTCHA v3 (через Firebase App Check). Она работает в фоне: ничего вводить и нажимать не нужно. При этом Google может получать данные о вашем браузере и устройстве и использовать файлы cookie; это регулируют <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Политика конфиденциальности</a> и <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Условия использования</a> Google.</p>
 
@@ -81,11 +85,11 @@ button.y{background:var(--rose);color:#fff}
 </ul>
 <h2>Связаться с нами</h2>
 <p>Вопросы о данных, просьба удалить ваши данные или любые пожелания: <a href="mailto:twosome.games.help@gmail.com">twosome.games.help@gmail.com</a></p>
-<p style="opacity:.7;font-size:13px">Обновлено: 6 декабря 2026</p>
+<p style="opacity:.7;font-size:13px">Обновлено: 12 декабря 2026</p>
 
 </main>
 <script src="firebase-config.js"></script>
-<script src="analytics.js?v=23"></script>
+<script src="analytics.js?v=25"></script>
 <script>
 const st = document.getElementById('st');
 const paint = () => {

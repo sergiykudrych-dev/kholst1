@@ -104,6 +104,7 @@ async function ensureFriendCode(env, uid) {
   return null;
 }
 let firstCache = null;
+const visitRL = new Map();
 async function calcPoints(env, uid, guest) {
   const [hist, meta] = await Promise.all([adminDb(env, 'history/' + uid), adminDb(env, 'points/' + uid)]);
   const m = meta || {}, from = Number(m.from) || 0;
@@ -202,6 +203,26 @@ export default {
     if (url.pathname === '/setup' && env.SECRET && url.searchParams.get('key') === env.SECRET) {
       const r = await api('setWebhook', { url: url.origin + '/hook', secret_token: env.SECRET, allowed_updates: ['message'] });
       return new Response(await r.text());
+    }
+
+    /* Лёгкий счётчик заходов без Firebase и без входа: одна короткая отправка на сессию, чтобы видеть и тех, кто только посмотрел.
+       Пишет в те же счётчики дня, что и обычный подсчёт (stats/daily/<день>: v_all, v_<источник>, p_all). Ни адреса, ни аккаунта, ни cookie. */
+    if (url.pathname === '/visit') {
+      const origin = req.headers.get('origin') || '';
+      const cors = { 'access-control-allow-origin': ORIGINS.includes(origin) ? origin : ORIGINS[0], 'access-control-allow-headers': 'content-type', 'vary': 'origin' };
+      if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+      if (req.method !== 'POST') return new Response('{"error":"off"}', { status: 404, headers: cors });
+      const ua = req.headers.get('user-agent') || '';
+      if (/bot|crawl|spider|slurp|adsbot|mediapartners|apis-google|google-inspectiontool|google-read-aloud|storebot|lighthouse|pagespeed|headlesschrome|phantomjs|python-requests|curl\//i.test(ua)) return new Response('{"ok":true}', { status: 200, headers: cors });
+      /* не больше 20 отправок в минуту с одного адреса (в памяти воркера) */
+      const ip = req.headers.get('cf-connecting-ip') || '', nowT = Date.now(), rl = visitRL.get(ip);
+      if (rl && nowT - rl.t < 60e3) { if (++rl.n > 20) return new Response('{"error":"rate"}', { status: 429, headers: cors }); } else { if (visitRL.size > 2000) visitRL.clear(); visitRL.set(ip, { t: nowT, n: 1 }); }
+      let b = {}; try { b = await req.json(); } catch (e) {}
+      const s = String((b && b.s) || 'direct').toLowerCase();
+      if (!/^[a-z0-9_-]{1,38}$/.test(s)) return new Response('{"error":"src"}', { status: 400, headers: cors });
+      const inc = { '.sv': { increment: 1 } }, patch = { v_all: inc }; patch['v_' + s] = inc; if (b && b.p) patch.p_all = inc;
+      try { await adminDb(env, 'stats/daily/' + new Date().toISOString().slice(0, 10), 'PATCH', patch); } catch (e) { return new Response('{"error":"db"}', { status: 503, headers: cors }); }
+      return new Response('{"ok":true}', { status: 200, headers: cors });
     }
 
     /* Вход через Telegram: сайт присылает initData, получает токен Firebase (uid = tg_<id>). */

@@ -71,6 +71,10 @@ button.y{background:var(--rose);color:#fff}
 <b id="st">Statistics: —</b>
 <div class="row"><button type="button" data-v="denied">Decline</button><button type="button" class="y" data-v="granted">Accept</button></div>
 </div>
+<h2>Action log and visit counter (always on)</h2>
+<p>Regardless of your choice about Google Analytics, the site owner keeps a private action log in our Firebase database: your name (nickname), time, what was done (opened a game, created a room, sent an invitation), the game, where you came from (Telegram or a browser), your friend code and a random device identifier. For chat messages, their text is saved (up to 140 characters). The log is visible only to the site owner and is not shared with third parties; the owner can delete old entries.</p>
+<p>In addition, when you visit, the site sends our server one anonymous signal: the day and the source (for example, "Telegram" or "Instagram"). No cookies, no account and no address.</p>
+
 <h2>Abuse protection</h2>
 <p>To tell people apart from scripts that create accounts in bulk, we use Google reCAPTCHA v3 (through Firebase App Check). It works in the background: there is nothing to type or click. Google may receive data about your browser and device and use cookies; this is governed by the Google <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Terms of Service</a>.</p>
 
@@ -81,11 +85,11 @@ button.y{background:var(--rose);color:#fff}
 </ul>
 <h2>Contact us</h2>
 <p>Questions about data, requests to delete your data, or any suggestions: <a href="mailto:twosome.games.help@gmail.com">twosome.games.help@gmail.com</a></p>
-<p style="opacity:.7;font-size:13px">Updated: 6 December 2026</p>
+<p style="opacity:.7;font-size:13px">Updated: 12 December 2026</p>
 
 </main>
 <script src="firebase-config.js"></script>
-<script src="analytics.js?v=23"></script>
+<script src="analytics.js?v=25"></script>
 <script>
 const st = document.getElementById('st');
 const paint = () => {

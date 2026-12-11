@@ -119,7 +119,7 @@
 #kh-consent button.y{background:#C2185B;color:#fff}`;
     document.head.appendChild(css);
     const d = document.createElement('div'); d.id = 'kh-consent';
-    d.innerHTML = `<div class="kc" role="dialog" aria-label="Согласие на статистику"><p>Мы считаем анонимную статистику посещений (Google Analytics), чтобы улучшать игры. Имена, почты и коды комнат в Google не передаются. Отдельно владелец сайта ведёт закрытый журнал действий (ник, время, что сделано) — он ведётся всегда, см. <a href="${window.LANG === 'en' ? 'privacy-en.html' : 'privacy.html'}">политику</a>.</p><div class="kb"><button type="button" data-v="denied">Отказаться</button><button type="button" class="y" data-v="granted">Принять</button></div></div>`;
+    d.innerHTML = `<div class="kc" role="dialog" aria-label="Согласие на статистику"><p>Мы используем Google Analytics для анонимной статистики. Подробнее — в <a href="${window.LANG === 'en' ? 'privacy-en.html' : 'privacy.html'}">политике конфиденциальности</a>.</p><div class="kb"><button type="button" data-v="denied">Отказаться</button><button type="button" class="y" data-v="granted">Принять</button></div></div>`;
     d.onclick = e => { const b = e.target.closest('button'); if (b) T.set(b.dataset.v); };
     document.body.appendChild(d);
   }
@@ -200,6 +200,7 @@
       if (m === '1') localStorage.setItem('kh_me', '1'); else if (m === '0') localStorage.removeItem('kh_me');
       if (localStorage.getItem('kh_me') === '1' || localStorage.getItem('kh_owner') === '1') return;
     } catch (e) {}
+    try { if (window.__khVisit) await window.__khVisit; } catch (e) {}   /* лёгкий счётчик (visit.js) уже мог посчитать заход */
     let ss = null; try { ss = sessionStorage.getItem('kh_vis'); } catch (e) {}
     if (ss) return;                                   /* одно посещение на сессию, не каждая страница */
     try { sessionStorage.setItem('kh_vis', '1'); } catch (e) {}
