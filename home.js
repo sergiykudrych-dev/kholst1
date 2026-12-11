@@ -4,12 +4,6 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 new MutationObserver(() => document.documentElement.classList.toggle('dlg-lock', !!document.querySelector('dialog[open]')))
   .observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'], childList: true });
 const $ = s => document.querySelector(s), dlg = $('#dlg'), link = $('#link');
-for (let i = 0; i < 16; i++) {
-  const s = document.createElement('span'), y = Math.random() * 90;
-  s.textContent = '♥\uFE0E';
-  s.style.cssText = `left:${Math.random() * 100}%;font-size:${14 + Math.random() * 34}px;opacity:${.25 + Math.random() * .35};animation-duration:${14 + Math.random() * 16}s;animation-delay:-${Math.random() * 30}s;--y:${y}`;
-  $('#hearts').append(s);
-}
 let roomPage = '', roomCode = '';
 const paintFriends = () => {
   const box = $('#rfr'); if (!box) return;

@@ -6,7 +6,7 @@
   'use strict';
   var G = 'https://www.gstatic.com/firebasejs/10.12.2/';
   var LIST = [G + 'firebase-app-compat.js', G + 'firebase-auth-compat.js', G + 'firebase-database-compat.js', G + 'firebase-app-check-compat.js',
-    'appcheck.js?v=1', 'profile.js?v=14', 'ads.js@home', 'news.js?v=3', 'stats.js?v=2', 'push.js?v=6', 'friends.js?v=13', 'points.js?v=12', 'inbox.js?v=5', 'fx.js?v=5', 'home.js?v=1'];
+    'appcheck.js?v=1', 'profile.js?v=14', 'ads.js@home', 'news.js?v=3', 'stats.js?v=2', 'push.js?v=6', 'friends.js?v=13', 'points.js?v=13', 'inbox.js?v=5', 'fx.js?v=5', 'home.js?v=2'];
   var started = false, done = false, target = null, resolveBoot;
   window.__khBoot = new Promise(function (r) { resolveBoot = r; });   /* analytics.js ждёт его, если запись в журнал случилась раньше загрузки */
 

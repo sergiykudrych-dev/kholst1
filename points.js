@@ -113,6 +113,7 @@ ${msg ? `<p class="pt-note pt-warn">${esc(msg)}</p>` : ''}
       c.innerHTML = '<span class="coin"><svg width="32" height="32" viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="cgp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9A3"/><stop offset="1" stop-color="#F2A81D"/></linearGradient></defs><circle cx="22" cy="22" r="21" fill="url(#cgp)"/><circle cx="22" cy="22" r="16" fill="none" stroke="#C9820C" stroke-opacity=".55" stroke-width="2"/><path d="M22 11.5l3 6.2 6.8.9-5 4.7 1.3 6.8L22 26.8l-6.1 3.3 1.3-6.8-5-4.7 6.8-.9z" fill="#FFF6D6" stroke="#C9820C" stroke-opacity=".6" stroke-width="1.2" stroke-linejoin="round"/></svg><span class="gb" id="ptsg" hidden>!</span></span><span class="pm"><span class="pn"><b id="ptsc">0</b><span id="ptsu">очков</span></span><span class="pb"><i id="ptsp"></i></span></span><span class="pg"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v8H4v-8"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></span>';
       c.onclick = () => P.open(); top.append(c);
     }
+    { const ex = document.getElementById('ptsb'); if (ex && !ex.onclick) ex.onclick = () => P.open(); }   /* кнопка уже есть в index.html */
     P.load();
   }
   const _paint = paintChip;
