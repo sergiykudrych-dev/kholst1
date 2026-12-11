@@ -171,18 +171,24 @@ $('#td').onclick = () => open('truth.html');
   addEventListener('kh-inbox', () => { paintBadge(); if (unread()) nbtn.classList.add('ring'); });
   paintBadge(); if (unread()) nbtn.classList.add('ring');
   /* Новости из панели владельца (база news/<время>): добавляются к списку из news.js */
-  let tries = 0;
-  (function pull() {
-    if (!(window.firebase && firebase.apps.length)) { if (++tries < 8) setTimeout(pull, 1500); return; }
-    firebase.database().ref('news').limitToLast(20).once('value').then(sn => {
-      const v = sn.val() || {}, extra = Object.keys(v).filter(k => v[k] && v[k].t && v[k].b).map(k => {
-        const cl = x => ({ t: String(x.t).slice(0, 60), b: String(x.b).slice(0, 400) }), o = cl(v[k]);
-        return { id: Math.floor(+k / 1000), d: v[k].d || new Date(+k).toISOString().slice(0, 10), ru: o, uk: v[k].uk && v[k].uk.t && v[k].uk.b ? cl(v[k].uk) : o, en: v[k].en && v[k].en.t && v[k].en.b ? cl(v[k].en) : o };
-      });
-      if (!extra.length) return;
-      list = extra.concat(base).sort((a, b) => b.id - a.id); paintBadge(); if (unread()) nbtn.classList.add('ring');
-    }).catch(() => {});
-  })();
+  const applyNews = v => {
+    const extra = Object.keys(v || {}).filter(k => v[k] && v[k].t && v[k].b).map(k => {
+      const cl = x => ({ t: String(x.t).slice(0, 60), b: String(x.b).slice(0, 400) }), o = cl(v[k]);
+      return { id: Math.floor(+k / 1000), d: v[k].d || new Date(+k).toISOString().slice(0, 10), ru: o, uk: v[k].uk && v[k].uk.t && v[k].uk.b ? cl(v[k].uk) : o, en: v[k].en && v[k].en.t && v[k].en.b ? cl(v[k].en) : o };
+    });
+    if (!extra.length) return;
+    list = extra.concat(base).sort((a, b) => b.id - a.id); paintBadge(); if (unread()) nbtn.classList.add('ring');
+  };
+  /* Свежие новости из панели: без Firebase (новичок) берём у воркера, с Firebase — из базы. Не получилось — остаётся список из news.js. */
+  if (!window.firebase) {
+    fetch((window.__khWorker || 'https://twosome-bot.sergiykudrych2001.workers.dev') + '/news').then(r => r.ok ? r.json() : null).then(j => { if (j && j.news) applyNews(j.news); }).catch(() => {});
+  } else {
+    let tries = 0;
+    (function pull() {
+      if (!(firebase.apps.length)) { if (++tries < 8) setTimeout(pull, 1500); return; }
+      firebase.database().ref('news').limitToLast(20).once('value').then(sn => applyNews(sn.val() || {})).catch(() => {});
+    })();
+  }
   });
 })();
 /* Бот-партнёр Sketch Heart: ссылка с меткой, внутри Telegram открываем через Telegram */

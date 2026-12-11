@@ -104,10 +104,14 @@ ${msg ? `<p class="pt-note pt-warn">${esc(msg)}</p>` : ''}
 
   /* Строка в меню и монетка на главной */
   function addRow() {
-    const st = document.getElementById('st'); if (!st || document.getElementById('pts')) return;
-    const b = document.createElement('button'); b.className = 'mrow'; b.id = 'pts'; b.type = 'button';
-    b.innerHTML = '<i aria-hidden="true">🪙</i><span>Очки и подарки</span><span class="st" id="ptsn" style="flex:none;color:#8A5570;font-size:14px"></span>';
-    st.before(b); b.onclick = () => P.open();
+    const st = document.getElementById('st'); if (!st) return;
+    let b = document.getElementById('pts');   /* строка уже есть в index.html (чтобы меню не ждало загрузки этого файла) */
+    if (!b) {
+      b = document.createElement('button'); b.className = 'mrow'; b.id = 'pts'; b.type = 'button';
+      b.innerHTML = '<i aria-hidden="true">🪙</i><span>Очки и подарки</span><span class="st" id="ptsn" style="flex:none;color:#8A5570;font-size:14px"></span>';
+      st.before(b);
+    }
+    b.onclick = () => P.open();
     const top = document.getElementById('ptop');
     if (top && !document.getElementById('ptsb')) {
       const c = document.createElement('button'); c.className = 'pchip'; c.id = 'ptsb'; c.type = 'button'; c.setAttribute('aria-label', 'Очки и подарки');

@@ -62,6 +62,7 @@ body.hasbell main{padding-top:max(76px,calc(env(safe-area-inset-top) + 60px))}.n
   const ICON_PLUS = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4A1236" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
 
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; paintInst(); });
+  if (window.__khBIP) { deferred = window.__khBIP; setTimeout(paintInst, 0); }   /* событие уже пришло, пока файл ещё не был загружен (boot.js) */
   window.addEventListener('appinstalled', () => { deferred = null; ev('app_installed'); paintInst(); if (dlg && dlg.open) dlg.close(); });
 
   // ---------- установка ----------

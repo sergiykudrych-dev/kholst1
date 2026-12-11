@@ -307,6 +307,7 @@ html.menu-lock main > *:not(#ptop):not(#menu){visibility:hidden}
     <h2 class="mh">Ещё</h2>
     <div class="pcard" id="who"></div>
     <div class="mcard">
+    <button class="mrow" id="pts" type="button"><i aria-hidden="true">🪙</i><span>Очки и подарки</span><span class="st" id="ptsn" style="flex:none;color:#8A5570;font-size:14px"></span></button>
     <button class="mrow" id="st" type="button"><i aria-hidden="true">📊</i><span>Статистика</span></button>
     <button class="mrow" id="bell" type="button" data-row="1" hidden></button>
     <div class="mlang"><span class="ml"><i aria-hidden="true">🌐</i> Язык</span><div class="mlb" id="langm" role="group" aria-label="Язык"><button type="button" data-l="ru">RU</button><button type="button" data-l="uk">UA</button><button type="button" data-l="en">EN</button></div></div>
@@ -459,7 +460,7 @@ b.onclick=function(e){e.stopPropagation();m.hidden=!m.hidden;b.setAttribute('ari
 document.addEventListener('click',function(){m.hidden=true;b.setAttribute('aria-expanded','false')})}})();
 </script>
 <!-- Firebase и остальные скрипты грузит boot.js: у вернувшегося игрока сразу, у нового посетителя только после первого нажатия -->
-<script src="boot.js?v=9"></script>
+<script src="boot.js?v=10"></script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b768ba0e7ece4c259e179c15b129aa55"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

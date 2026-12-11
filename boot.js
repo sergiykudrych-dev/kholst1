@@ -7,19 +7,24 @@
   'use strict';
   var G = 'https://www.gstatic.com/firebasejs/10.12.2/';
   var FBS = [G + 'firebase-app-compat.js', G + 'firebase-auth-compat.js', G + 'firebase-database-compat.js', G + 'firebase-app-check-compat.js', 'appcheck.js?v=1'];
-  var BASE = ['profile.js?v=16', 'home.js?v=7'];
+  var BASE = ['profile.js?v=16', 'home.js?v=8'];
   /* модуль → файл. Порядок в ORDER — порядок выполнения, если грузится несколько сразу */
-  var MODS = { stats: 'stats.js?v=2', news: 'news.js?v=3', friends: 'friends.js?v=14', push: 'push.js?v=6', fx: 'fx.js?v=6', points: 'points.js?v=14', inbox: 'inbox.js?v=6', ads: 'ads.js@home' };
+  var MODS = { stats: 'stats.js?v=2', news: 'news.js?v=3', friends: 'friends.js?v=14', push: 'push.js?v=7', fx: 'fx.js?v=6', points: 'points.js?v=15', inbox: 'inbox.js?v=6', ads: 'ads.js@home' };
   var ORDER = ['stats', 'news', 'friends', 'push', 'fx', 'points', 'inbox', 'ads'];
   /* какая кнопка какие модули требует. Игры и «Комнаты» здесь нет: им хватает режима lite */
   var RULES = [
     ['#fr,#gban button,#who .lg button', ['friends', 'stats']],
-    ['#news', ['news', 'inbox']],
-    ['#burger', ['stats', 'points', 'push', 'fx']],
+    ['#news', ['news']],
+    ['#burger', ['push']],
+    ['#st', ['stats']],
     ['#sharesite', ['fx']],
-    ['#ptsb', ['points']]
+    ['#ptsb,#pts', ['points']]
   ];
+  /* этим модулям Firebase не нужен: новости (список в файле, свежие — через воркер), уведомления/установка, звуки и «Поделиться» */
+  var NOFB = ['news', 'push', 'fx'];
   var WORKER = 'https://twosome-bot.sergiykudrych2001.workers.dev';
+  /* кнопка «Установить как приложение»: браузер присылает событие один раз при заходе, поэтому ловим его сразу, а push.js заберёт позже */
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__khBIP = e; });
   var baseState = 0, baseP = null, fbP = null, have = {}, pend = {}, target = null, resolveBoot;   /* baseState: 0 — не начали, 1 — грузим, 2 — готово */
   window.__khBoot = new Promise(function (r) { resolveBoot = r; });   /* analytics.js ждёт его, если запись в журнал случилась раньше загрузки */
   window.__khHas = function (n) { return !!have[n]; };
@@ -49,7 +54,7 @@
   }
   /* грузит основу и перечисленные модули; Firebase — только если он нужен хоть одному из них. Возвращает Promise */
   function need(names) {
-    var fb = names.some(function (n) { return n !== 'fx'; });
+    var fb = names.some(function (n) { return NOFB.indexOf(n) < 0; });
     return (fb ? upgrade() : Promise.resolve()).then(loadBase).then(function () {
       var seq = ORDER.filter(function (n) { return names.indexOf(n) > -1 && !have[n]; });
       return seq.reduce(function (p, n) {

@@ -62,9 +62,9 @@ async function adminToken(env) {
   return adminCache.token;
 }
 const seenCC = new Map();   /* страна игрока уже записана этим экземпляром Worker: не пишем в базу при каждом заходе */
-const adminDb = async (env, path, method = 'GET', body) => {
+const adminDb = async (env, path, method = 'GET', body, qs = '') => {
   const t = await adminToken(env);
-  const r = await fetch(DB + '/' + path + '.json?access_token=' + encodeURIComponent(t), method === 'GET' ? {} : { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const r = await fetch(DB + '/' + path + '.json?access_token=' + encodeURIComponent(t) + (qs ? '&' + qs : ''), method === 'GET' ? {} : { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   if (!r.ok) throw new Error('db ' + r.status);
   return r.json();
 };
@@ -106,7 +106,7 @@ async function ensureFriendCode(env, uid) {
 let firstCache = null;
 const visitRL = new Map();
 const listRL = new Map(), actRL = new Map();   /* лимиты по адресу для /rooms и /act (в памяти воркера) */
-let roomsCache = { t: 0, v: [] };
+let roomsCache = { t: 0, v: [] }, newsCache = { t: 0, v: {} };
 const ACT_OK = new Set(['page_view', 'game_open', 'room_created', 'partner_joined', 'invite_sent', 'lobby_invite', 'open_created', 'open_joined', 'code_shared', 'report_sent', 'friend_request', 'friend_added', 'profile_saved', 'auth_pick', 'tg_login', 'feedback_sent', 'name_set', 'chat_sent', 'game_complete', 'promo_click', 'bot_game', 'game_return', 'game_again']);
 const rateOk = (m, ip, max) => { const t = Date.now(), r = m.get(ip); if (r && t - r.t < 60e3) return ++r.n <= max; if (m.size > 2000) m.clear(); m.set(ip, { t, n: 1 }); return true; };
 async function calcPoints(env, uid, guest) {
@@ -245,6 +245,29 @@ export default {
         } catch (e) { return new Response('{"error":"db"}', { status: 503, headers: cors }); }
       }
       return new Response(JSON.stringify({ rooms: roomsCache.v.map(({ j, ...r }) => r) }), { status: 200, headers: { ...cors, 'content-type': 'application/json', 'cache-control': 'public, max-age=5' } });
+    }
+
+    /* Свежие новости из панели без Firebase: последние 20, только нужные поля, кэш 30 секунд */
+    if (url.pathname === '/news') {
+      const origin = req.headers.get('origin') || '';
+      const cors = { 'access-control-allow-origin': ORIGINS.includes(origin) ? origin : ORIGINS[0], 'access-control-allow-headers': 'content-type', 'vary': 'origin' };
+      if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+      if (req.method !== 'GET') return new Response('{"error":"off"}', { status: 404, headers: cors });
+      if (!rateOk(listRL, req.headers.get('cf-connecting-ip') || '', 30)) return new Response('{"error":"rate"}', { status: 429, headers: cors });
+      const nowT = Date.now();
+      if (nowT - newsCache.t > 30000) {
+        try {
+          const raw = (await adminDb(env, 'news', 'GET', undefined, 'orderBy=%22%24key%22&limitToLast=20')) || {}, out = {};
+          const cl = (x, n) => String(x == null ? '' : x).slice(0, n);
+          Object.keys(raw).filter(k => /^\d{10,14}$/.test(k) && raw[k] && raw[k].t && raw[k].b).forEach(k => {
+            const v = raw[k], o = { t: cl(v.t, 60), b: cl(v.b, 400) }; if (v.d) o.d = cl(v.d, 10);
+            ['uk', 'en'].forEach(l => { if (v[l] && v[l].t && v[l].b) o[l] = { t: cl(v[l].t, 60), b: cl(v[l].b, 400) }; });
+            out[k] = o;
+          });
+          newsCache = { t: nowT, v: out };
+        } catch (e) { return new Response('{"error":"db"}', { status: 503, headers: cors }); }
+      }
+      return new Response(JSON.stringify({ news: newsCache.v }), { status: 200, headers: { ...cors, 'content-type': 'application/json', 'cache-control': 'public, max-age=20' } });
     }
 
     /* Запись в журнал действий и счётчики без Firebase (для тех, кто ещё не назвался и не входил). Те же поля, что пишет сайт сам;
