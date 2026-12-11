@@ -239,7 +239,8 @@ $('#gx').onclick = () => { try { localStorage.setItem('kh_gban', String(Date.now
 $('#gban').onclick = e => { const b = e.target.closest('button[data-m]'); if (b) Friends.signin(b.dataset.m); };
 /* имя спрашиваем при первом действии (игра, друзья, чип профиля), а не при заходе на главную */
 $('#fr').onclick = () => Friends.open();
-$('#st').onclick = () => Stats.open();
+const late = window.__khLate || Promise.resolve();   /* второстепенные скрипты докачиваются после основных */
+$('#st').onclick = () => late.then(() => Stats.open());
 Friends.init();
 Friends.onList = () => { if (dlg.open) paintFriends(); };
 $('#rfr').onclick = e => {
@@ -251,11 +252,13 @@ $('#rfr').onclick = e => {
     () => markPub().then(() => { location.href = new URL(roomPage + '#room=' + roomCode + '&host=1', location.href).href; setTimeout(Busy.hide, 8000); }),
     () => { Busy.hide(); b.disabled = false; Friends.toast('Не удалось отправить, попробуйте ссылкой'); });
 };
-Push.installButton($('#inst'));
-Push.bellButton($('#bell'));
-setTimeout(() => { if (window.firebase && firebase.apps.length) Push.refresh(); }, 3000);
+late.then(() => {
+  Push.installButton($('#inst'));
+  Push.bellButton($('#bell'));
+  setTimeout(() => { if (window.firebase && firebase.apps.length) Push.refresh(); }, 3000);
+});
 
-$('#sharesite').onclick = e => Fx.shareSite(e.currentTarget);
+$('#sharesite').onclick = e => { const el = e.currentTarget; late.then(() => Fx.shareSite(el)); };
 try { if (localStorage.getItem('kh_owner') === '1') Ver.mount($('#ver')); } catch (e) {}
 $('#x').onclick = () => dlg.close();
 dlg.onclick = e => { const r = dlg.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close(); };
