@@ -24,6 +24,8 @@
 *{box-sizing:border-box;margin:0}
 body{min-height:100dvh;font:500 16px/1.55 Manrope,system-ui,sans-serif;color:var(--ink);background:linear-gradient(165deg,#FFEAF1,#FFC9DC 55%,#F8A9C9) fixed}
 main{max-width:600px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 20px max(40px,env(safe-area-inset-bottom))}
+/* верхняя строка: «назад» слева, язык справа */
+.tb{display:flex;justify-content:space-between;align-items:center;gap:12px}
 a.back{display:inline-block;margin-bottom:12px;color:var(--deep);font-weight:700;text-decoration:none}
 h1{font:800 clamp(30px,9vw,54px)/1.1 Manrope,system-ui,sans-serif;color:var(--deep);margin-bottom:14px;white-space:nowrap}main p+p{margin-top:10px}
 h2{margin:22px 0 6px;font-size:18px;color:var(--deep)}
@@ -38,7 +40,7 @@ button.y{background:var(--rose);color:#fff}
 </head>
 <body>
 <main>
-<a class="back" href="index.html">← Игры</a> &nbsp; <a class="back" href="privacy-en.html" hreflang="en">English</a>
+<div class="tb"><a class="back" href="index.html">← Игры</a><a class="back" href="privacy-en.html" hreflang="en">English</a></div>
 <h1>Конфиденциальность</h1>
 <p>Сайт «Во что сыграем?» — игры для двоих. Вот что с вашими данными.</p>
 <p><b>Возраст.</b> Сайт предназначен для пользователей от 16 лет. Если вам меньше 16, пользуйтесь сайтом только с разрешения родителей.</p>
