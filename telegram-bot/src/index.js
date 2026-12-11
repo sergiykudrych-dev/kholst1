@@ -103,6 +103,7 @@ async function ensureFriendCode(env, uid) {
   }
   return null;
 }
+let firstCache = null;
 async function calcPoints(env, uid, guest) {
   const [hist, meta] = await Promise.all([adminDb(env, 'history/' + uid), adminDb(env, 'points/' + uid)]);
   const m = meta || {}, from = Number(m.from) || 0;
@@ -414,9 +415,15 @@ export default {
       if (!b || !b.idToken) return reply(400, { error: 'args' });
       try { const own = await fetch(DB + '/stats/total.json?auth=' + encodeURIComponent(b.idToken)); if (!own.ok) return reply(403, { error: 'owner only' }); } catch (e) { return reply(503, { error: 'check' }); }
       try {
-        const [users, players, points, seen, days] = await Promise.all(['users', 'players', 'points', 'stats/seen', 'stats/users'].map(k => adminDb(env, k).then(v => v || {}, () => ({}))));
-        const first = {};
-        Object.keys(days).sort().forEach(d => Object.keys(days[d] || {}).forEach(u => { if (!first[u]) first[u] = d; }));
+        /* «первый визит» считается по всей истории stats/users (она растёт каждый день), поэтому держим результат в памяти воркера 10 минут */
+        const needFirst = !firstCache || Date.now() - firstCache.t > 600e3;
+        const [users, players, points, seen, days] = await Promise.all(['users', 'players', 'points', 'stats/seen'].concat(needFirst ? ['stats/users'] : []).map(k => adminDb(env, k).then(v => v || {}, () => ({}))));
+        if (needFirst) {
+          const f = {};
+          Object.keys(days).sort().forEach(d => Object.keys(days[d] || {}).forEach(u => { if (!f[u]) f[u] = d; }));
+          firstCache = { t: Date.now(), first: f };
+        }
+        const first = firstCache.first;
         const ids = new Set([...Object.keys(users), ...Object.keys(players), ...Object.keys(points), ...Object.keys(seen)]);
         const rows = [...ids].filter(u => /^[\w-]{3,60}$/.test(u)).map(u => ({
           u, n: (users[u] && users[u].name) || null, c: (users[u] && users[u].code) || null,
@@ -425,12 +432,9 @@ export default {
           b: (points[u] && Number(points[u].balance)) || 0 }));
         rows.sort((a, c) => (c.f || '').localeCompare(a.f || '') || c.b - a.b);
         /* у кого кода ещё нет (никогда не открывал «Друзья»): выдаём по 10 за раз, начиная с самых свежих; остальным придёт при следующем заходе */
-        let left = 10;
-        for (const r of rows) {
-          if (left <= 0) break;
-          if (r.c || !(players[r.u] || points[r.u])) continue;
-          left--; try { r.c = await ensureFriendCode(env, r.u); } catch (e) {}
-        }
+        /* коды выдаём уже после ответа (waitUntil), чтобы список не ждал десятки запросов к базе; игроку они появятся при следующем обновлении списка */
+        const need = rows.filter(r => !r.c && (players[r.u] || points[r.u])).slice(0, 10);
+        if (need.length && ctx && ctx.waitUntil) ctx.waitUntil((async () => { for (const r of need) { try { await ensureFriendCode(env, r.u); } catch (e) {} } })());
         return reply(200, { total: rows.length, players: rows.slice(0, 500) });
       } catch (e) { return reply(503, { error: 'db' }); }
     }
