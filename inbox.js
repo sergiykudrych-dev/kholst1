@@ -78,6 +78,7 @@
     try {
       const P = window.Profile; if (!(P && P.init && window.firebase && firebase.database)) return;
       const uid = await P.init(); if (!uid) return;
+      if (!(P.has() || (P.isLinked && P.isLinked()))) { window.addEventListener('kh-name', start, { once: true }); return; }   /* без имени уведомлений быть не может */
       firebase.database().ref('inbox/' + uid).orderByChild('t').limitToLast(30).on('value', s => {
         const v = s.val() || {}; items = Object.keys(v).map(k => v[k]).filter(m => m && typeof m.t === 'number' && typeof m.text === 'string').map(m => ({ t: m.t, from: String(m.from || '').slice(0, 40), title: String(m.title || '').slice(0, 60), link: String(m.link || '').slice(0, 200), text: String(m.text).slice(0, 500) }));
         render(); changed();

@@ -7,8 +7,8 @@
   var G = 'https://www.gstatic.com/firebasejs/10.12.2/';
   /* Основное — то, без чего не работают комнаты, имя и друзья. Остальное (очки, push, статистика, реклама, инбокс, эффекты) докачивается следом, в фоне. */
   var CORE = [G + 'firebase-app-compat.js', G + 'firebase-auth-compat.js', G + 'firebase-database-compat.js', G + 'firebase-app-check-compat.js',
-    'appcheck.js?v=1', 'profile.js?v=14', 'news.js?v=3', 'friends.js?v=13', 'home.js?v=4'];
-  var LATE = ['ads.js@home', 'stats.js?v=2', 'push.js?v=6', 'fx.js?v=5', 'points.js?v=14', 'inbox.js?v=5'];
+    'appcheck.js?v=1', 'profile.js?v=15', 'news.js?v=3', 'friends.js?v=14', 'home.js?v=5'];
+  var LATE = ['ads.js@home', 'stats.js?v=2', 'push.js?v=6', 'fx.js?v=6', 'points.js?v=14', 'inbox.js?v=6'];
   var started = false, done = false, target = null, resolveBoot, resolveLate;
   window.__khBoot = new Promise(function (r) { resolveBoot = r; });
   window.__khLate = new Promise(function (r) { resolveLate = r; });   /* докачка второстепенных скриптов */   /* analytics.js ждёт его, если запись в журнал случилась раньше загрузки */

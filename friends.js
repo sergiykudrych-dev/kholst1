@@ -87,7 +87,12 @@
     box.appendChild(d);
   }
 
+  let listening = false;
   function listen() {
+    if (listening) return;
+    /* у человека без имени нет ни друзей, ни приглашений: ничего не слушаем, пока он не назвался или не вошёл */
+    if (!(P.has() || P.isLinked())) { window.addEventListener('kh-name', listen, { once: true }); return; }
+    listening = true;
     if (window.Stats) Stats.load().then(render).catch(() => {});
     db.ref('friends/' + me).on('value', s => { list = s.val() || {}; Object.keys(list).forEach(fetchUser); render(); badge(); }, () => {});
     const inv = db.ref('invites/' + me);

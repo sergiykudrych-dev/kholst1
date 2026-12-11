@@ -112,7 +112,7 @@
     try { if (rref) rref.set({ f: window.Profile ? Profile.me : 0, e, t: firebase.database.ServerValue.TIMESTAMP }).catch(() => {}); } catch (x) {}
   }
   function listen() {
-    if (!window.Profile || !Profile.ready || !window.firebase) return;
+    if (!window.Profile || !Profile.ready || !window.firebase || !Profile.room) return;   /* на главной комнаты ещё нет */
     Profile.ready.then(() => {
       rref = firebase.database().ref('rooms/' + Profile.room + '/react');
       let init = true;

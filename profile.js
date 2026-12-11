@@ -91,6 +91,7 @@
     if (!force && isReserved(name)) return false;
     store.set('kh_name', clean(name)); store.set('kh_avatar', avatar || ''); store.set('kh_skip', '');
     ev('name_set'); if (P.notify) P.notify();
+    try { window.dispatchEvent(new Event('kh-name')); } catch (e) {}
     if (!force) P.push();
     return true;
   };

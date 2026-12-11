@@ -28,13 +28,14 @@ const Busy = (() => { let d = null; return {
   show(t) { if (!d) { d = document.createElement('dialog'); d.className = 'ldg'; d.setAttribute('role', 'status'); d.addEventListener('cancel', e => e.preventDefault()); d.innerHTML = '<i aria-hidden="true"></i><span></span>'; document.body.appendChild(d); }
     d.lastChild.textContent = (window.T ? T(t) : t); if (!d.open) { try { d.showModal(); } catch (e) {} } },
   hide() { if (d && d.open) d.close(); } }; })();
+/* «Комната создана» пишем, когда человек действительно заходит в игру, а не при нажатии на карточку */
+const created = page => { try { if (window.Track) Track.event('room_created', { game: String(page).replace(/\.html$/, ''), det: 'private' }); } catch (e) {} };
 const open = page => {
-  if (window.Track) Track.event('room_created', { game: page.replace(/\.html$/, ''), det: 'private' });
   const code = [...crypto.getRandomValues(new Uint8Array(10))].map(n => 'abcdefghijkmnpqrstuvwxyz23456789'[n % 32]).join('');
   if (window.Friends && Friends.target()) {
     Busy.show('Отправляем приглашение…');
     Friends.sendInvite(page, code).then(
-      () => { Friends.clearTarget(); location.href = new URL(page + '#room=' + code + '&host=1', location.href).href; setTimeout(Busy.hide, 8000); },
+      () => { Friends.clearTarget(); created(page); location.href = new URL(page + '#room=' + code + '&host=1', location.href).href; setTimeout(Busy.hide, 8000); },
       () => { Busy.hide(); Friends.clearTarget(); Friends.toast('Не удалось отправить приглашение, отправьте ссылку вручную'); showRoom(page, code); });
     return;
   }
@@ -249,7 +250,7 @@ $('#rfr').onclick = e => {
   const b = e.target.closest('button[data-u]'); if (!b) return;
   b.disabled = true; Busy.show('Отправляем приглашение…');
   Friends.inviteTo(b.dataset.u, roomPage, roomCode).then(
-    () => markPub().then(() => { location.href = new URL(roomPage + '#room=' + roomCode + '&host=1', location.href).href; setTimeout(Busy.hide, 8000); }),
+    () => markPub().then(() => { created(roomPage); location.href = new URL(roomPage + '#room=' + roomCode + '&host=1', location.href).href; setTimeout(Busy.hide, 8000); }),
     () => { Busy.hide(); b.disabled = false; Friends.toast('Не удалось отправить, попробуйте ссылкой'); });
 };
 late.then(() => {
@@ -272,7 +273,7 @@ $('#share').onclick = async () => {
   if (!navigator.share) return copy();
   try { await navigator.share({ title: 'Холст', text: 'Рисуем вместе', url: link.value }); } catch (_) {}
 };
-$('#play').onclick = () => { markPub().then(() => { location.href = link.value + '&host=1'; }); };
+$('#play').onclick = () => { markPub().then(() => { created(roomPage); location.href = link.value + '&host=1'; }); };
 
 /* Приватная / открытая комната */
 let vis = 'pri', wantPub = false;
