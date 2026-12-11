@@ -30,6 +30,7 @@
     const s = document.createElement('style');
     s.textContent = `.pt-ov{position:fixed;inset:0;z-index:60;box-sizing:border-box;display:flex;align-items:flex-end;justify-content:center;padding:0;background:rgba(20,4,36,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);font-family:Manrope,system-ui,sans-serif}
 .pt-card{position:relative;box-sizing:border-box;width:100%;max-width:560px;max-height:88vh;max-height:88dvh;overflow:auto;padding:22px 18px calc(22px + env(safe-area-inset-bottom));border-radius:30px 30px 0 0;background:#FFF8FA;color:#4A1236;box-shadow:0 -12px 40px rgba(20,4,36,.5)}
+.pt-card{scrollbar-width:none;-ms-overflow-style:none}.pt-card::-webkit-scrollbar{display:none}
 .pt-card::before{content:'';display:block;width:44px;height:5px;margin:-12px auto 12px;border-radius:3px;background:#E0C3D0}
 .pt-x{position:absolute;right:14px;top:18px}
 .pt-card h2{margin:0 52px 14px 0;font:800 22px/1.2 Manrope,system-ui,sans-serif;color:#4A1236}

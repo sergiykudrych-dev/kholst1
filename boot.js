@@ -6,7 +6,7 @@
   'use strict';
   var G = 'https://www.gstatic.com/firebasejs/10.12.2/';
   var LIST = [G + 'firebase-app-compat.js', G + 'firebase-auth-compat.js', G + 'firebase-database-compat.js', G + 'firebase-app-check-compat.js',
-    'appcheck.js?v=1', 'profile.js?v=14', 'ads.js@home', 'news.js?v=3', 'stats.js?v=2', 'push.js?v=6', 'friends.js?v=13', 'points.js?v=13', 'inbox.js?v=5', 'fx.js?v=5', 'home.js?v=2'];
+    'appcheck.js?v=1', 'profile.js?v=14', 'ads.js@home', 'news.js?v=3', 'stats.js?v=2', 'push.js?v=6', 'friends.js?v=13', 'points.js?v=14', 'inbox.js?v=5', 'fx.js?v=5', 'home.js?v=3'];
   var started = false, done = false, target = null, resolveBoot;
   window.__khBoot = new Promise(function (r) { resolveBoot = r; });   /* analytics.js ждёт его, если запись в журнал случилась раньше загрузки */
 
@@ -37,7 +37,7 @@
   function onClick(e) {
     if (done) return;
     var t = e.target && e.target.closest && e.target.closest('a,button,label,summary,input,select,textarea,[role="button"],[onclick]');
-    if (!t) return;   /* нажатие по фону, тексту, картинке — ничего не грузим */
+    if (!t || t.closest('#wl')) return;   /* язык переключается без загрузки остального */   /* нажатие по фону, тексту, картинке — ничего не грузим */
     var h = t.tagName === 'A' ? (t.getAttribute('href') || '') : null;
     if (h !== null && /^[a-z0-9_-]+\.html$/i.test(h)) { return; }   /* обычная ссылка на другую страницу: пусть работает сразу */
     e.preventDefault(); e.stopImmediatePropagation();

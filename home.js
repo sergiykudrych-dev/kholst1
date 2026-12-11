@@ -50,11 +50,7 @@ $('#memo').onclick = () => open('memory.html');
 $('#qs').onclick = () => open('questions.html');
 $('#sb').onclick = () => open('seabattle.html');
 $('#wpl').onclick = () => $('#sb').click();
-{ const L = window.LANG || 'ru', wb = $('#wlb'), wm = $('#wlm');
-  wb.textContent = L === 'uk' ? 'UA' : L.toUpperCase();
-  wm.querySelectorAll('button').forEach(b => { if (b.dataset.l === L) b.classList.add('on'); b.onclick = () => { if (b.dataset.l !== L && window.setLang) setLang(b.dataset.l); else { wm.hidden = true; wb.setAttribute('aria-expanded', 'false'); } }; });
-  wb.onclick = e => { e.stopPropagation(); wm.hidden = !wm.hidden; wb.setAttribute('aria-expanded', String(!wm.hidden)); };
-  document.addEventListener('click', () => { wm.hidden = true; wb.setAttribute('aria-expanded', 'false'); }); }
+/* меню языка живёт в index.html (работает до загрузки остальных скриптов) */
 $('#td').onclick = () => open('truth.html');
 /* клавиатура: прячем нижнюю панель, пока фокус в поле ввода */
 (function () {
