@@ -80,17 +80,17 @@
   }
   function onClick(e) {
     var t = e.target && e.target.closest && e.target.closest('a,button,label,summary,input,select,textarea,[role="button"],[onclick]');
-    if (!t || t.closest('#wl')) return;   /* фон, текст, картинка и меню языка ничего не грузят */
+    if (!t || t.closest('#wl,#back2')) return;   /* фон, текст, картинка, меню языка и полоса «Вернуться в игру» ничего не грузят */
     var mods = modsFor(t).filter(function (n) { return !have[n]; });
     if (baseState === 2 && !mods.length) return;   /* всё нужное уже есть */
     var h = t.tagName === 'A' ? (t.getAttribute('href') || '') : null;
     if (h !== null && /^[a-z0-9_-]+\.html$/i.test(h)) return;   /* обычная ссылка на другую страницу: пусть работает сразу */
     e.preventDefault(); e.stopImmediatePropagation();
     if (target) return;   /* уже ждём загрузку */
-    target = t; showSpin();
+    target = e.target; showSpin();   /* повторяем нажатие ровно туда, куда нажали (например, на крестик внутри кнопки) */
     need(mods).then(function () {
       hideSpin();
-      setTimeout(function () { var x = target; target = null; try { if (x && x.isConnected) x.click(); } catch (er) {} }, 30);
+      setTimeout(function () { var x = target; target = null; try { if (x && x.isConnected) x.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); } catch (er) {} }, 30);
     });
   }
   function everything() { need(ORDER); }
