@@ -105,6 +105,10 @@ async function ensureFriendCode(env, uid) {
 }
 let firstCache = null;
 const visitRL = new Map();
+const listRL = new Map(), actRL = new Map();   /* лимиты по адресу для /rooms и /act (в памяти воркера) */
+let roomsCache = { t: 0, v: [] };
+const ACT_OK = new Set(['page_view', 'game_open', 'room_created', 'partner_joined', 'invite_sent', 'lobby_invite', 'open_created', 'open_joined', 'code_shared', 'report_sent', 'friend_request', 'friend_added', 'profile_saved', 'auth_pick', 'tg_login', 'feedback_sent', 'name_set', 'chat_sent', 'game_complete', 'promo_click', 'bot_game', 'game_return', 'game_again']);
+const rateOk = (m, ip, max) => { const t = Date.now(), r = m.get(ip); if (r && t - r.t < 60e3) return ++r.n <= max; if (m.size > 2000) m.clear(); m.set(ip, { t, n: 1 }); return true; };
 async function calcPoints(env, uid, guest) {
   const [hist, meta] = await Promise.all([adminDb(env, 'history/' + uid), adminDb(env, 'points/' + uid)]);
   const m = meta || {}, from = Number(m.from) || 0;
@@ -222,6 +226,54 @@ export default {
       if (!/^[a-z0-9_-]{1,38}$/.test(s)) return new Response('{"error":"src"}', { status: 400, headers: cors });
       const inc = { '.sv': { increment: 1 } }, patch = { v_all: inc }; patch['v_' + s] = inc; if (b && b.p) patch.p_all = inc;
       try { await adminDb(env, 'stats/daily/' + new Date().toISOString().slice(0, 10), 'PATCH', patch); } catch (e) { return new Response('{"error":"db"}', { status: 503, headers: cors }); }
+      return new Response('{"ok":true}', { status: 200, headers: cors });
+    }
+
+    /* Список открытых комнат без Firebase: главная у новичка показывает его без входа и без капчи.
+       Отдаём только безопасные поля (без uid хозяина), без уже занятых и старше 15 минут; ответ кэшируется на 8 секунд. */
+    if (url.pathname === '/rooms') {
+      const origin = req.headers.get('origin') || '';
+      const cors = { 'access-control-allow-origin': ORIGINS.includes(origin) ? origin : ORIGINS[0], 'access-control-allow-headers': 'content-type', 'vary': 'origin' };
+      if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+      if (req.method !== 'GET') return new Response('{"error":"off"}', { status: 404, headers: cors });
+      if (!rateOk(listRL, req.headers.get('cf-connecting-ip') || '', 30)) return new Response('{"error":"rate"}', { status: 429, headers: cors });
+      const nowT = Date.now();
+      if (nowT - roomsCache.t > 8000) {
+        try {
+          const raw = (await adminDb(env, 'rooms/_open')) || {};
+          roomsCache = { t: nowT, v: Object.keys(raw).filter(k => /^[a-z0-9]{6,20}$/.test(k)).map(k => { const v = raw[k] || {}; return { k, g: String(v.g || '').slice(0, 20), t: +v.t || 0, n: String(v.n || '').slice(0, 40), a: String(v.a || '').slice(0, 8), j: v.j ? 1 : 0 }; }).filter(r => !r.j && nowT - r.t < 15 * 60e3).sort((x, y) => y.t - x.t).slice(0, 60) };
+        } catch (e) { return new Response('{"error":"db"}', { status: 503, headers: cors }); }
+      }
+      return new Response(JSON.stringify({ rooms: roomsCache.v.map(({ j, ...r }) => r) }), { status: 200, headers: { ...cors, 'content-type': 'application/json', 'cache-control': 'public, max-age=5' } });
+    }
+
+    /* Запись в журнал действий и счётчики без Firebase (для тех, кто ещё не назвался и не входил). Те же поля, что пишет сайт сам;
+       вместо uid — «d_» + код устройства. Не больше 40 отправок в минуту с одного адреса. */
+    if (url.pathname === '/act') {
+      const origin = req.headers.get('origin') || '';
+      const cors = { 'access-control-allow-origin': ORIGINS.includes(origin) ? origin : ORIGINS[0], 'access-control-allow-headers': 'content-type', 'vary': 'origin' };
+      if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+      if (req.method !== 'POST') return new Response('{"error":"off"}', { status: 404, headers: cors });
+      const ua = req.headers.get('user-agent') || '';
+      if (/bot|crawl|spider|slurp|adsbot|mediapartners|apis-google|google-inspectiontool|google-read-aloud|storebot|lighthouse|pagespeed|headlesschrome|phantomjs|python-requests|curl\//i.test(ua)) return new Response('{"ok":true}', { status: 200, headers: cors });
+      if (!rateOk(actRL, req.headers.get('cf-connecting-ip') || '', 40)) return new Response('{"error":"rate"}', { status: 429, headers: cors });
+      let b = {}; try { b = await req.json(); } catch (e) {}
+      b = b || {};
+      const str = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
+      const d = String(b.d || '');
+      if (!/^[a-z0-9]{1,12}$/.test(d)) return new Response('{"error":"dev"}', { status: 400, headers: cors });
+      const day = new Date().toISOString().slice(0, 10), inc = { '.sv': { increment: 1 } }, jobs = [];
+      if (b.a) {
+        if (!ACT_OK.has(String(b.a))) return new Response('{"error":"act"}', { status: 400, headers: cors });
+        const rec = { u: 'd_' + d, n: str(b.n, 40) || 'без имени', a: String(b.a), t: { '.sv': 'timestamp' }, s: b.s === 'tg' ? 'tg' : 'web', d };
+        const g = String(b.g || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 20); if (g) rec.g = g;
+        const c = String(b.c || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 12); if (c) rec.c = c;
+        const x = str(b.x, 200); if (x) rec.x = x;
+        jobs.push(adminDb(env, 'activity/' + day, 'POST', rec));
+      }
+      const keys = (Array.isArray(b.k) ? b.k : []).map(String).filter(k => /^[a-z0-9_]{1,30}$/.test(k)).slice(0, 6);
+      if (keys.length) { const patch = {}; keys.forEach(k => { patch[k] = inc; }); jobs.push(adminDb(env, 'stats/daily/' + day, 'PATCH', patch)); }
+      try { await Promise.all(jobs); } catch (e) { return new Response('{"error":"db"}', { status: 503, headers: cors }); }
       return new Response('{"ok":true}', { status: 200, headers: cors });
     }
 

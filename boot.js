@@ -1,25 +1,26 @@
 /* Загрузка Firebase и скриптов главной — по требованию.
-   Новый посетитель, который просто смотрит: не грузим ничего.
-   Первое нажатие на кнопку/ссылку: грузим основу (Firebase, профиль, логика главной) и, если нужно, модуль именно этой кнопки.
-   Новости, друзья, меню «Ещё», очки, «Поделиться» тянут свои файлы только когда на них нажали; пока грузится — крутилка.
-   Вернувшийся игрок (есть имя, свой флаг, ссылка-приглашение, Telegram) — грузим всё сразу, как раньше. */
+   Режим «lite» (новый посетитель без имени и входа): Firebase и капча не грузятся вообще. Нажатие на игру, «Комнаты» и счётчик комнат
+   работают через воркер; журнал действий тоже уходит через воркер.
+   Firebase («апгрейд») подключается, когда он действительно нужен: друзья, уведомления, меню «Ещё», очки, вход в чужую комнату, открытая комната.
+   Вернувшийся игрок (есть имя, свой флаг, ссылка-приглашение, Telegram) — режим «full»: грузим всё сразу, как раньше. */
 (function () {
   'use strict';
   var G = 'https://www.gstatic.com/firebasejs/10.12.2/';
-  var BASE = [G + 'firebase-app-compat.js', G + 'firebase-auth-compat.js', G + 'firebase-database-compat.js', G + 'firebase-app-check-compat.js',
-    'appcheck.js?v=1', 'profile.js?v=15', 'home.js?v=6'];
+  var FBS = [G + 'firebase-app-compat.js', G + 'firebase-auth-compat.js', G + 'firebase-database-compat.js', G + 'firebase-app-check-compat.js', 'appcheck.js?v=1'];
+  var BASE = ['profile.js?v=16', 'home.js?v=7'];
   /* модуль → файл. Порядок в ORDER — порядок выполнения, если грузится несколько сразу */
   var MODS = { stats: 'stats.js?v=2', news: 'news.js?v=3', friends: 'friends.js?v=14', push: 'push.js?v=6', fx: 'fx.js?v=6', points: 'points.js?v=14', inbox: 'inbox.js?v=6', ads: 'ads.js@home' };
   var ORDER = ['stats', 'news', 'friends', 'push', 'fx', 'points', 'inbox', 'ads'];
-  /* какая кнопка какие модули требует */
+  /* какая кнопка какие модули требует. Игры и «Комнаты» здесь нет: им хватает режима lite */
   var RULES = [
-    ['#fr,#gban button,#who .lg button,#openr', ['friends', 'stats']],
+    ['#fr,#gban button,#who .lg button', ['friends', 'stats']],
     ['#news', ['news', 'inbox']],
     ['#burger', ['stats', 'points', 'push', 'fx']],
     ['#sharesite', ['fx']],
     ['#ptsb', ['points']]
   ];
-  var baseState = 0, baseP = null, have = {}, pend = {}, target = null, resolveBoot;   /* baseState: 0 — не начали, 1 — грузим, 2 — готово */
+  var WORKER = 'https://twosome-bot.sergiykudrych2001.workers.dev';
+  var baseState = 0, baseP = null, fbP = null, have = {}, pend = {}, target = null, resolveBoot;   /* baseState: 0 — не начали, 1 — грузим, 2 — готово */
   window.__khBoot = new Promise(function (r) { resolveBoot = r; });   /* analytics.js ждёт его, если запись в журнал случилась раньше загрузки */
   window.__khHas = function (n) { return !!have[n]; };
 
@@ -32,15 +33,24 @@
       document.head.appendChild(s);
     });
   }
+  function chain(list) { return list.reduce(function (p, u) { return p.then(function () { return script(u); }); }, Promise.resolve()); }
+  /* апгрейд: подключаем Firebase и App Check (один раз) */
+  function upgrade() {
+    if (fbP) return fbP;
+    fbP = chain(FBS).then(function () { window.__khMode = 'full'; window.dispatchEvent(new Event('kh-fb')); });
+    return fbP;
+  }
+  window.__khUpgrade = upgrade;
   function loadBase() {
     if (baseP) return baseP;
     baseState = 1;
-    baseP = BASE.reduce(function (p, u) { return p.then(function () { return script(u); }); }, Promise.resolve()).then(function () { baseState = 2; resolveBoot(); setTimeout(function () { need(['ads']); }, 3000); });   /* рекламу докачиваем сами, когда основа уже есть */
+    baseP = chain(BASE).then(function () { baseState = 2; resolveBoot(); });
     return baseP;
   }
-  /* грузит основу и перечисленные модули; возвращает Promise */
+  /* грузит основу и перечисленные модули; Firebase — только если он нужен хоть одному из них. Возвращает Promise */
   function need(names) {
-    return loadBase().then(function () {
+    var fb = names.some(function (n) { return n !== 'fx'; });
+    return (fb ? upgrade() : Promise.resolve()).then(loadBase).then(function () {
       var seq = ORDER.filter(function (n) { return names.indexOf(n) > -1 && !have[n]; });
       return seq.reduce(function (p, n) {
         return p.then(function () {
@@ -93,10 +103,22 @@
       setTimeout(function () { var x = target; target = null; try { if (x && x.isConnected) x.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); } catch (er) {} }, 30);
     });
   }
-  function everything() { need(ORDER); }
+  /* счётчик «кто ждёт игру» на значке «Комнаты» — без Firebase, одним лёгким запросом к воркеру */
+  function roomsBadge() {
+    fetch(WORKER + '/rooms').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.rooms) return;
+      window.__khRoomsLite = j.rooms;
+      var b = document.getElementById('rbadge'); if (b && j.rooms.length) { b.textContent = j.rooms.length; b.hidden = false; }
+    }).catch(function () {});
+  }
+
   if (returning()) {
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', everything); else everything();
+    window.__khMode = 'full';
+    var all = function () { need(ORDER); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', all); else all();
   } else {
+    window.__khMode = 'lite';
     document.addEventListener('click', onClick, true);
+    if (document.readyState === 'complete') setTimeout(roomsBadge, 300); else window.addEventListener('load', function () { setTimeout(roomsBadge, 300); });
   }
 })();

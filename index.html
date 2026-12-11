@@ -448,7 +448,7 @@ html.menu-lock main > *:not(#ptop):not(#menu){visibility:hidden}
 
 <script src="firebase-config.js"></script>
 <script src="version.js"></script><script src="version-check.js"></script>
-<script src="analytics.js?v=26"></script>
+<script src="analytics.js?v=27"></script>
 <script>
 /* сердечки на фоне и подпись языка рисуем сразу, без ожидания остальных скриптов */
 (function(){var h=document.getElementById('hearts'),i,s,y;for(i=0;i<16;i++){s=document.createElement('span');y=Math.random()*90;s.textContent='\u2665\uFE0E';s.style.cssText='left:'+Math.random()*100+'%;font-size:'+(14+Math.random()*34)+'px;opacity:'+(.25+Math.random()*.35)+';animation-duration:'+(14+Math.random()*16)+'s;animation-delay:-'+Math.random()*30+'s;--y:'+y;h.appendChild(s)}
@@ -459,7 +459,7 @@ b.onclick=function(e){e.stopPropagation();m.hidden=!m.hidden;b.setAttribute('ari
 document.addEventListener('click',function(){m.hidden=true;b.setAttribute('aria-expanded','false')})}})();
 </script>
 <!-- Firebase и остальные скрипты грузит boot.js: у вернувшегося игрока сразу, у нового посетителя только после первого нажатия -->
-<script src="boot.js?v=8"></script>
+<script src="boot.js?v=9"></script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b768ba0e7ece4c259e179c15b129aa55"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

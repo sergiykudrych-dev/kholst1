@@ -5,6 +5,13 @@ new MutationObserver(() => document.documentElement.classList.toggle('dlg-lock',
   .observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'], childList: true });
 const $ = s => document.querySelector(s), dlg = $('#dlg'), link = $('#link');
 /* модули (новости, друзья, push…) подгружаются boot.js по нажатию; onMod запускает код, когда модуль появился */
+/* всплывающая подсказка: через друзей, если они загружены, иначе своя */
+const toast = m => {
+  if (window.Friends && Friends.toast) return Friends.toast(m);
+  const t = document.createElement('div'); t.textContent = window.T ? T(m) : m; t.setAttribute('role', 'status');
+  t.style.cssText = 'position:fixed;left:50%;bottom:96px;transform:translateX(-50%);max-width:86vw;padding:12px 18px;border-radius:16px;background:#4A1236;color:#fff;font:700 14px Manrope,sans-serif;text-align:center;z-index:2147483000;box-shadow:0 8px 24px rgba(0,0,0,.35)';
+  document.body.append(t); setTimeout(() => t.remove(), 3200);
+};
 const onMod = (n, fn) => { if (window.__khHas && __khHas(n)) fn(); else addEventListener('kh-mod-' + n, fn, { once: true }); };
 let roomPage = '', roomCode = '';
 const paintFriends = () => {
@@ -38,7 +45,7 @@ const open = page => {
     Busy.show('Отправляем приглашение…');
     Friends.sendInvite(page, code).then(
       () => { Friends.clearTarget(); created(page); location.href = new URL(page + '#room=' + code + '&host=1', location.href).href; setTimeout(Busy.hide, 8000); },
-      () => { Busy.hide(); Friends.clearTarget(); Friends.toast('Не удалось отправить приглашение, отправьте ссылку вручную'); showRoom(page, code); });
+      () => { Busy.hide(); Friends.clearTarget(); toast('Не удалось отправить приглашение, отправьте ссылку вручную'); showRoom(page, code); });
     return;
   }
   showRoom(page, code);
@@ -234,6 +241,7 @@ const paintWho = () => {
 };
 paintWho();
 Profile.init().then(() => { paintWho(); guestBanner(); }).catch(() => {});
+addEventListener('kh-fb', () => { Profile.init().then(() => { paintWho(); guestBanner(); }).catch(() => {}); });   /* Firebase подключили позже */
 /* Полоса для гостя: нет ни Telegram, ни Google. Крестик скрывает её на сутки */
 function guestBanner() {
   const g = $('#gban'); if (!g) return;
@@ -253,7 +261,7 @@ $('#rfr').onclick = e => {
   b.disabled = true; Busy.show('Отправляем приглашение…');
   Friends.inviteTo(b.dataset.u, roomPage, roomCode).then(
     () => markPub().then(() => { created(roomPage); location.href = new URL(roomPage + '#room=' + roomCode + '&host=1', location.href).href; setTimeout(Busy.hide, 8000); }),
-    () => { Busy.hide(); b.disabled = false; Friends.toast('Не удалось отправить, попробуйте ссылкой'); });
+    () => { Busy.hide(); b.disabled = false; toast('Не удалось отправить, попробуйте ссылкой'); });
 };
 onMod('push', () => {
   Push.installButton($('#inst'));
@@ -291,8 +299,9 @@ setVis('pri');
 function markPub() {
   if (vis !== 'pub' || !roomCode) return Promise.resolve();
   try { window.Track && Track.event('open_created', { game: roomPage.replace(/\.html$/, ''), det: 'open' }); } catch (e) {}
-  const job = Profile.init().then(uid => uid && firebase.database().ref('rooms/' + roomCode + '/pub').set({ t: Date.now(), h: uid })).catch(() => {});
-  return Promise.race([job, new Promise(r => setTimeout(r, 2500))]);
+  /* открытая комната пишется в базу: подключаем Firebase, если он ещё не подключён (режим lite) */
+  const job = (window.__khUpgrade ? __khUpgrade() : Promise.resolve()).then(() => Profile.init()).then(uid => uid && firebase.database().ref('rooms/' + roomCode + '/pub').set({ t: Date.now(), h: uid })).catch(() => {});
+  return Promise.race([job, new Promise(r => setTimeout(r, 6000))]);
 }
 
 /* Список открытых комнат */
@@ -312,18 +321,33 @@ function markPub() {
     $('#oq').hidden = false;
     box.innerHTML = list.map(r => { const m = Math.max(1, Math.round((now - r.t) / 60000)); return `<div class="or2"><i>${Kit0(r.a || '🙂')}</i><span class="t"><b data-noi18n>${Kit0(r.n || 'Без имени')}</b><small><em>${NM[r.g][0]}</em><span>${NM[r.g][1]}</span></small><small class="w">ждёт ${m} мин</small></span><button type="button" data-r="${Kit0(r.k)}">Играть</button></div>`; }).join('');
   }
+  /* Без Firebase (новичок): список берём у воркера. Если воркер недоступен — подключаем Firebase и читаем из базы, как раньше. */
+  let liteT = 0, ticking = false;
+  function liteFetch() {
+    if (window.firebase) return;
+    fetch((window.__khWorker || 'https://twosome-bot.sergiykudrych2001.workers.dev') + '/rooms').then(r => { if (!r.ok) throw 0; return r.json(); })
+      .then(j => { rooms = (j.rooms || []).map(x => Object.assign({}, x)); paint(); })
+      .catch(() => { clearInterval(liteT); liteT = 0; if (window.__khUpgrade) __khUpgrade().then(() => { live = false; listen(); }); });
+  }
   function listen() {
     if (live) return; live = true;
+    if (!ticking) { ticking = true; setInterval(paint, 30000); }
+    if (!window.firebase) {
+      if (window.__khRoomsLite) { rooms = window.__khRoomsLite.map(x => Object.assign({}, x)); paint(); } else liteFetch();
+      if (!liteT) liteT = setInterval(() => { if (odlg.open) liteFetch(); }, 15000);
+      return;
+    }
+    if (liteT) { clearInterval(liteT); liteT = 0; }
     Profile.init().then(uid => {
       if (!uid) return; me = uid;
       firebase.database().ref('rooms/_open').on('value', s => {
         const v = s.val() || {}; rooms = Object.keys(v).filter(k => /^[a-z0-9]{6,20}$/.test(k)).map(k => Object.assign({ k }, v[k])); paint();
       }, () => { cnt.textContent = 'Список пока недоступен'; });
     }).catch(() => {});
-    setInterval(paint, 30000);
   }
   listen();
-  btn.onclick = () => { odlg.showModal(); paint(); try { document.activeElement.blur(); } catch (e) {} };
+  addEventListener('kh-fb', () => { live = false; listen(); });   /* Firebase подключили (друзья, меню и т. п.): дальше список идёт из базы */
+  btn.onclick = () => { odlg.showModal(); if (!window.firebase) liteFetch(); paint(); try { document.activeElement.blur(); } catch (e) {} };
   $('#ox').onclick = () => odlg.close();
   odlg.onclick = e => {
     const r = odlg.getBoundingClientRect(); if (e.target === odlg && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) return odlg.close();
@@ -331,14 +355,14 @@ function markPub() {
     const k = b.dataset.r, room = rooms.find(x => x.k === k); if (!room) return;
     b.disabled = true; b.textContent = '…';
     /* занимаем комнату: кто первый нажал, тот и заходит */
-    firebase.database().ref('rooms/_open/' + k).transaction(x => { if (!x) return x; if (x.j) return; x.j = me; return x; }).then(res => {
+    (window.__khUpgrade ? __khUpgrade() : Promise.resolve()).then(() => Profile.init()).then(uid => { if (!uid) throw new Error('noauth'); me = uid; return firebase.database().ref('rooms/_open/' + k).transaction(x => { if (!x) return x; if (x.j) return; x.j = me; return x; }); }).then(res => {
       const v = res.snapshot.val();
       if (res.committed && v && v.j === me) {
         try { window.Track && Track.event('open_joined', { game: room.g, who: room.n || '' }); } catch (e) {}
         location.href = new URL(room.g + '.html#room=' + k, location.href).href;
-      } else { b.textContent = 'Занято'; Friends.toast('Эту комнату уже заняли — выберите другую'); }
-    }).catch(() => { b.disabled = false; b.textContent = 'Играть'; Friends.toast('Не получилось, проверьте интернет'); });
+      } else { b.textContent = 'Занято'; toast('Эту комнату уже заняли — выберите другую'); }
+    }).catch(() => { b.disabled = false; b.textContent = 'Играть'; toast('Не получилось, проверьте интернет'); });
   };
-  $('#omake').onclick = () => { odlg.close(); wantPub = true; Friends.toast('Выберите игру — комната будет открытой 🌍'); };
+  $('#omake').onclick = () => { odlg.close(); wantPub = true; toast('Выберите игру — комната будет открытой 🌍'); };
   window.__wantPub = () => { const w = wantPub; wantPub = false; return w; };
 })();

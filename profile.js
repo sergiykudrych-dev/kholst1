@@ -87,6 +87,8 @@
     } catch (e) {}
   };
   P.reserved = isReserved;
+  /* Firebase подключили позже (главная новичка): входим и отправляем имя, если оно уже выбрано */
+  window.addEventListener('kh-fb', () => { P.init().then(() => { if (P.has()) P.push(); }).catch(() => {}); });
   P.save = function (name, avatar, force) {
     if (!force && isReserved(name)) return false;
     store.set('kh_name', clean(name)); store.set('kh_avatar', avatar || ''); store.set('kh_skip', '');
@@ -144,6 +146,7 @@
   }
   P.init = function () {
     if (P._init) return P._init;
+    if (!window.firebase) return Promise.resolve(null);   /* главная новичка работает без Firebase; результат не запоминаем: после подключения войдём как обычно */
     P._init = (async () => {
       /* Роботов (проверка рекламы Google, поисковые и тестовые браузеры) не заводим как игроков: без входа нет профиля, статистики и записей в базе */
       try { if (navigator.webdriver || /bot|crawl|spider|slurp|adsbot|mediapartners|apis-google|google-inspectiontool|google-read-aloud|storebot|lighthouse|pagespeed|headlesschrome|phantomjs|python-requests|curl\//i.test(navigator.userAgent || '')) { P.bot = true; return null; } } catch (e) {}

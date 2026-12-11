@@ -23,11 +23,17 @@
     friend_added: () => 'friend_added', profile_saved: p => ['profile_saved', p.method === 'telegram' ? 'saved_tg' : p.method === 'google' ? 'saved_google' : null].filter(Boolean), tg_login: () => ['tg_app', 'saved_tg'], feedback_sent: () => 'feedback_sent', auth_pick: p => 'auth_pick_' + (p.method === 'telegram' ? 'tg' : 'google'), name_set: () => 'name_set',
     promo_view: () => 'promo_view', promo_click: p => ['promo_click', 'promo_click_' + (p.where === 'end' ? 'end' : 'home')]
   };
+  /* Главная новичка работает без Firebase (режим lite из boot.js): журнал и счётчики уходят через воркер */
+  const isLite = () => window.__khMode === 'lite' && !window.firebase;
+  const devId = () => { try { let d = localStorage.getItem('kh_dev'); if (!d) { d = Math.random().toString(36).slice(2, 12); localStorage.setItem('kh_dev', d); } return d.replace(/[^a-z0-9]/g, '').slice(0, 12); } catch (e) { return ''; } };
+  const WORKER = 'https://twosome-bot.sergiykudrych2001.workers.dev';
+  const post = body => { const d = devId(); if (!d) return Promise.resolve(false); return fetch(WORKER + '/act', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ d }, body)), keepalive: true }).then(r => r.ok || r.status === 429, () => false).catch(() => false); };
   async function own(name, params) {
     try {
       const f = OWN[name], keys = f && f(params || {}); if (!keys) return;
       try { if (localStorage.getItem('kh_me') === '1' || localStorage.getItem('kh_owner') === '1') return; } catch (e) {}   /* свои заходы и игры владельца не считаем нигде */
       if (/^promo_/.test(name)) { try { if (localStorage.getItem('kh_me') === '1' || localStorage.getItem('kh_owner') === '1') return; } catch (e) {} }   /* свои нажатия на рекламу не считаем */
+      if (isLite()) { const ok = await post({ k: [].concat(keys) }); if (!ok && window.__khUpgrade) { await window.__khUpgrade(); return own(name, params); } return; }   /* только счётчики событий; «уникальные люди» посчитаются, когда подключится Firebase */
       if (!window.Profile && window.__khBoot) await window.__khBoot;   /* главная грузит Firebase позже: ждём */
       if (!(window.Profile && window.firebase && firebase.database && Profile.init)) return;
       const uid = await Profile.init(); if (!uid) return;
@@ -60,6 +66,18 @@
       const key = name + '|' + g + '|' + x, now = Date.now();
       if (key === actLast && now - actAt < 2000) return;   /* не дублируем одно и то же подряд */
       actLast = key; actAt = now;
+      if (isLite()) {
+        let n = ''; try { n = String((window.Profile && Profile.name && Profile.name()) || localStorage.getItem('kh_name') || ''); } catch (e) {}
+        const rec = { a: name, n: n.slice(0, 40) };
+        if (g) rec.g = g;
+        if (x) rec.x = x;
+        try { rec.s = window.Profile && Profile.inTg && Profile.inTg() ? 'tg' : 'web'; } catch (e) {}
+        try { const c = String(localStorage.getItem('kh_fcode') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 12); if (c) rec.c = c; } catch (e) {}
+        actN++;
+        const ok = await post(rec);
+        if (!ok && window.__khUpgrade) { actLast = ''; actN--; await window.__khUpgrade(); return act(name, params); }   /* воркер недоступен: пишем через Firebase, как раньше */
+        return;
+      }
       if (!window.Profile && window.__khBoot) await window.__khBoot;   /* главная грузит Firebase позже: ждём */
       if (!(window.Profile && window.firebase && firebase.database && Profile.init)) return;
       const uid = await Profile.init(); if (!uid) return;
@@ -206,6 +224,12 @@
     let ss = null; try { ss = sessionStorage.getItem('kh_vis'); } catch (e) {}
     if (ss) return;                                   /* одно посещение на сессию, не каждая страница */
     try { sessionStorage.setItem('kh_vis', '1'); } catch (e) {}
+    if (isLite()) {   /* visit.js не отправил заход: считаем через воркер */
+      const day = new Date().toISOString().slice(0, 10), k = ['v_all', 'v_' + src()];
+      let d = null; try { d = localStorage.getItem('kh_vday'); } catch (e) {}
+      if (d !== day) { try { localStorage.setItem('kh_vday', day); } catch (e) {} k.push('p_all'); }
+      await post({ k }); return;
+    }
     if (!window.Profile && window.__khBoot) await window.__khBoot;
     if (!(window.Profile && Profile.init && window.firebase)) return;
     const uid = await Profile.init(); if (!uid) return;
