@@ -1,6 +1,6 @@
 /* Загрузка Firebase и остальных скриптов главной.
    Вернувшийся игрок (есть имя, свой флаг, ссылка-приглашение, Telegram) — грузим сразу, как раньше.
-   Новый посетитель, который просто смотрит: ничего из этого не грузим, пока он не нажмёт или не начнёт печатать.
+   Новый посетитель, который просто смотрит: ничего из этого не грузим, пока он не нажмёт на кнопку, ссылку или поле (фон, прокрутка и текст не считаются).
    Первое нажатие по кнопке/ссылке мы придерживаем и повторяем, когда всё загрузится. */
 (function () {
   'use strict';
@@ -37,7 +37,7 @@
   function onClick(e) {
     if (done) return;
     var t = e.target && e.target.closest && e.target.closest('a,button,label,summary,input,select,textarea,[role="button"],[onclick]');
-    if (!t) { load(); return; }
+    if (!t) return;   /* нажатие по фону, тексту, картинке — ничего не грузим */
     var h = t.tagName === 'A' ? (t.getAttribute('href') || '') : null;
     if (h !== null && /^[a-z0-9_-]+\.html$/i.test(h)) { return; }   /* обычная ссылка на другую страницу: пусть работает сразу */
     e.preventDefault(); e.stopImmediatePropagation();
@@ -47,7 +47,6 @@
   if (returning()) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   } else {
-    ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) { window.addEventListener(ev, go, { capture: true, once: true, passive: true }); });
     document.addEventListener('click', onClick, true);
   }
 })();
