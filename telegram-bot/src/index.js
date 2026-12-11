@@ -476,7 +476,7 @@ export default {
         return toks.length ? { via: 'push', toks } : { via: null };
       };
       if (url.pathname === '/admin/reach') {
-        const res = []; for (const uid of uids) { const r = await route(String(uid)); res.push({ uid, via: r.via }); }
+        const res = []; for (let i = 0; i < uids.length; i += 12) { const part = await Promise.all(uids.slice(i, i + 12).map(async uid => { const r = await route(String(uid)).catch(() => ({ via: null })); return { uid, via: r.via }; })); res.push(...part); }   /* пачками по 12 параллельно, а не по одному */
         return reply(200, { results: res });
       }
       const title = String(b.title || 'Twosome').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 60) || 'Twosome';

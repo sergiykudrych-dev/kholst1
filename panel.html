@@ -272,7 +272,7 @@ async function msgPost(path, body) {
 async function loadPeople() {
   const db = firebase.database(), days = [], now = new Date();
   for (let i = 0; i < 7; i++) days.push(new Date(now - i * 864e5).toISOString().slice(0, 10));
-  const snaps = await Promise.all(days.map(d => db.ref('activity/' + d).once('value').catch(() => null)));
+  const snaps = await Promise.all(days.map(d => db.ref('activity/' + d).orderByKey().limitToLast(800).once('value').catch(() => null)));   /* не больше 800 последних записей за день: иначе список растёт вместе с активностью */
   const m = new Map(), today = days[0];
   snaps.forEach((sn, i) => { if (!sn) return; sn.forEach(c => { const x = c.val(); if (!x || !x.u || !/^[\w-]{3,60}$/.test(x.u)) return;
     const p = m.get(x.u) || { u: x.u, n: '', t: 0, today: false }; if (x.n && x.n !== 'без имени') p.n = x.n; else if (!p.n) p.n = '';
