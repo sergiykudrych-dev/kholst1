@@ -72,7 +72,7 @@ html body .wl{display:block;position:fixed;top:16px;right:24px;z-index:33}
 html body .ptop{right:84px}
 @media (max-width:1099px){html body .ptop{right:80px}html body .wl{right:20px;top:14px}}
 /* Экраны-вкладки (Комнаты, Друзья, Уведомления) как страницы на широком экране */
-html body dialog.scr[open]{top:104px;width:min(760px,calc(100vw - 80px));max-height:calc(100dvh - 128px);padding:0 4px 24px;border-radius:0}
+html body dialog.scr[open]{top:104px;bottom:auto;width:min(760px,calc(100vw - 80px));max-height:calc(100dvh - 128px);padding:0 4px 24px;border-radius:0}
 html body dialog.scr h2{font-size:clamp(36px,4vw,52px)!important;margin-bottom:12px!important}
 html body dialog.scr > p{font-size:17px;margin:0 0 18px}
 html body dialog#odlg.scr[open]{width:min(1180px,calc(100vw - 80px))}

@@ -42,7 +42,8 @@
       function check() {
         var ok = false;
         try { var d = f.contentDocument; ok = !!(d && d.body && d.body.querySelector('iframe,img,a,ins,video,canvas,object,embed')); } catch (e) { ok = true; }
-        wrap.style.display = ok ? '' : 'none';
+        var g = wrap.closest ? wrap.closest('.ast-gap') : null;
+        (g || wrap).style.display = ok ? '' : 'none';
       }
       setTimeout(check, 8000); setTimeout(check, 20000);
     }
@@ -60,7 +61,7 @@
     function put(at, size) {
       if (!at) return;
       var el = box(size); el.classList.add('ast-home'); el.style.margin = '0 auto';
-      var gap = document.createElement('div'); gap.style.cssText = 'padding:10px 0'; gap.appendChild(el);
+      var gap = document.createElement('div'); gap.className = 'ast-gap'; gap.style.cssText = 'padding:10px 0'; gap.appendChild(el);
       at.insertAdjacentElement('afterend', gap);
     }
     var wide = matchMedia('(min-width:820px)').matches, mid = !wide && matchMedia('(min-width:700px)').matches;
@@ -76,7 +77,7 @@
       sd.style.cssText += ';position:fixed;top:96px;right:calc((100vw - 1420px)/4);margin:0;z-index:5';
       document.body.appendChild(sd);
     }
-    if (games.length >= 9 && !wide && !mid) put(games[8], '320x50');
+    if (games.length >= 6 && !wide && !mid) put(games[5], '320x50');
   }
 
   var SB_SRC = 'https://bauval.org/14/b96e1aeb0df98603d54629962baaa4b8', SB_GAP = 600000, sbDone = false;
