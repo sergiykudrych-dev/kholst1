@@ -50,7 +50,7 @@
 .pt-cf{margin:12px 0;padding:14px;border-radius:18px;background:#fff;text-align:center;font-weight:700}.pt-cf .r{display:flex;gap:8px;margin-top:10px}
 .pt-cf button,.pt-ok{flex:1;min-height:46px;border:0;border-radius:14px;font:800 15px Manrope,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
 .pt-cf .y,.pt-ok{background:#B5295C;color:#fff}.pt-cf .n{background:#FFE4EF;color:#B5295C}
-.pt-dbl{display:block;width:100%;margin-top:8px;min-height:44px;border:0;border-radius:14px;background:#F5B82E;color:#4A2A00;font:800 15px Manrope,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}.pt-dbl:disabled{opacity:.6}.pt-dbl.wait:disabled{background:#D9CBD2;color:#8A7580;opacity:1}\n.pt-ok{display:flex;align-items:center;justify-content:center;width:100%;margin-top:10px;text-decoration:none}`;
+.pt-ok{display:flex;align-items:center;justify-content:center;width:100%;margin-top:10px;text-decoration:none}`;
     document.head.appendChild(s);
   }
 
@@ -131,19 +131,6 @@ ${msg ? `<p class="pt-note pt-warn">${esc(msg)}</p>` : ''}
     const b = document.getElementById('ptsb'); if (b) b.setAttribute('aria-label', 'Очки: ' + p + (P.data.guest ? '. Аккаунт не подключён' : ''));
   };
 
-  /* Реклама Adsgram (только в Telegram): удвоение очка за победу */
-  const BLOCK = '63168';
-  const inTg = () => { try { return !!(window.Profile && Profile.inTg && Profile.inTg()); } catch (e) { return false; } };
-  let adCtl = null;
-  const adLoad = () => new Promise(res => { if (window.Adsgram) return res(true); const sc = document.createElement('script'); sc.src = 'https://sad.adsgram.ai/js/sad.min.js'; sc.onload = () => res(!!window.Adsgram); sc.onerror = () => res(false); document.head.appendChild(sc); });
-  async function watch() {
-    if (!(await adLoad())) throw new Error('load');
-    adCtl = adCtl || window.Adsgram.init({ blockId: BLOCK });
-    let r;
-    try { r = await adCtl.show(); }   /* Reward: успех только если реклама досмотрена; пропуск — отказ-объект {error,done,state,description} */
-    catch (x) { const e = new Error(x && x.error ? 'noad' : 'skip'); e.info = x && (x.description || x.state) || ''; throw e; }
-    if (r && r.done === false) throw new Error('skip');
-  }
   const SKIP = { pair: 'С этим партнёром сегодня очки уже не начисляются (до 5 партий в сутки).', day: 'Дневной лимит очков достигнут: 10 в сутки.' };
 
   /* Строка с очками в окне конца партии (только игры с победой/поражением) */
@@ -161,19 +148,6 @@ ${msg ? `<p class="pt-note pt-warn">${esc(msg)}</p>` : ''}
         const l = document.createElement('div'); const T = window.T || (x => x); l.innerHTML = '🪙 ' + T('Очки') + ': <b style="color:#B5295C">' + P.data.balance + '</b> · ' + T('сегодня') + ' ' + P.data.today + ' / 10'; el.append(l);
         const note = msg || (P.data.skip && SKIP[P.data.skip]);
         if (note) { const n = document.createElement('div'); n.style.cssText = 'margin-top:4px;font-weight:600;font-size:13px;color:#B5295C'; n.textContent = note; el.append(n); }
-        const fresh = Date.now() - lastResAt < 20000, winNow = fresh && lastRes === 'win', notWin = fresh && lastRes && lastRes !== 'win', waiting = winNow && !(P.data.dbl > 0) && !P.data.skip && Date.now() - t0 < 8000;
-        if (inTg() && !msg && waiting) {
-          const w = document.createElement('button'); w.type = 'button'; w.className = 'pt-dbl wait'; w.disabled = true; w.textContent = '🎬 Удвоить очки за рекламу'; el.append(w);
-        } else if (P.data.dbl > 0 && inTg() && !msg && !notWin) {
-          const b = document.createElement('button'); b.type = 'button'; b.className = 'pt-dbl'; b.disabled = busy; b.textContent = busy ? 'Подождите…' : '🎬 Удвоить очки за рекламу';
-          b.onclick = async () => {
-            busy = true; fill();
-            try { await watch(); const j = await call('/double'); if (j.ok) { P.data = j; paintChip(); msg = 'Очки удвоены ✓'; } else msg = j.error === 'cap' ? 'Дневной лимит очков достигнут.' : 'Не получилось начислить.'; }
-            catch (e) { msg = e && e.message === 'skip' ? 'Реклама не досмотрена, очки не удвоены.' : 'Реклама сейчас недоступна.' + (e && e.info ? ' (' + String(e.info).slice(0, 60) + ')' : ''); }
-            busy = false; fill();
-          };
-          el.append(b);
-        }
       };
       fill();
       const h = card.querySelector('h2'); h ? h.after(el) : card.prepend(el);

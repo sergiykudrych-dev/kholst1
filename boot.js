@@ -9,7 +9,7 @@
   var FBS = [G + 'firebase-app-compat.js', G + 'firebase-auth-compat.js', G + 'firebase-database-compat.js', G + 'firebase-app-check-compat.js', 'appcheck.js?v=1'];
   var BASE = ['profile.js?v=16', 'home.js?v=8'];
   /* модуль → файл. Порядок в ORDER — порядок выполнения, если грузится несколько сразу */
-  var MODS = { stats: 'stats.js?v=2', news: 'news.js?v=3', friends: 'friends.js?v=14', push: 'push.js?v=7', fx: 'fx.js?v=6', points: 'points.js?v=15', inbox: 'inbox.js?v=6', ads: 'ads.js@home' };
+  var MODS = { stats: 'stats.js?v=2', news: 'news.js?v=4', friends: 'friends.js?v=14', push: 'push.js?v=7', fx: 'fx.js?v=6', points: 'points.js?v=16', inbox: 'inbox.js?v=6', ads: 'ads.js@home' };
   var ORDER = ['stats', 'news', 'friends', 'push', 'fx', 'points', 'inbox', 'ads'];
   /* какая кнопка какие модули требует. Игры и «Комнаты» здесь нет: им хватает режима lite */
   var RULES = [
