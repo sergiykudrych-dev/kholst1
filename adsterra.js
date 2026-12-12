@@ -1,11 +1,12 @@
 /* Реклама Adsterra: два баннера, без Firebase.
    data-mode="home": тонкий баннер 320x50 после третьей игры на главной.
    data-mode="game": баннер 300x250 в окне конца партии (не чаще раза в 90 секунд).
-   Грузится лениво: только когда блок попал в зону видимости. В Telegram не показывается. */
+   Грузится лениво: только когда блок попал в зону видимости. В Telegram показывается только баннер в окне конца партии (на главной нет). */
 (function () {
   var mode = document.currentScript && document.currentScript.dataset.mode;
   if (!mode) return;
-  if (window.Telegram && Telegram.WebApp && Telegram.WebApp.initData) return;
+  var inTg = !!(window.Telegram && Telegram.WebApp && Telegram.WebApp.initData);
+  if (inTg && mode === 'home') return;
   var UNITS = {
     '320x50': { key: '914f4442b2303896c5439038d5d90218', w: 320, h: 50 },
     '300x250': { key: 'b2cb90e5800782ebcf3d13cc5c1edb2a', w: 300, h: 250 }
