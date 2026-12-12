@@ -147,7 +147,7 @@ ${msg ? `<p class="pt-note pt-warn">${esc(msg)}</p>` : ''}
         if (P.data.guest) { const g = document.createElement('div'); g.style.cssText = 'font-weight:700;font-size:13px;color:#B5295C'; g.textContent = '🪙 Очки не начисляются: войдите на главной через Telegram или Google'; el.append(g); return; }
         const l = document.createElement('div'); const T = window.T || (x => x); l.innerHTML = '🪙 ' + T('Очки') + ': <b style="color:#B5295C">' + P.data.balance + '</b> · ' + T('сегодня') + ' ' + P.data.today + ' / 10'; el.append(l);
         const note = msg || (P.data.skip && SKIP[P.data.skip]);
-        if (note) { const n = document.createElement('div'); n.style.cssText = 'margin-top:4px;font-weight:600;font-size:13px;color:#B5295C'; n.textContent = note; el.append(n); }
+        if (note) { const n = document.createElement('div'); n.style.cssText = 'margin:6px auto 0;max-width:290px;font-weight:600;font-size:12.5px;line-height:1.35;color:#9A6A82;text-wrap:balance'; n.textContent = note; el.append(n); }
       };
       fill();
       const h = card.querySelector('h2'); h ? h.after(el) : card.prepend(el);
