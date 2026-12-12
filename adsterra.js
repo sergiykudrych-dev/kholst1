@@ -1,5 +1,5 @@
 /* Реклама Adsterra: два баннера, без Firebase.
-   data-mode="home": баннер 320x50 после третьей игры и второй баннер после девятой (на широком экране 300x250, на телефоне 320x50).
+   data-mode="home": после третьей игры баннер 728x90 (экран от 820 px) или 320x50 (уже); на узком экране второй 320x50 после девятой, на широком второго нет.
    На главной на широком экране (от 1480x760) справа в пустом поле ещё фиксированный баннер 160x600.
    data-mode="game": баннер 300x250 в окне конца партии (не чаще раза в 90 секунд).
    Social Bar (юнит 32825355): подключается в играх, когда после окна конца партии начинается новая партия; один раз за открытие страницы и не чаще раза в 10 минут.
@@ -12,6 +12,7 @@
   var UNITS = {
     '320x50': { key: '914f4442b2303896c5439038d5d90218', w: 320, h: 50 },
     '300x250': { key: 'b2cb90e5800782ebcf3d13cc5c1edb2a', w: 300, h: 250 },
+    '728x90': { key: '39c864f0e8e433f46a6449a6ec830ad7', w: 728, h: 90 },
     '160x600': { key: '892581635c47ef560b4962bebfa57ce6', w: 160, h: 600 }
   };
   var LS = {
@@ -55,7 +56,8 @@
       var gap = document.createElement('div'); gap.style.cssText = 'padding:10px 0'; gap.appendChild(el);
       at.insertAdjacentElement('afterend', gap);
     }
-    put(games.length >= 3 ? games[2] : games[games.length - 1], '320x50');
+    var wide = matchMedia('(min-width:820px)').matches;
+    put(games.length >= 3 ? games[2] : games[games.length - 1], wide ? '728x90' : '320x50');
     if (!document.querySelector('.ast-side')) {
       var st = document.createElement('style');
       st.textContent = '@media (max-width:1479px),(max-height:759px){.ast-side{display:none!important}}';
@@ -64,7 +66,7 @@
       sd.style.cssText += ';position:fixed;top:96px;right:calc((100vw - 1420px)/4);margin:0;z-index:5';
       document.body.appendChild(sd);
     }
-    if (games.length >= 9) put(games[8], matchMedia('(min-width:700px)').matches ? '300x250' : '320x50');
+    if (games.length >= 9 && !wide) put(games[8], '320x50');
   }
 
   var SB_SRC = 'https://bauval.org/14/b96e1aeb0df98603d54629962baaa4b8', SB_GAP = 600000, sbDone = false;
