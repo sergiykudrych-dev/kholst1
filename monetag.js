@@ -1,16 +1,21 @@
-/* Реклама Monetag (зона 12480721). Грузится через 5 секунд после загрузки страницы.
+/* Реклама Monetag. Грузится через 5 секунд после загрузки страницы.
+   Зоны: 12480721 (tag.min.js), 12480722 (vignette.min.js, частоту показа задают в кабинете Monetag).
    Не показывается: в Telegram, внутри партии (в адресе есть room=), на панели и страницах политики (там файл не подключён). */
 (function () {
-  var SRC = 'https://nap5k.com/tag.min.js';
-  var ZONE = '12480721';
+  var ZONES = [
+    ['12480721', 'https://nap5k.com/tag.min.js'],
+    ['12480722', 'https://n6wxm.com/vignette.min.js']
+  ];
   if (/room=/.test(location.hash) || /[?&]tgroom=/.test(location.search)) return;
   if (window.Telegram && Telegram.WebApp && Telegram.WebApp.initData) return;
   var done = 0;
   function go() {
     if (done) return; done = 1;
-    var s = document.createElement('script');
-    s.dataset.zone = ZONE; s.src = SRC;
-    (document.body || document.documentElement).appendChild(s);
+    ZONES.forEach(function (z) {
+      var s = document.createElement('script');
+      s.dataset.zone = z[0]; s.src = z[1];
+      (document.body || document.documentElement).appendChild(s);
+    });
   }
   function arm() { setTimeout(go, 5000); }
   if (document.readyState === 'complete') arm(); else addEventListener('load', arm);
