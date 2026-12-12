@@ -1,5 +1,6 @@
 /* Реклама Adsterra: два баннера, без Firebase.
    data-mode="home": баннер 320x50 после третьей игры и второй баннер после девятой (на широком экране 300x250, на телефоне 320x50).
+   На главной на широком экране (от 1480x760) справа в пустом поле ещё фиксированный баннер 160x600.
    data-mode="game": баннер 300x250 в окне конца партии (не чаще раза в 90 секунд).
    Social Bar (юнит 32825355): подключается в играх, когда после окна конца партии начинается новая партия; один раз за открытие страницы и не чаще раза в 10 минут.
    Грузится лениво: только когда блок попал в зону видимости. В Telegram показывается только баннер в окне конца партии (на главной нет). */
@@ -10,7 +11,8 @@
   if (inTg && mode === 'home') return;
   var UNITS = {
     '320x50': { key: '914f4442b2303896c5439038d5d90218', w: 320, h: 50 },
-    '300x250': { key: 'b2cb90e5800782ebcf3d13cc5c1edb2a', w: 300, h: 250 }
+    '300x250': { key: 'b2cb90e5800782ebcf3d13cc5c1edb2a', w: 300, h: 250 },
+    '160x600': { key: '892581635c47ef560b4962bebfa57ce6', w: 160, h: 600 }
   };
   var LS = {
     get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -54,6 +56,14 @@
       at.insertAdjacentElement('afterend', gap);
     }
     put(games.length >= 3 ? games[2] : games[games.length - 1], '320x50');
+    if (!document.querySelector('.ast-side')) {
+      var st = document.createElement('style');
+      st.textContent = '@media (max-width:1479px),(max-height:759px){.ast-side{display:none!important}}';
+      document.head.appendChild(st);
+      var sd = box('160x600'); sd.classList.add('ast-side');
+      sd.style.cssText += ';position:fixed;top:96px;right:calc((100vw - 1420px)/4);margin:0;z-index:5';
+      document.body.appendChild(sd);
+    }
     if (games.length >= 9) put(games[8], matchMedia('(min-width:700px)').matches ? '300x250' : '320x50');
   }
 
