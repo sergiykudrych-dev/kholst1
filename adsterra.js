@@ -1,5 +1,5 @@
 /* Реклама Adsterra: два баннера, без Firebase.
-   data-mode="home": тонкий баннер 320x50 после третьей игры на главной.
+   data-mode="home": баннер 320x50 после третьей игры и второй баннер после девятой (на широком экране 300x250, на телефоне 320x50).
    data-mode="game": баннер 300x250 в окне конца партии (не чаще раза в 90 секунд).
    Грузится лениво: только когда блок попал в зону видимости. В Telegram показывается только баннер в окне конца партии (на главной нет). */
 (function () {
@@ -45,11 +45,15 @@
 
   function home() {
     var games = document.querySelectorAll('.game:not([hidden])');
-    var at = games.length >= 3 ? games[2] : games[games.length - 1];
-    if (!at || document.querySelector('.ast-320x50')) return;
-    var el = box('320x50'); el.style.margin = '0 auto';
-    var gap = document.createElement('div'); gap.style.cssText = 'padding:10px 0'; gap.appendChild(el);
-    at.insertAdjacentElement('afterend', gap);
+    if (!games.length || document.querySelector('.ast-home')) return;
+    function put(at, size) {
+      if (!at) return;
+      var el = box(size); el.classList.add('ast-home'); el.style.margin = '0 auto';
+      var gap = document.createElement('div'); gap.style.cssText = 'padding:10px 0'; gap.appendChild(el);
+      at.insertAdjacentElement('afterend', gap);
+    }
+    put(games.length >= 3 ? games[2] : games[games.length - 1], '320x50');
+    if (games.length >= 9) put(games[8], matchMedia('(min-width:700px)').matches ? '300x250' : '320x50');
   }
 
   function game() {
