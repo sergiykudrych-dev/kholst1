@@ -1,5 +1,5 @@
 /* Реклама Adsterra: два баннера, без Firebase.
-   data-mode="home": после третьей игры баннер 728x90 (экран от 820 px) или 320x50 (уже); на узком экране второй 320x50 после девятой, на широком второго нет.
+   data-mode="home": после третьей игры баннер 728x90 (экран от 820 px), 300x250 (700-819) или 320x50 (телефон); на телефоне экране второй 320x50 после девятой, на широком второго нет.
    На главной на широком экране (от 1480x760) справа в пустом поле ещё фиксированный баннер 160x600.
    data-mode="game": баннер 300x250 в окне конца партии (не чаще раза в 90 секунд).
    Social Bar (юнит 32825355): подключается в играх, когда после окна конца партии начинается новая партия; один раз за открытие страницы и не чаще раза в 10 минут.
@@ -56,8 +56,11 @@
       var gap = document.createElement('div'); gap.style.cssText = 'padding:10px 0'; gap.appendChild(el);
       at.insertAdjacentElement('afterend', gap);
     }
-    var wide = matchMedia('(min-width:820px)').matches;
-    put(games.length >= 3 ? games[2] : games[games.length - 1], wide ? '728x90' : '320x50');
+    var wide = matchMedia('(min-width:820px)').matches, mid = !wide && matchMedia('(min-width:700px)').matches;
+    var top0 = games[0].getBoundingClientRect().top, cols = 0;
+    while (cols < games.length && Math.abs(games[cols].getBoundingClientRect().top - top0) < 4) cols++;
+    var after = cols === 2 ? 4 : 3; /* в две колонки после четвёртой, чтобы ряд не оставался неполным */
+    put(games.length >= after ? games[after - 1] : games[games.length - 1], wide ? '728x90' : mid ? '300x250' : '320x50');
     if (!document.querySelector('.ast-side')) {
       var st = document.createElement('style');
       st.textContent = '@media (max-width:1479px),(max-height:759px){.ast-side{display:none!important}}';
@@ -66,7 +69,7 @@
       sd.style.cssText += ';position:fixed;top:96px;right:calc((100vw - 1420px)/4);margin:0;z-index:5';
       document.body.appendChild(sd);
     }
-    if (games.length >= 9 && !wide) put(games[8], '320x50');
+    if (games.length >= 9 && !wide && !mid) put(games[8], '320x50');
   }
 
   var SB_SRC = 'https://bauval.org/14/b96e1aeb0df98603d54629962baaa4b8', SB_GAP = 600000, sbDone = false;
