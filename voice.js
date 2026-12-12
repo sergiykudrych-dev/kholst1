@@ -4,11 +4,11 @@
    Только в закрытых комнатах (в открытых, где могут быть незнакомые люди, голоса нет). Подключается после chat.js. */
 (function () {
   'use strict';
-  if (!window.RTCPeerConnection || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+  const SUP = !!(window.RTCPeerConnection && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
   const TX = {
-    ru: { on: 'Микрофон включён', off: 'Включить микрофон', offBtn: 'Выключить микрофон', hear: '🔊 Нажмите, чтобы слышать', deny: 'Нет доступа к микрофону. Разрешите его в настройках браузера или телефона.', err: 'Не удалось включить микрофон', link: 'Партнёр на связи 🎧', fail: 'Не удалось соединиться. Попробуйте выключить и включить микрофон.', lone: 'Микрофон включён. Партнёр услышит вас, когда зайдёт в эту комнату.' },
-    uk: { on: 'Мікрофон увімкнено', off: 'Увімкнути мікрофон', offBtn: 'Вимкнути мікрофон', hear: '🔊 Натисніть, щоб чути', deny: 'Немає доступу до мікрофона. Дозвольте його в налаштуваннях браузера або телефона.', err: 'Не вдалося увімкнути мікрофон', link: 'Партнер на зв’язку 🎧', fail: 'Не вдалося з’єднатися. Спробуйте вимкнути й увімкнути мікрофон.', lone: 'Мікрофон увімкнено. Партнер почує вас, коли зайде в цю кімнату.' },
-    en: { on: 'Microphone is on', off: 'Turn microphone on', offBtn: 'Turn microphone off', hear: '🔊 Tap to hear', deny: 'No microphone access. Allow it in your browser or phone settings.', err: 'Could not turn the microphone on', link: 'Partner is connected 🎧', fail: 'Could not connect. Try turning the microphone off and on.', lone: 'Microphone is on. Your partner will hear you when they join this room.' }
+    ru: { on: 'Микрофон включён', off: 'Включить микрофон', offBtn: 'Выключить микрофон', hear: '🔊 Нажмите, чтобы слышать', deny: 'Нет доступа к микрофону. Разрешите его в настройках браузера или телефона.', err: 'Не удалось включить микрофон', link: 'Партнёр на связи 🎧', fail: 'Не удалось соединиться. Попробуйте выключить и включить микрофон.', nosup: 'В этом окне микрофон недоступен. Откройте сайт в обычном браузере (Safari или Chrome).', lone: 'Микрофон включён. Партнёр услышит вас, когда зайдёт в эту комнату.' },
+    uk: { on: 'Мікрофон увімкнено', off: 'Увімкнути мікрофон', offBtn: 'Вимкнути мікрофон', hear: '🔊 Натисніть, щоб чути', deny: 'Немає доступу до мікрофона. Дозвольте його в налаштуваннях браузера або телефона.', err: 'Не вдалося увімкнути мікрофон', link: 'Партнер на зв’язку 🎧', fail: 'Не вдалося з’єднатися. Спробуйте вимкнути й увімкнути мікрофон.', nosup: 'У цьому вікні мікрофон недоступний. Відкрийте сайт у звичайному браузері (Safari або Chrome).', lone: 'Мікрофон увімкнено. Партнер почує вас, коли зайде в цю кімнату.' },
+    en: { on: 'Microphone is on', off: 'Turn microphone on', offBtn: 'Turn microphone off', hear: '🔊 Tap to hear', deny: 'No microphone access. Allow it in your browser or phone settings.', err: 'Could not turn the microphone on', link: 'Partner is connected 🎧', fail: 'Could not connect. Try turning the microphone off and on.', nosup: 'The microphone is not available in this window. Open the site in a regular browser (Safari or Chrome).', lone: 'Microphone is on. Your partner will hear you when they join this room.' }
   };
   const T = TX[(document.documentElement.lang || 'ru').slice(0, 2)] || TX.ru;
   const ICE = (window.VOICE_ICE && window.VOICE_ICE.length) ? window.VOICE_ICE : [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }];
@@ -138,6 +138,7 @@
 
   /* ---------- кнопка ---------- */
   function setMic(on) {
+    if (!SUP) { toast(T.nosup, 6000); return; }
     if (on === micOn) return;
     if (!on) {
       micOn = false;
@@ -171,6 +172,7 @@
       me = Profile.me;
       root = firebase.database().ref('rooms/' + Profile.room + '/voice');
       let n = 0; const t = setInterval(() => { if (document.getElementById('ch-btn') || ++n > 25) { clearInterval(t); mount(); } }, 300);
+      if (!SUP) return;
       const seen = {};
       root.child('sig').limitToLast(60).on('child_added', s => {
         const v = s.val() || {}; if (typeof v.d !== 'string' || typeof v.k !== 'string' || seen[s.key]) return; seen[s.key] = 1;
