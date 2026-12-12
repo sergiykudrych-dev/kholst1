@@ -38,6 +38,13 @@
         '<scr' + 'ipt>atOptions={"key":"' + u.key + '","format":"iframe","height":' + u.h + ',"width":' + u.w + ',"params":{}};</scr' + 'ipt>' +
         '<scr' + 'ipt data-cfasync="false" src="https://bauval.org/22/' + u.key + '"></scr' + 'ipt></body></html>';
       holder.appendChild(f);
+      /* если реклама не пришла (нет показа или блокировщик), пустой блок убираем; придёт позже, вернём */
+      function check() {
+        var ok = false;
+        try { var d = f.contentDocument; ok = !!(d && d.body && d.body.querySelector('iframe,img,a,ins,video,canvas,object,embed')); } catch (e) { ok = true; }
+        wrap.style.display = ok ? '' : 'none';
+      }
+      setTimeout(check, 8000); setTimeout(check, 20000);
     }
     wrap._load = load;
     if ('IntersectionObserver' in window) {
