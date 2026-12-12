@@ -16,6 +16,7 @@ window.APPCHECK_SITE_KEY = '6LczM0AuAAAAAEB5S0mhSYFO_D5fXB6s6DKyviaM';
 (function () {
   try {
     var k = window.APPCHECK_SITE_KEY;
+    if (window.APPCHECK_LAZY) return;   /* панель включает App Check сама, после входа */
     if (!k || !window.firebase || !firebase.initializeApp) return;
     document.write('<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"><\/script>');
     var init = firebase.initializeApp;
