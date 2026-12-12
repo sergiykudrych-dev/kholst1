@@ -30,8 +30,8 @@
     const s = document.createElement('style');
     s.textContent = `.pt-ov{position:fixed;inset:0;z-index:60;box-sizing:border-box;display:flex;align-items:flex-end;justify-content:center;padding:0;background:rgba(20,4,36,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);font-family:Manrope,system-ui,sans-serif}
 .pt-card{position:relative;box-sizing:border-box;width:100%;max-width:560px;max-height:88vh;max-height:88dvh;overflow:auto;padding:22px 18px calc(22px + env(safe-area-inset-bottom));border-radius:30px 30px 0 0;background:#FFF8FA;color:#4A1236;box-shadow:0 -12px 40px rgba(20,4,36,.5)}
-.pt-card{scrollbar-width:none;-ms-overflow-style:none}.pt-card::-webkit-scrollbar{display:none}
-.pt-card::before{content:'';display:block;width:44px;height:5px;margin:-12px auto 12px;border-radius:3px;background:#E0C3D0}
+.pt-ov{overscroll-behavior:contain;touch-action:none}.pt-card{overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}html:has(.pt-ov),body:has(.pt-ov){overflow:hidden}.pt-card{scrollbar-width:none;-ms-overflow-style:none}.pt-card::-webkit-scrollbar{display:none}
+
 .pt-x{position:absolute;right:14px;top:18px}
 .pt-card h2{margin:0 52px 14px 0;font:800 22px/1.2 Manrope,system-ui,sans-serif;color:#4A1236}
 .pt-bal{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:linear-gradient(135deg,#4A1457,#8E2A74);color:#fff}
@@ -59,6 +59,7 @@
     const ov = document.createElement('div'); ov.className = 'pt-ov';
     ov.innerHTML = '<div class="pt-card" role="dialog" aria-modal="true"><button class="pt-x" type="button" aria-label="Закрыть">✕</button><h2>Очки и подарки</h2><div id="ptb"></div></div>';
     document.body.appendChild(ov);
+    ov.addEventListener('touchmove', e => { if (!e.target.closest || !e.target.closest('.pt-card')) e.preventDefault(); }, { passive: false });
     const box = ov.querySelector('#ptb'), close = () => ov.remove();
     ov.querySelector('.pt-x').onclick = close; ov.onclick = e => { if (e.target === ov) close(); };
     const note = '<p class="pt-note">Победа +1, ничья 0, поражение −1. Очки только за партии с живым партнёром, не больше 10 в сутки.</p><p class="pt-note pt-warn">Накручивать очки нельзя: за нечестную игру очки сгорают.</p>';
