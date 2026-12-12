@@ -182,5 +182,7 @@
       window.addEventListener('pagehide', () => { try { if (pc) pc.close(); if (joined) root.child('j/p' + me).remove(); } catch (e) {} });
     }).catch(() => {});
   }
-  init();
+  /* как у chat.js: игра вызывает Profile.start уже после подключения скриптов, поэтому ждём конца разбора страницы */
+  const go = () => setTimeout(init, 0);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
