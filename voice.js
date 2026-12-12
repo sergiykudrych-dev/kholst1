@@ -18,7 +18,7 @@
   let btn = null, audio = null, toastEl = null, toastT = 0, failT = 0, pend = [], inbox = [], done = {}, hasRemote = false, listening = false, asking = false;
 
   const css = document.createElement('style');
-  css.textContent = 'header #me{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vc-b{position:relative;flex:none;width:40px!important;height:40px;padding:0!important;display:grid;place-items:center;font-size:18px;line-height:1;transition:background .2s,box-shadow .2s}' +
+  css.textContent = 'header .chip{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:none!important;opacity:1!important;box-shadow:0 1px 3px rgba(142,15,69,.28)!important}header #me{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vc-b{position:relative;flex:none;width:40px!important;height:40px;padding:0!important;display:grid;place-items:center;font-size:18px;line-height:1;transition:background .2s,box-shadow .2s}' +
     '.vc-b.on{background:linear-gradient(135deg,#E8548C,#C2185B)!important;border-color:#C2185B!important;box-shadow:0 0 0 3px #F6C4D8!important}' +
     '.vc-b::after{content:"";position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#F2B544;border:2px solid #fff;box-sizing:content-box;display:none;opacity:1;filter:none}' +
     '.vc-b.wait::after{display:block}.vc-b.link::after{display:block;background:#12A05C}' +
@@ -50,7 +50,7 @@
     const p = audio.play(); if (p && p.then) p.then(() => { if (toastEl) toastEl.classList.remove('on'); }, () => toast(T.hear, 12000, true));
   }
   function attach(stream) {
-    if (!audio) { audio = document.createElement('audio'); audio.autoplay = true; audio.setAttribute('playsinline', ''); audio.style.display = 'none'; document.body.appendChild(audio); }
+    if (!audio) { audio = document.createElement('audio'); audio.autoplay = true; audio.setAttribute('playsinline', ''); audio.style.cssText = 'position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none'; audio.muted = false; audio.volume = 1; document.body.appendChild(audio); }
     audio.srcObject = stream; playRemote();
   }
   /* первое касание страницы снимает запрет автозвука (iOS) */
@@ -155,12 +155,28 @@
       if (audio && audio.srcObject) playRemote();
     }).catch(e => { asking = false; micOn = false; toast(e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? T.deny : T.err, 6000); sync(); });
   }
+  /* долгое нажатие на 🎤: короткая сводка, почему не слышно */
+  function diag() {
+    if (!pc) { toast('нет соединения · j: ' + Object.keys(jv).join(',') + ' · я: ' + me + ' · mic: ' + (micOn ? 'on' : 'off'), 9000); return; }
+    pc.getStats().then(st => {
+      let inb = 0, outb = 0, pair = null; const c = {};
+      st.forEach(x => { c[x.id] = x; if (x.type === 'inbound-rtp' && x.kind === 'audio') inb += x.bytesReceived || 0; if (x.type === 'outbound-rtp' && x.kind === 'audio') outb += x.bytesSent || 0; if (x.type === 'candidate-pair' && x.nominated && x.state === 'succeeded') pair = x; });
+      const lc = pair && c[pair.localCandidateId], rc = pair && c[pair.remoteCandidateId];
+      const tr = track ? track.readyState + (track.muted ? '/muted' : '') : 'нет';
+      toast('соед: ' + pc.connectionState + ' · путь: ' + (lc ? lc.candidateType : '?') + '/' + (rc ? rc.candidateType : '?') + ' · принято: ' + inb + ' Б · отправлено: ' + outb + ' Б · мик: ' + tr + ' · звук: ' + (audio ? (audio.paused ? 'пауза' : 'идёт') + ' vol' + audio.volume + (audio.muted ? ' muted' : '') : 'нет'), 12000);
+    }).catch(() => toast('диагностика недоступна', 4000));
+  }
   function mount() {
     const hd = document.querySelector('header'); if (!hd || document.getElementById('vc-btn')) return;
     btn = document.createElement('button'); btn.type = 'button'; btn.id = 'vc-btn'; btn.className = 'chip vc-b'; btn.textContent = '🎤';
     const chb = document.getElementById('ch-btn'), fxb = document.getElementById('fx-btn');
     if (chb && chb.nextSibling) hd.insertBefore(btn, chb.nextSibling); else if (fxb) hd.insertBefore(btn, fxb); else hd.appendChild(btn);
-    btn.onclick = () => setMic(!micOn);
+    let lpT = 0, lp = false;
+    const down = () => { lp = false; clearTimeout(lpT); lpT = setTimeout(() => { lp = true; diag(); }, 900); };
+    const up = () => clearTimeout(lpT);
+    btn.addEventListener('pointerdown', down); btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', up); btn.addEventListener('pointerleave', up);
+    btn.addEventListener('contextmenu', e => e.preventDefault());
+    btn.onclick = () => { if (lp) { lp = false; return; } setMic(!micOn); };
     ui();
   }
 
