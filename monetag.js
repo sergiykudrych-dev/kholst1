@@ -1,5 +1,5 @@
 /* Реклама Monetag. Частоту в кабинете не настроить, поэтому ограничиваем здесь:
-   скрипт грузится не раньше чем через 20 секунд после входа и не чаще раза в 30 минут на устройство.
+   скрипт грузится не раньше чем через 20 секунд после входа и не чаще раза в 10 минут на устройство.
    По умолчанию зона 12480721 (In-Page Push). Для проверки: ?mz=12480721, ?mz=12480722 или ?mz=none (без ограничений по времени, 5 с).
    Не показывается: в Telegram, внутри партии (в адресе есть room=), на панели и страницах политики (там файл не подключён). */
 (function () {
@@ -12,7 +12,7 @@
   if (!ALL[pick]) return;
   if (/room=/.test(location.hash) || /[?&]tgroom=/.test(location.search)) return;
   if (window.Telegram && Telegram.WebApp && Telegram.WebApp.initData) return;
-  var GAP = 30 * 60 * 1000, KEY = 'kh_mt';
+  var GAP = 10 * 60 * 1000, KEY = 'kh_mt';
   function last() { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } }
   function mark() { try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {} }
   if (!forced && Date.now() - last() < GAP) return;
