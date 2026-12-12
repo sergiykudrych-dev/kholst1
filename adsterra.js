@@ -2,7 +2,6 @@
    data-mode="home": после третьей игры баннер 728x90 (экран от 820 px), 300x250 (700-819) или 320x50 (телефон); на телефоне экране второй 320x50 после девятой, на широком второго нет.
    На главной на широком экране (от 1480x760) справа в пустом поле ещё фиксированный баннер 160x600.
    data-mode="game": баннер 300x250 в окне конца партии (не чаще раза в 90 секунд).
-   Social Bar (юнит 32825355): подключается в играх, когда после окна конца партии начинается новая партия; один раз за открытие страницы и не чаще раза в 10 минут.
    Грузится лениво: только когда блок попал в зону видимости. В Telegram показывается только баннер в окне конца партии (на главной нет). */
 (function () {
   var mode = document.currentScript && document.currentScript.dataset.mode;
@@ -80,22 +79,11 @@
     if (games.length >= 6 && !wide && !mid) put(games[5], '320x50');
   }
 
-  var SB_SRC = 'https://bauval.org/14/b96e1aeb0df98603d54629962baaa4b8', SB_GAP = 600000, sbDone = false;
-  function socialBar() {
-    if (sbDone) return; sbDone = true;
-    if (Date.now() - (+LS.get('kh_asb') || 0) < SB_GAP) return;
-    LS.set('kh_asb', String(Date.now()));
-    var s = document.createElement('script');
-    s.async = true; s.setAttribute('data-cfasync', 'false'); s.src = SB_SRC;
-    document.body.appendChild(s);
-  }
-
   function game() {
-    var mounted = null, ended = false;
+    var mounted = null;
     function sync() {
       var card = document.querySelector('.over .card');
-      if (!card) { mounted = null; if (ended) socialBar(); return; }
-      ended = true;
+      if (!card) { mounted = null; return; }
       if (card.querySelector('.ast')) return;
       if (card.clientWidth && card.clientWidth < 310) return;
       if (!mounted) {
