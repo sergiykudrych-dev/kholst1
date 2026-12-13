@@ -44,7 +44,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:8px;pad
 .chip{padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.78);font-weight:700;font-size:14px;color:var(--deep);text-decoration:none}
 html,body,button,a{touch-action:manipulation}
 #view{display:contents}
-#stage{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;width:100%;max-width:560px;overflow:hidden;background:#BFE9FF;touch-action:none;z-index:1}
+#stage{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;width:100%;max-width:560px;overflow:hidden;background:#FFB98F;touch-action:none;z-index:1}
 header{position:relative;z-index:20}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #prog{position:absolute;left:34px;right:34px;top:calc(var(--hb,110px) + 22px);height:8px;border-radius:99px;background:rgba(255,255,255,.55);pointer-events:none}
@@ -307,7 +307,7 @@ function fit() {
 addEventListener('resize', fit); fit();
 if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
 
-const SKY = [214, 242, 255], SURF = [[64, 196, 242], [40, 168, 228], [92, 214, 226]], WALL = [[255, 96, 164], [255, 214, 70]];
+const SKY = [255, 196, 156], SURF = [[181, 101, 201], [160, 86, 190], [199, 123, 214]], WALL = [[255, 122, 156], [255, 176, 96]];
 const D0 = 7, VIEW = 230, ROADK = .82;
 let rowCx = [], rowRh = [], hy = 0;
 function proj(d) {
@@ -336,10 +336,11 @@ function render(camZ, camX, tms) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const sh = P.shake > 0 ? P.shake * 4 : 0; if (sh) ctx.translate((Math.random() - .5) * sh, (Math.random() - .5) * sh);
   hy = Math.round(H * .3);
-  const g = ctx.createLinearGradient(0, 0, 0, hy); g.addColorStop(0, '#6EC8FF'); g.addColorStop(1, 'rgb(' + SKY.join(',') + ')'); ctx.fillStyle = g; ctx.fillRect(-10, -10, W + 20, hy + 12);
-  const g2 = ctx.createLinearGradient(0, hy, 0, H); g2.addColorStop(0, 'rgb(' + SKY.join(',') + ')'); g2.addColorStop(1, '#A9DDF7'); ctx.fillStyle = g2; ctx.fillRect(-10, hy, W + 20, H - hy + 10);
+  const g = ctx.createLinearGradient(0, 0, 0, hy); g.addColorStop(0, '#FF8FA8'); g.addColorStop(1, 'rgb(' + SKY.join(',') + ')'); ctx.fillStyle = g; ctx.fillRect(-10, -10, W + 20, hy + 12);
+  const g2 = ctx.createLinearGradient(0, hy, 0, H); g2.addColorStop(0, 'rgb(' + SKY.join(',') + ')'); g2.addColorStop(1, '#7A4DB0'); ctx.fillStyle = g2; ctx.fillRect(-10, hy, W + 20, H - hy + 10);
+  ell(W / 2, hy - 2, W * .13, W * .13, 'rgba(255,241,168,.35)'); ell(W / 2, hy - 2, W * .09, W * .09, '#FFF1A8');
   /* облака */
-  ctx.fillStyle = 'rgba(255,255,255,.7)'; for (let i = 0; i < 5; i++) { const cx0 = ((i * 97 + camZ * .05 * (1 + i % 2)) % (W + 120)) - 60; ell(W - cx0, 22 + (i * 23) % (hy - 30), 40 + i * 7, 11 + i * 2, 'rgba(255,255,255,.65)'); }
+  ctx.fillStyle = 'rgba(255,255,255,.7)'; for (let i = 0; i < 5; i++) { const cx0 = ((i * 97 + camZ * .05 * (1 + i % 2)) % (W + 120)) - 60; ell(W - cx0, 22 + (i * 23) % (hy - 30), 40 + i * 7, 11 + i * 2, 'rgba(255,225,230,.55)'); }
   const rows = (H - hy);
   const c0 = curve(camZ), d0 = D0 / ((H - 1 - hy) / rows);
   let xr = .5 * c0 * d0 * d0, dxs = c0 * d0, dprev = d0;
