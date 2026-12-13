@@ -425,7 +425,7 @@ function balloon(x, y, r, a, b) {
 addEventListener('resize', fit); fit();
 if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
 
-const SKY = [196, 230, 255], SURF = [[64, 196, 242], [40, 168, 228], [92, 214, 226]], WALL = [[255, 96, 164], [255, 214, 70]];
+const SKY = [196, 230, 255], SURF = [[72, 196, 244], [52, 176, 238], [92, 206, 246]], WALL = [[255, 90, 160], [255, 200, 40]];
 const D0 = 7, VIEW = 230, ROADK = .82;
 let rowCx = [], rowRh = [], hy = 0;
 function proj(d) {
@@ -453,6 +453,25 @@ function drawRider(sx, sy, r, col, avt, dashing, lean, label, spd) {
 }
 const COLS = { 1: ['#FF4F9A', '#FFC1DA', '#C21E6A'], 2: ['#4C86F5', '#C2D6FF', '#2A4FB5'] };
 
+function drawWalls(camZ) {
+  const WH = .42, X0 = 1, X1 = 1.4, BL = 4;
+  const pt = (a, X, Z) => [a.cx + X * a.rh, a.y - Z * a.rh];
+  const poly = (ps, f) => { ctx.fillStyle = f; ctx.beginPath(); ctx.moveTo(ps[0][0], ps[0][1]); for (let i = 1; i < ps.length; i++) ctx.lineTo(ps[i][0], ps[i][1]); ctx.closePath(); ctx.fill(); };
+  const k0 = Math.floor((camZ + 1.8) / BL), k1 = Math.floor((camZ + VIEW) / BL);
+  for (let k = k1; k >= k0; k--) {
+    let d0 = k * BL - camZ, d1 = d0 + BL - .35; if (d1 < 1.8) continue; if (d0 < 1.8) d0 = 1.8;
+    const t = Math.min(1, Math.pow(((d0 + d1) / 2) / VIEW, 1.25)), base = WALL[k & 1];
+    const cTop = mix([base[0] + (255 - base[0]) * .4, base[1] + (255 - base[1]) * .4, base[2] + (255 - base[2]) * .4], SKY, t), cIn = mix(base, SKY, t), cCap = mix([base[0] * .8, base[1] * .8, base[2] * .8], SKY, t);
+    const a = proj(d0), b = proj(d1);
+    for (let sd = -1; sd <= 1; sd += 2) {
+      const xi = sd * X0, xo = sd * X1;
+      poly([pt(a, xi, 0), pt(b, xi, 0), pt(b, xi, WH), pt(a, xi, WH)], cIn);
+      poly([pt(a, xi, WH), pt(a, xo, WH), pt(b, xo, WH), pt(b, xi, WH)], cTop);
+      poly([pt(a, xi, 0), pt(a, xo, 0), pt(a, xo, WH), pt(a, xi, WH)], cCap);
+      if (a.rh > 12) { ctx.strokeStyle = 'rgba(255,255,255,' + (.55 * (1 - t)) + ')'; ctx.lineWidth = Math.max(1, a.rh * .025); const p0 = pt(a, xi, WH), p1 = pt(b, xi, WH); ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke(); }
+    }
+  }
+}
 function render(camZ, camX, tms) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const sh = P.shake > 0 ? P.shake * 4 : 0; if (sh) ctx.translate((Math.random() - .5) * sh, (Math.random() - .5) * sh);
@@ -470,11 +489,10 @@ function render(camZ, camX, tms) {
     const rh = p * (W / 2) * ROADK * 1.0, cx = W / 2 + (xr * 2.2 - camX) * rh, wz = camZ + d, t = Math.min(1, Math.pow(d / VIEW, 1.25));
     cxs[y] = cx; rhs[y] = rh; cxs[y + 1] = cx; rhs[y + 1] = rh;
     const wallW = rh * .3, wb = (Math.floor(wz / 4) & 1), sb = Math.floor(wz / 5) % 3;
-    ctx.fillStyle = mix(WALL[wb], SKY, t); ctx.fillRect(cx - rh - wallW, y, wallW + 1, 2); ctx.fillRect(cx + rh - 1, y, wallW + 1, 2);
-    const wc = [WALL[wb][0] + (SKY[0] - WALL[wb][0]) * t, WALL[wb][1] + (SKY[1] - WALL[wb][1]) * t, WALL[wb][2] + (SKY[2] - WALL[wb][2]) * t]; ctx.fillStyle = mix(wc, [255, 255, 255], .45); ctx.fillRect(cx - rh - wallW * .45, y, wallW * .45, 2); ctx.fillRect(cx + rh, y, wallW * .45, 2);
     ctx.fillStyle = mix(SURF[sb], SKY, t); ctx.fillRect(cx - rh, y, rh * 2, 2);
-    ctx.fillStyle = mix([255, 255, 255], SKY, Math.min(1, t + .35)); ctx.fillRect(cx - rh - 1, y, 2, 2); ctx.fillRect(cx + rh - 1, y, 2, 2);
+    ctx.fillStyle = mix([255, 255, 255], SKY, Math.min(1, t + .3)); const lw = Math.max(2, rh * .035); ctx.fillRect(cx - rh - 1, y, lw, 2); ctx.fillRect(cx + rh - lw + 1, y, lw, 2);
   }
+  drawWalls(camZ);
   /* предметы на трассе: от дальних к ближним */
   const list = [];
   for (let i = 0; i < objs.length; i++) { const o = objs[i], d = o.z - camZ; if (d > 2 && d < VIEW) list.push({ k: o.t, z: o.z, x: o.x }); else if (o.z > camZ + VIEW) break; }
