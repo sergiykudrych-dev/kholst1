@@ -282,7 +282,7 @@ function step(dt) {
   while (P.idx < objs.length && objs[P.idx].z < P.z - 3) P.idx++;
   for (let i = P.idx; i < objs.length && objs[i].z < P.z + 2; i++) {
     const o = objs[i]; if (P.hit[i]) continue;
-    if (Math.abs(o.z - P.z) < 1.1 && Math.abs(o.x - P.x) < (o.t === 'b' ? .34 : .38)) {
+    if (Math.abs(o.z - P.z) < 1.1 && Math.abs(o.x - P.x) < (o.t === 'b' ? .42 : .38)) {
       P.hit[i] = 1;
       if (o.t === 'b') { P.v *= .6; P.slowT = .5; P.imp += (P.x >= o.x ? 1 : -1) * 2.4; P.shake = 1; if (navigator.vibrate) try { navigator.vibrate(25); } catch (x) {} }
       else { P.boostT = 1.3; P.v = Math.max(P.v, tv * 1.15); P.flash = 1; }
@@ -426,7 +426,7 @@ addEventListener('resize', fit); fit();
 if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
 
 const SKY = [196, 230, 255], SURF = [[72, 196, 244], [52, 176, 238], [92, 206, 246]], WALL = [[255, 90, 160], [255, 200, 40]];
-const D0 = 7, VIEW = 230, ROADK = .82;
+const D0 = 7, VIEW = 230, ROADK = .95;
 let rowCx = [], rowRh = [], hy = 0;
 function proj(d) {
   const p = D0 / d, y = hy + (H - hy) * p, yi = clamp(Math.round(y), hy + 1, H - 1);
@@ -509,14 +509,14 @@ function render(camZ, camX, tms) {
       ell(a.cx + o.x * a.rh, a.y - a.rh * .05, a.rh * .5, a.rh * .22, 'rgba(255,214,90,.45)'); quad(a, b, o.x - .34, o.x + .34, '#FF9A1F'); quad(proj(d + .15), proj(d + 3.85), o.x - .27, o.x + .27, '#FFC531');
       ctx.strokeStyle = '#FFF4B0'; ctx.lineJoin = 'round'; for (let k = 0; k < 3; k++) { const p0 = proj(d + .6 + k * 1.05), p1 = proj(d + 1.3 + k * 1.05); ctx.lineWidth = Math.max(1.5, a.rh * .05); ctx.beginPath(); ctx.moveTo(p0.cx + (o.x - .2) * p0.rh, p0.y); ctx.lineTo(p1.cx + o.x * p1.rh, p1.y); ctx.lineTo(p0.cx + (o.x + .2) * p0.rh, p0.y); ctx.stroke(); }
     } else if (o.k === 'b') {
-      const sx = a.cx + o.x * a.rh, r = a.rh * .13;
+      const sx = a.cx + o.x * a.rh, r = a.rh * .2;
       ell(sx, a.y + r * .5, r * 1.1, r * .35, 'rgba(10,50,120,.25)'); ell(sx, a.y - r * .2, r, r * 1.05, '#FFFFFF'); ctx.fillStyle = '#F03B5A'; ctx.beginPath(); ctx.ellipse(sx, a.y - r * .2, r, r * 1.05, 0, 0.2, 2.9); ctx.fill(); ell(sx, a.y - r * 1.05, r * .45, r * .3, '#FFD13B');
     } else if (o.k === 'f') {
       const b = proj(d + 3); for (let i = 0; i < 8; i++) quad(a, b, -1 + i * .25, -.75 + i * .25, i & 1 ? '#111' : '#fff');
       const h = a.rh * 1.5; ctx.fillStyle = '#fff'; ctx.fillRect(a.cx - a.rh - a.rh * .08, a.y - h, a.rh * .12, h); ctx.fillRect(a.cx + a.rh - a.rh * .04, a.y - h, a.rh * .12, h);
       const bw = a.rh * 2.2, bh = a.rh * .38; for (let i = 0; i < 12; i++) for (let j = 0; j < 2; j++) { ctx.fillStyle = (i + j) & 1 ? '#111' : '#fff'; ctx.fillRect(a.cx - bw / 2 + i * bw / 12, a.y - h + j * bh / 2, bw / 12 + .5, bh / 2 + .5); }
     } else if (o.k === 'm' || o.k === 'q') {
-      const mine = o.k === 'm', pl = mine ? me : other, r = a.rh * .3, sx = a.cx + o.x * a.rh;
+      const mine = o.k === 'm', pl = mine ? me : other, r = a.rh * .27, sx = a.cx + o.x * a.rh;
       const lean = clamp(((mine ? P.imp + (tx - P.x) * 2 : (Q.tx - Q.dx) * 3)) * .09, -.35, .35);
       drawRider(sx, a.y, r, COLS[pl], av(pl), mine ? P.dashT > 0 : !!Q.d, lean, mine ? '' : nm(pl), clamp(((mine ? P.v : Q.v) - 20) / 14, 0, 1));
       if (mine && (P.boostT > 0 || P.dashT > 0)) { ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2; for (let i = 0; i < 6; i++) { const lx = sx + (Math.random() - .5) * r * 3.4, ly = a.y - r * (.2 + Math.random() * 1.4); ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx, ly + r * (.8 + Math.random())); ctx.stroke(); } }
