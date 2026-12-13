@@ -46,6 +46,14 @@ html,body,button,a{touch-action:manipulation}
 #view{display:contents}
 #stage{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;width:100%;max-width:560px;overflow:hidden;background:#8FD3FF;touch-action:none;z-index:1}
 header{position:relative;z-index:20}
+#bg,#fx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#bg{background:linear-gradient(#2E86E2,#B4DAF6 58%,#D9EEFB)}
+#fx .d{position:absolute;left:0;will-change:transform;animation:drift var(--t) linear infinite;animation-delay:var(--dl)}
+#fx .d img{display:block;width:var(--w);height:auto}
+#fx .d.b img{animation:bob var(--bt) ease-in-out infinite alternate}
+@keyframes drift{from{transform:translateX(calc(var(--sw,390px)*-.5))}to{transform:translateX(calc(var(--sw,390px)*1.15))}}
+@keyframes bob{from{transform:translateY(-6px) rotate(-1.5deg)}to{transform:translateY(7px) rotate(1.5deg)}}
+@media (prefers-reduced-motion:reduce){#fx .d,#fx .d img{animation:none}}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #prog{position:absolute;left:92px;right:44px;top:calc(var(--hb,110px) + 28px);height:12px;border-radius:99px;background:linear-gradient(90deg,#fff var(--pg,0%),#1D5FBF var(--pg,0%));box-shadow:0 0 0 2px rgba(255,255,255,.75),0 3px 8px rgba(10,50,140,.4);pointer-events:none}
 #prog i{position:absolute;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:20px;background:#fff;box-shadow:0 3px 8px rgba(10,50,140,.45);transition:left .12s linear}
@@ -88,6 +96,7 @@ h1{font:800 clamp(32px,9vw,42px)/1.1 Manrope,system-ui,sans-serif;color:var(--de
 </header>
 <div id="view">
   <div id="stage">
+    <div id="bg"></div><div id="fx"></div>
     <canvas id="cv" aria-label="Водная горка"></canvas>
     <div id="prog"></div><div id="spd" style="display:none"></div><div id="pos" style="display:none"></div>
     <div id="cd" aria-live="assertive"></div>
@@ -304,10 +313,16 @@ let W = 0, H = 0, dpr = 1;
 function fit() {
   const hd = document.querySelector('header'); if (hd) stage.style.setProperty('--hb', Math.round(hd.getBoundingClientRect().bottom) + 'px');
   const r = stage.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2);
-  W = Math.max(200, Math.round(r.width)); H = Math.max(240, Math.round(r.height));
+  stage.style.setProperty('--sw', Math.round(r.width) + 'px'); W = Math.max(200, Math.round(r.width)); H = Math.max(240, Math.round(r.height));
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); scn = null;
 }
 let scn = null;
+(function () {
+  const fx = document.getElementById('fx');
+  const mk = (src, kind, top, w, t, dl, bt) => { const d = document.createElement('div'); d.className = 'd ' + kind; d.style.cssText = 'top:' + top + '%;--w:' + w + ';--t:' + t + 's;--dl:-' + dl + 's;--bt:' + (bt || 4) + 's'; const im = new Image(); im.src = 'fx/' + src + '.png'; im.alt = ''; im.decoding = 'async'; d.appendChild(im); fx.appendChild(d); };
+  [['cloud1', 9, '34%', 140, 20], ['cloud3', 20, '30%', 170, 120], ['cloud2', 31, '26%', 120, 30], ['cloud4', 40, '36%', 160, 90], ['cloud1', 55, '40%', 130, 60], ['cloud3', 66, '46%', 150, 15], ['cloud2', 78, '40%', 140, 100], ['cloud4', 88, '50%', 170, 50]].forEach(a => mk(a[0], 'c', a[1], a[2], a[3], a[4]));
+  [['balloon1', 17, '17%', 150, 40, 4.2], ['balloon2', 27, '13%', 190, 150, 5], ['balloon3', 12, '11%', 230, 90, 3.6], ['balloon4', 36, '15%', 170, 10, 4.6]].forEach(a => mk(a[0], 'b', a[1], a[2], a[3], a[4], a[5]));
+})();
 function cloud(c, x, y, s) {
   const e = (dx, dy, rx, ry, f) => { c.fillStyle = f; c.beginPath(); c.ellipse(x + dx * s, y + dy * s, rx * s, ry * s, 0, 0, 6.2832); c.fill(); };
   e(0, 14, 62, 20, '#BFE0FA'); e(-30, 0, 30, 24, '#fff'); e(2, -12, 36, 30, '#fff'); e(34, 2, 28, 22, '#fff'); e(0, 8, 58, 18, '#fff');
@@ -360,14 +375,15 @@ function mountains(c, y0, hmax) {
   c.beginPath(); c.moveTo(-10, y0); peaks.forEach(p => c.lineTo(W * p[0], y0 - hmax * p[1])); c.lineTo(W + 10, y0); c.fill();
   c.fillStyle = 'rgba(255,255,255,.7)'; peaks.forEach(p => { if (p[1] > .5) { const px = W * p[0], py = y0 - hmax * p[1], sw = hmax * p[1] * .18; c.beginPath(); c.moveTo(px, py); c.lineTo(px + sw, py + sw * 1.4); c.lineTo(px + sw * .3, py + sw * 1.1); c.lineTo(px - sw * .2, py + sw * 1.6); c.lineTo(px - sw, py + sw * 1.4); c.fill(); } });
 }
-const bgImg = new Image(); bgImg.onload = () => { scn = null; }; bgImg.src = 'slide-bg.jpg?v=1';
+const bgImg = new Image(); bgImg.onload = () => { scn = null; }; bgImg.src = 'slide-bg2.jpg?v=1';
 function stripBg(c) {
-  const iw = bgImg.naturalWidth, ih = bgImg.naturalHeight, dh = H * .46, sc = dh / ih, dy = H * .08, sw = iw * .27;
+  const iw = bgImg.naturalWidth, ih = bgImg.naturalHeight, dh = H * .5, sc = dh / ih, dy = H * .06, sw = iw * .32;
+  const gg = c.createLinearGradient(0, 0, 0, H); gg.addColorStop(0, '#2E86E2'); gg.addColorStop(.3, '#6FB2EE'); gg.addColorStop(.58, '#B4DAF6'); gg.addColorStop(1, '#D9EEFB'); c.fillStyle = gg; c.fillRect(0, 0, W, H);
   [[0, 0], [1, iw - sw]].forEach(([right, sx]) => {
     const dw = sw * sc, t = document.createElement('canvas'); t.width = Math.ceil(dw); t.height = Math.ceil(dh);
     const x = t.getContext('2d'); x.drawImage(bgImg, sx, 0, sw, ih, 0, 0, dw, dh);
     x.globalCompositeOperation = 'destination-in';
-    const g = x.createLinearGradient(0, 0, dw, 0); if (right) { g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.35, 'rgba(0,0,0,1)'); } else { g.addColorStop(.65, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); }
+    const g = x.createLinearGradient(0, 0, dw, 0); if (right) { g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.3, 'rgba(0,0,0,1)'); } else { g.addColorStop(.7, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); }
     x.fillStyle = g; x.fillRect(0, 0, dw, dh);
     const v = x.createLinearGradient(0, 0, 0, dh); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(.12, 'rgba(0,0,0,1)'); v.addColorStop(.88, 'rgba(0,0,0,1)'); v.addColorStop(1, 'rgba(0,0,0,0)');
     x.fillStyle = v; x.fillRect(0, 0, dw, dh);
@@ -379,8 +395,8 @@ function buildScn() {
   const c = scn.getContext('2d'); c.scale(dpr, dpr);
   const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1E96F0'); g.addColorStop(.3, '#8FD3FF'); g.addColorStop(.55, '#CBEBFF'); g.addColorStop(1, '#E4F5FF'); c.fillStyle = g; c.fillRect(0, 0, W, H);
   const u = W / 390;
-  cloud(c, W * .55, H * .2, 1.1 * u); cloud(c, W * .2, H * .13, .9 * u); cloud(c, W * .85, H * .1, 1.0 * u); cloud(c, W * .4, H * .33, .8 * u); cloud(c, W * .66, H * .36, .9 * u);
   const bgOk = bgImg.complete && bgImg.naturalWidth > 0;
+  if (!bgOk) { cloud(c, W * .55, H * .2, 1.1 * u); cloud(c, W * .2, H * .13, .9 * u); cloud(c, W * .85, H * .1, 1.0 * u); cloud(c, W * .4, H * .33, .8 * u); cloud(c, W * .66, H * .36, .9 * u); }
   if (bgOk) stripBg(c);
   else {
   mountains(c, H * .38, H * .12);
@@ -395,7 +411,10 @@ function buildScn() {
   castle(c, W * .85, H * .293, .72 * u);
   tree(c, W * .68, H * .3, 28 * u); tree(c, W * .98, H * .3, 32 * u);
   }
+  if (!bgOk) {
   cloud(c, W * .3, H * .5, 1.1 * u); cloud(c, W * .72, H * .53, 1.0 * u); cloud(c, W * .5, H * .66, 1.4 * u); cloud(c, W * .35, H * .95, 1.8 * u); cloud(c, W * .7, H * .93, 1.8 * u); cloud(c, W * .05, H * .43, 1.0 * u); cloud(c, W * .96, H * .4, 1.2 * u); cloud(c, W * .02, H * .86, 1.8 * u); cloud(c, W * .98, H * .84, 1.8 * u); cloud(c, W * .08, H * .73, 1.2 * u); cloud(c, W * .93, H * .7, 1.3 * u);
+  }
+  const bgEl = document.getElementById('bg'); scn.style.cssText = 'width:100%;height:100%;display:block'; bgEl.replaceChildren(scn);
 }
 function balloon(x, y, r, a, b) {
   ctx.fillStyle = a; ctx.beginPath(); ctx.ellipse(x, y, r, r * 1.15, 0, 0, 6.2832); ctx.fill();
@@ -438,13 +457,7 @@ function render(camZ, camX, tms) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const sh = P.shake > 0 ? P.shake * 4 : 0; if (sh) ctx.translate((Math.random() - .5) * sh, (Math.random() - .5) * sh);
   hy = Math.round(H * .3);
-  if (!scn) buildScn(); ctx.drawImage(scn, 0, 0, W, H);
-  const bb = Math.sin(tms / 900) * 5, u2 = W / 390;
-  for (let i = 0; i < 4; i++) cloud(ctx, ((i * 137 + tms * (.006 + i * .002)) % (W + 160)) - 80, H * (.1 + i * .045), (.55 + i * .12) * u2);
-  if (!(bgImg.complete && bgImg.naturalWidth)) {
-    balloon(W * .4, H * .24 + bb, W * .04, '#F0F0F0', '#E8404A'); balloon(W * .6, H * .27 - bb, W * .03, '#F0F0F0', '#3C8CE8');
-  balloon(W * .27, H * .2 - bb, W * .034, '#FFE27A', '#FF6FAE'); balloon(W * .74, H * .2 + bb, W * .036, '#fff', '#2FBF8F'); balloon(W * .5, H * .31 + bb * .6, W * .022, '#FFB3D1', '#8E5CF0'); balloon(W * .09, H * .24 + bb * .8, W * .028, '#fff', '#FF9A3C'); balloon(W * .92, H * .38 - bb, W * .026, '#BFE3FF', '#E8404A');
-  }
+  if (!scn) buildScn(); ctx.clearRect(-10, -10, W + 20, H + 20);
   const rows = (H - hy);
   const c0 = curve(camZ), d0 = D0 / ((H - 1 - hy) / rows);
   let xr = .5 * c0 * d0 * d0, dxs = c0 * d0, dprev = d0;
