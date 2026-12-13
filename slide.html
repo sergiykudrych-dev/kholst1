@@ -426,7 +426,7 @@ addEventListener('resize', fit); fit();
 if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
 
 const SKY = [196, 230, 255], SURF = [[72, 196, 244], [52, 176, 238], [92, 206, 246]], WALL = [[255, 90, 160], [255, 200, 40]];
-const D0 = 7, VIEW = 230, ROADK = .95;
+const D0 = 7, VIEW = 230, ROADK = 1.12;
 let rowCx = [], rowRh = [], hy = 0;
 function proj(d) {
   const p = D0 / d, y = hy + (H - hy) * p, yi = clamp(Math.round(y), hy + 1, H - 1);
@@ -454,14 +454,14 @@ function drawRider(sx, sy, r, col, avt, dashing, lean, label, spd) {
 const COLS = { 1: ['#FF4F9A', '#FFC1DA', '#C21E6A'], 2: ['#4C86F5', '#C2D6FF', '#2A4FB5'] };
 
 function drawWalls(camZ) {
-  const WH = .42, X0 = 1, X1 = 1.4, BL = 4;
+  const WH = .03, X0 = 1, X1 = 1.3, BL = 4;
   const pt = (a, X, Z) => [a.cx + X * a.rh, a.y - Z * a.rh];
   const poly = (ps, f) => { ctx.fillStyle = f; ctx.beginPath(); ctx.moveTo(ps[0][0], ps[0][1]); for (let i = 1; i < ps.length; i++) ctx.lineTo(ps[i][0], ps[i][1]); ctx.closePath(); ctx.fill(); };
   const k0 = Math.floor((camZ + 1.8) / BL), k1 = Math.floor((camZ + VIEW) / BL);
   for (let k = k1; k >= k0; k--) {
-    let d0 = k * BL - camZ, d1 = d0 + BL - .35; if (d1 < 1.8) continue; if (d0 < 1.8) d0 = 1.8;
+    let d0 = k * BL - camZ, d1 = d0 + BL + .05; if (d1 < 1.8) continue; if (d0 < 1.8) d0 = 1.8;
     const t = Math.min(1, Math.pow(((d0 + d1) / 2) / VIEW, 1.25)), base = WALL[k & 1];
-    const cTop = mix([base[0] + (255 - base[0]) * .4, base[1] + (255 - base[1]) * .4, base[2] + (255 - base[2]) * .4], SKY, t), cIn = mix(base, SKY, t), cCap = mix([base[0] * .8, base[1] * .8, base[2] * .8], SKY, t);
+    const cTop = mix([base[0] + (255 - base[0]) * .12, base[1] + (255 - base[1]) * .12, base[2] + (255 - base[2]) * .12], SKY, t), cIn = mix(base, SKY, t), cCap = mix([base[0] * .8, base[1] * .8, base[2] * .8], SKY, t);
     const a = proj(d0), b = proj(d1);
     for (let sd = -1; sd <= 1; sd += 2) {
       const xi = sd * X0, xo = sd * X1;
@@ -516,7 +516,7 @@ function render(camZ, camX, tms) {
       const h = a.rh * 1.5; ctx.fillStyle = '#fff'; ctx.fillRect(a.cx - a.rh - a.rh * .08, a.y - h, a.rh * .12, h); ctx.fillRect(a.cx + a.rh - a.rh * .04, a.y - h, a.rh * .12, h);
       const bw = a.rh * 2.2, bh = a.rh * .38; for (let i = 0; i < 12; i++) for (let j = 0; j < 2; j++) { ctx.fillStyle = (i + j) & 1 ? '#111' : '#fff'; ctx.fillRect(a.cx - bw / 2 + i * bw / 12, a.y - h + j * bh / 2, bw / 12 + .5, bh / 2 + .5); }
     } else if (o.k === 'm' || o.k === 'q') {
-      const mine = o.k === 'm', pl = mine ? me : other, r = a.rh * .27, sx = a.cx + o.x * a.rh;
+      const mine = o.k === 'm', pl = mine ? me : other, r = a.rh * .235, sx = a.cx + o.x * a.rh;
       const lean = clamp(((mine ? P.imp + (tx - P.x) * 2 : (Q.tx - Q.dx) * 3)) * .09, -.35, .35);
       drawRider(sx, a.y, r, COLS[pl], av(pl), mine ? P.dashT > 0 : !!Q.d, lean, mine ? '' : nm(pl), clamp(((mine ? P.v : Q.v) - 20) / 14, 0, 1));
       if (mine && (P.boostT > 0 || P.dashT > 0)) { ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2; for (let i = 0; i < 6; i++) { const lx = sx + (Math.random() - .5) * r * 3.4, ly = a.y - r * (.2 + Math.random() * 1.4); ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx, ly + r * (.8 + Math.random())); ctx.stroke(); } }
