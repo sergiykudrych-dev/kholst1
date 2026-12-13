@@ -5,7 +5,7 @@
 <meta name="google" content="notranslate">
 <script src="frameguard.js"></script>
 <link rel="preconnect" href="https://www.gstatic.com">
-<script src="i18n.js?v=17"></script>
+<script src="i18n.js?v=18"></script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -43,28 +43,30 @@ button:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
 header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 6px;max-width:520px;width:100%;margin:0 auto;flex:none}
 .chip{padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.78);font-weight:700;font-size:14px;color:var(--deep);text-decoration:none}
 html,body,button,a{touch-action:manipulation}
-#view{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;width:100%;max-width:520px;margin:0 auto;padding:0 0 max(8px,env(safe-area-inset-bottom))}
-#stage{position:relative;flex:1;min-height:0;width:100%;border-radius:26px;overflow:hidden;background:#BFE9FF;box-shadow:0 18px 40px -22px rgba(74,18,54,.7);touch-action:none}
+#view{display:contents}
+#stage{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;width:100%;max-width:560px;overflow:hidden;background:#BFE9FF;touch-action:none;z-index:1}
+header{position:relative;z-index:20}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#prog{position:absolute;left:34px;right:34px;top:12px;height:8px;border-radius:99px;background:rgba(255,255,255,.55);pointer-events:none}
+#prog{position:absolute;left:34px;right:34px;top:calc(var(--hb,110px) + 22px);height:8px;border-radius:99px;background:rgba(255,255,255,.55);pointer-events:none}
 #prog i{position:absolute;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:18px;background:#fff;box-shadow:0 2px 6px rgba(20,60,120,.35);transition:left .12s linear}
 #prog i.me{box-shadow:0 0 0 3px #E8548C,0 2px 6px rgba(20,60,120,.35);z-index:2}
 #prog b{position:absolute;right:-4px;top:50%;width:6px;height:22px;margin-top:-11px;border-radius:3px;background:repeating-linear-gradient(#111 0 4px,#fff 4px 8px)}
-#pos{position:absolute;left:14px;top:40px;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.85);font-weight:800;font-size:15px;color:var(--deep);pointer-events:none}
+#pos{pointer-events:auto;position:absolute;left:14px;top:calc(var(--hb,110px) + 50px);padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.85);font-weight:800;font-size:15px;color:var(--deep)}
 #cd{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font:800 clamp(64px,22vw,110px)/1 Manrope,system-ui,sans-serif;color:#fff;text-shadow:0 4px 0 #C2185B,0 10px 24px rgba(74,18,54,.5);text-align:center;padding:0 20px}
 #cd.sm{font-size:clamp(28px,8vw,40px)}
-#dash{position:absolute;right:16px;bottom:16px;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:34px;color:#fff;background:conic-gradient(rgba(255,255,255,.35) calc(var(--cd,0)*360deg),#E8548C 0);box-shadow:0 10px 22px -8px rgba(142,15,69,.8),inset 0 0 0 4px rgba(255,255,255,.7);touch-action:none}
+#dash{position:absolute;right:16px;bottom:max(18px,calc(env(safe-area-inset-bottom) + 8px));width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:34px;color:#fff;background:conic-gradient(rgba(255,255,255,.35) calc(var(--cd,0)*360deg),#E8548C 0);box-shadow:0 10px 22px -8px rgba(142,15,69,.8),inset 0 0 0 4px rgba(255,255,255,.7);touch-action:none}
 #dash small{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);font:800 11px Manrope,system-ui,sans-serif;background:#fff;color:var(--deep);padding:1px 8px;border-radius:99px;white-space:nowrap}
 #dash:active{transform:scale(.94)}
-#hint{position:absolute;left:0;right:0;bottom:22px;text-align:center;pointer-events:none;color:#fff;font:700 14px Manrope,system-ui,sans-serif;text-shadow:0 1px 4px rgba(20,60,120,.7);padding:0 110px 0 16px;transition:opacity .6s}
+#hint{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;pointer-events:none;color:#fff;font:800 20px/1.3 Manrope,system-ui,sans-serif;text-shadow:0 2px 8px rgba(20,60,120,.8);padding:0 34px;opacity:0;transition:opacity .35s}
 #ui{position:absolute;inset:0;display:grid;place-items:center;padding:20px;pointer-events:none}
 #ui:empty{display:none}
 #ui .mid{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:340px;padding:24px 20px;border-radius:28px;background:rgba(255,255,255,.9);text-align:center;box-shadow:0 20px 50px -20px rgba(74,18,54,.7)}
 h1{font:800 clamp(32px,9vw,42px)/1.1 Manrope,system-ui,sans-serif;color:var(--deep)}
 .hint{color:var(--mute);font-size:14px}
-.start{width:100%;padding:15px;border-radius:16px;background:var(--rose);color:#fff;font-weight:700;font-size:17px}
+.start,.again{display:block;width:100%;max-width:340px;margin:10px auto 0;padding:15px;border-radius:16px;background:var(--rose);color:#fff;font-weight:700;font-size:17px;box-shadow:none}
+.card a.home{display:inline-block;margin-top:14px;color:var(--mute);font-size:14px}
 .start:disabled{opacity:.4;cursor:default}
-.over{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:rgba(74,18,54,.45);backdrop-filter:blur(3px)}
+.over{position:fixed;inset:0;z-index:15;display:grid;place-items:center;padding:20px;background:rgba(74,18,54,.45);backdrop-filter:blur(3px)}
 .card{width:100%;max-width:400px;padding:28px 22px 22px;border-radius:28px;background:#FFF8FA;text-align:center;box-shadow:0 30px 70px -20px rgba(74,18,54,.6)}
 .card h2{font:800 38px/1.1 Manrope,system-ui,sans-serif;color:var(--deep)}
 .toast{position:fixed;left:50%;bottom:max(24px,calc(env(safe-area-inset-bottom) + 12px));transform:translateX(-50%);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:70}
@@ -86,7 +88,7 @@ h1{font:800 clamp(32px,9vw,42px)/1.1 Manrope,system-ui,sans-serif;color:var(--de
     <canvas id="cv" aria-label="Водная горка"></canvas>
     <div id="prog"></div><div id="pos" style="display:none"></div>
     <div id="cd" aria-live="assertive"></div>
-    <div id="hint">Ведите круг пальцем влево и вправо. Толкайте соперника в борт!</div>
+    <div id="hint">Водите пальцем по центру экрана влево и вправо. Толкайте соперника в борт!</div>
     <button id="dash" aria-label="Рывок" style="display:none">🚀<small>Рывок</small></button>
     <div id="ui"></div>
   </div>
@@ -99,7 +101,7 @@ h1{font:800 clamp(32px,9vw,42px)/1.1 Manrope,system-ui,sans-serif;color:var(--de
 <script src="analytics.js?v=27"></script>
 <script src="profile.js?v=14"></script>
 <script src="fx.js?v=5"></script><script src="points.js?v=15" data-mode="game"></script><script src="inbox.js?v=5"></script>
-<script src="chat.js?v=10"></script><script src="voice.js?v=6"></script>
+<script src="chat.js?v=10"></script><script src="voice.js?v=7"></script>
 <script src="gamekit.js?v=8"></script>
 <script src="ads.js" data-mode="game"></script>
 <script>
@@ -153,9 +155,10 @@ function setupRound() {
   Object.assign(P, { z: 0, x: me === 1 ? -.32 : .32, v: 0, imp: 0, boostT: 0, dashT: 0, dashCd: 0, slowT: 0, hitCd: 0, fin: false, finT: 0, idx: 0, hit: {}, scrape: 0, shake: 0, flash: 0 });
   tx = P.x; racing = false; over = false;
   Object.assign(Q, { z: 0, x: other === 1 ? -.32 : .32, v: 0, d: 0, f: 0, arr: performance.now(), dz: 0, dx: other === 1 ? -.32 : .32, tz: 0, tx: other === 1 ? -.32 : .32, seen: performance.now() });
-  lateWarn = false;
+  lateWarn = false; hintOn = true;
 }
 let lateWarn = false;
+const dbg = { w: 0, we: 0, wc: '', r: 0, rn: 0, rv: '', rc: '' };
 
 const cfg = window.FIREBASE_CONFIG || {};
 let ref, posRef;
@@ -178,14 +181,14 @@ if (!window.firebase || !/^https:\/\//.test(cfg.databaseURL || '')) {
   });
   Profile.ready.then(() => {
     posRef.child('p' + other).on('value', s => {
-      const v = s.val(); if (!v || v.n !== S.n) return;
+      const v = s.val(); dbg.r++; if (!v) return; if (v.n !== S.n) { dbg.rn++; dbg.rv = v.n + '/' + S.n; return; }
       const t = performance.now();
       Q.tz = clamp(+v.z || 0, 0, L + 80); Q.tx = clamp(+v.x || 0, -1.1, 1.1); Q.v = clamp(+v.v || 0, 0, 80); Q.d = v.d ? 1 : 0; Q.f = v.f ? 1 : 0; Q.arr = t; Q.seen = t;
-    });
+    }, e => { dbg.rc = (e && (e.code || e.message)) || 'err'; });
   });
   setInterval(() => {
     if (!ref || S.phase !== 'run' || curN !== S.n) return;
-    posRef.child('p' + me).set({ z: +P.z.toFixed(1), x: +P.x.toFixed(3), v: +P.v.toFixed(1), d: P.dashT > 0 ? 1 : 0, f: P.fin ? 1 : 0, n: S.n }).catch(() => {});
+    posRef.child('p' + me).set({ z: +P.z.toFixed(1) || 0, x: +P.x.toFixed(3) || 0, v: +P.v.toFixed(1) || 0, d: P.dashT > 0 ? 1 : 0, f: P.fin ? 1 : 0, n: S.n }).then(() => { dbg.w++; }, e => { dbg.we++; dbg.wc = (e && (e.code || e.message)) || 'err'; });
   }, 100);
 }
 
@@ -232,7 +235,9 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act]
 /* ---------- управление ---------- */
 const stage = $('#stage'), cv = $('#cv'), ctx = cv.getContext('2d'), dashBtn = $('#dash');
 let drag = null;
-stage.addEventListener('pointerdown', e => { if (e.target.closest('#dash,#ui .mid')) return; drag = { id: e.pointerId, x0: e.clientX, tx0: tx }; try { stage.setPointerCapture(e.pointerId); } catch (x) {} const h = $('#hint'); if (h) h.style.opacity = 0; });
+let hintOn = true;
+document.addEventListener('pointerdown', () => { hintOn = false; }, true);
+stage.addEventListener('pointerdown', e => { if (e.target.closest('#dash,#ui .mid')) return; drag = { id: e.pointerId, x0: e.clientX, tx0: tx }; try { stage.setPointerCapture(e.pointerId); } catch (x) {} });
 stage.addEventListener('pointermove', e => { if (drag && e.pointerId === drag.id) tx = clamp(drag.tx0 + (e.clientX - drag.x0) * 3.4 / Math.max(240, cv.clientWidth), -1, 1); });
 const endDrag = e => { if (drag && e.pointerId === drag.id) drag = null; };
 stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
@@ -294,6 +299,7 @@ function glide(dt) {
 /* ---------- отрисовка: псевдо-3D горка ---------- */
 let W = 0, H = 0, dpr = 1;
 function fit() {
+  const hd = document.querySelector('header'); if (hd) stage.style.setProperty('--hb', Math.round(hd.getBoundingClientRect().bottom) + 'px');
   const r = stage.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2);
   W = Math.max(200, Math.round(r.width)); H = Math.max(240, Math.round(r.height));
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
@@ -388,7 +394,7 @@ function render(camZ, camX, tms) {
 }
 
 /* ---------- цикл ---------- */
-let last = performance.now(), demoZ = 0;
+let last = performance.now(), demoZ = 0, dbgBound = false;
 const pbMe = document.createElement('i'), pbOt = document.createElement('i'); pbMe.className = 'me'; $('#prog').append(pbOt, pbMe, document.createElement('b'));
 function frame(t) {
   requestAnimationFrame(frame);
@@ -413,15 +419,15 @@ function frame(t) {
   } else a.textContent = '';
   const showHud = S.phase === 'run' || S.phase === 'over';
   $('#prog').style.visibility = showHud ? 'visible' : 'hidden'; dashBtn.style.display = showHud && S.phase === 'run' ? '' : 'none'; $('#pos').style.display = showHud ? '' : 'none';
+  if (!dbgBound) { dbgBound = true; $('#pos').addEventListener('click', () => toast('отпр ' + dbg.w + '/ош ' + dbg.we + ' ' + dbg.wc + ' · принято ' + dbg.r + ', чужих ' + dbg.rn + ' ' + dbg.rv + ' ' + dbg.rc + ' · раунд ' + S.n + '/' + curN)); }
   if (showHud) {
     pbMe.style.left = clamp(P.z / L, 0, 1) * 100 + '%'; pbMe.textContent = av(me); pbOt.style.left = clamp(Q.dz / L, 0, 1) * 100 + '%'; pbOt.textContent = av(other);
     $('#pos').textContent = (P.z >= Q.dz ? '1-й' : '2-й') + ' · ' + Math.round(P.v * 3.6) + ' км/ч';
     dashBtn.style.setProperty('--cd', String(P.dashCd > 0 ? clamp(1 - P.dashCd / 4.5, 0, 1) : 1)); dashBtn.style.opacity = P.dashCd > 0 ? .75 : 1;
   }
-  const h = $('#hint'); if (h && S.phase !== 'run') h.style.opacity = 1;
+  const h = $('#hint'); if (h) h.style.opacity = hintOn && S.phase === 'run' && n < (S.t0 || 0) + 6000 ? 1 : 0;
 }
 requestAnimationFrame(frame);
-setTimeout(() => { const h = $('#hint'); if (h) h.style.opacity = 0; }, 9000);
 </script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b768ba0e7ece4c259e179c15b129aa55"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
