@@ -5,7 +5,7 @@
 <meta name="google" content="notranslate">
 <script src="frameguard.js"></script>
 <link rel="preconnect" href="https://www.gstatic.com">
-<script src="i18n.js?v=16"></script>
+<script src="i18n.js?v=17"></script>
 <script src="visit.js?v=1"></script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -143,6 +143,7 @@ h1{font:800 clamp(40px,12.5vw,58px)/1.02 Manrope,system-ui,sans-serif;letter-spa
 #paint .tile,#qs .tile,#ttt .tile{background:linear-gradient(145deg,#FF7FA8,#C2185B)}
 #word .tile{background:linear-gradient(145deg,#A98BFF,#6E52C9)}
 #num .tile{background:linear-gradient(145deg,#35D0C0,#168F85)}
+#slide .tile{background:linear-gradient(145deg,#5BC8FF,#1E88E5)}
 #egg .tile{background:linear-gradient(145deg,#FF9A7A,#E64A19)}
 #chips .tile{background:linear-gradient(145deg,#6FB4FF,#2F6FD6)}
 #memo .tile{background:linear-gradient(145deg,#FF7A9C,#B3124F)}
@@ -325,7 +326,7 @@ html.menu-lock main > *:not(#ptop):not(#menu){visibility:hidden}
   <div class="gban" id="gban" hidden><button class="gx" id="gx" type="button" aria-label="Закрыть"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><p><i>!</i><span>Очки хранятся только на этом устройстве. Войдите, чтобы они не пропали, если очистить браузер или сменить телефон.</span></p><div class="gb2"><button class="tg" type="button" data-m="tg">Через Telegram</button><button class="gg" type="button" data-m="google">Через Google</button></div></div>
   <button class="back2" id="back2" type="button" hidden></button>
 <script>(() => {
-  const NAMES = { paint: ['🎨', 'Холст'], word: ['🔤', 'Угадай слово'], number: ['🔢', 'Угадай число'], egg: ['🥚', 'Не урони яйцо'], chips: ['🎁', 'Фишки'], tictactoe: ['❌', 'Крестики-нолики'], memory: ['🧩', 'Найди пару'], questions: ['❓', 'Вопросы друг другу'], monster: ['👾', 'Создай монстра'], seabattle: ['🚢', 'Морской бой'], truth: ['🤔', 'Правда или действие'] };
+  const NAMES = { paint: ['🎨', 'Холст'], word: ['🔤', 'Угадай слово'], number: ['🔢', 'Угадай число'], slide: ['🌊', 'Горка'], egg: ['🥚', 'Не урони яйцо'], chips: ['🎁', 'Фишки'], tictactoe: ['❌', 'Крестики-нолики'], memory: ['🧩', 'Найди пару'], questions: ['❓', 'Вопросы друг другу'], monster: ['👾', 'Создай монстра'], seabattle: ['🚢', 'Морской бой'], truth: ['🤔', 'Правда или действие'] };
   let L = null; try { L = JSON.parse(localStorage.getItem('kh_last') || 'null'); } catch (e) {}
   const b = document.getElementById('back2');
   if (!L || !NAMES[L.p] || !/^[\w-]+$/.test(L.r || '') || Date.now() - (L.t || 0) > 12 * 3600e3) return;
@@ -377,6 +378,11 @@ html.menu-lock main > *:not(#ptop):not(#menu){visibility:hidden}
   <button class="game hero" id="word">
     <span class="tile"><svg width="44" height="30" viewBox="0 0 44 30"><path d="M3 26h10M17 26h10M31 26h10" stroke="#fff" stroke-width="3" stroke-linecap="round"/><g font-family="Manrope,sans-serif" font-weight="700" font-size="18" fill="#fff" text-anchor="middle"><text x="8" y="21">А</text><text x="36" y="21">Я</text></g></svg></span>
     <span><b>Угадай слово</b><small>Один загадывает, другой угадывает по буквам</small></span>
+    <span class="go">→</span>
+  </button>
+  <button class="game hero" id="slide">
+    <span class="tile"><svg width="44" height="30" viewBox="0 0 44 30"><path d="M3 26c9-2 11-16 20-16 7 0 8 7 18 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><ellipse cx="22" cy="8" rx="6" ry="4" fill="#FFE08A"/></svg></span>
+    <span><b>Горка<em class="new">Новая</em></b><small>Гонка на водной горке: толкайтесь и первым доезжайте до финиша</small></span>
     <span class="go">→</span>
   </button>
   <button class="game hero" id="egg">
@@ -461,7 +467,7 @@ b.onclick=function(e){e.stopPropagation();m.hidden=!m.hidden;b.setAttribute('ari
 document.addEventListener('click',function(){m.hidden=true;b.setAttribute('aria-expanded','false')})}})();
 </script>
 <!-- Firebase и остальные скрипты грузит boot.js: у вернувшегося игрока сразу, у нового посетителя только после первого нажатия -->
-<script src="boot.js?v=13"></script>
+<script src="boot.js?v=14"></script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b768ba0e7ece4c259e179c15b129aa55"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

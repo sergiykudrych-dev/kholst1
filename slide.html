@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ru" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<script src="frameguard.js"></script>
+<link rel="preconnect" href="https://www.gstatic.com">
+<script src="i18n.js?v=17"></script>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#FFEAF1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Во что сыграем?">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Горка</title>
+<meta name="description" content="Тебя зовут сыграть вдвоём. Открой ссылку, и игра начнётся.">
+<link rel="canonical" href="https://twosome.games/slide.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Во что сыграем?">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Горка — гонка вдвоём — сыграем?">
+<meta property="og:description" content="Тебя зовут сыграть вдвоём. Открой ссылку, и игра начнётся.">
+<meta property="og:url" content="https://twosome.games/slide.html">
+<meta property="og:image" content="https://twosome.games/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Горка — гонка вдвоём — сыграем?">
+<meta name="twitter:description" content="Тебя зовут сыграть вдвоём. Открой ссылку, и игра начнётся.">
+<meta name="twitter:image" content="https://twosome.games/og.jpg">
+<style>@font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/manrope-cyr.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/manrope-lat.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<style>html{background:#FFE9F0}
+:root{--ink:#4A1236;--rose:#C2185B;--deep:#8E0F45;--mute:#8A5570}
+*{box-sizing:border-box;margin:0}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;font:500 16px/1.4 Manrope,system-ui,sans-serif;color:var(--ink);background:linear-gradient(165deg,#FFEAF1,#FFC9DC 55%,#F8A9C9) fixed;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 6px;max-width:520px;width:100%;margin:0 auto;flex:none}
+.chip{padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.78);font-weight:700;font-size:14px;color:var(--deep);text-decoration:none}
+html,body,button,a{touch-action:manipulation}
+#view{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;width:100%;max-width:520px;margin:0 auto;padding:0 0 max(8px,env(safe-area-inset-bottom))}
+#stage{position:relative;flex:1;min-height:0;width:100%;border-radius:26px;overflow:hidden;background:#BFE9FF;box-shadow:0 18px 40px -22px rgba(74,18,54,.7);touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#prog{position:absolute;left:34px;right:34px;top:12px;height:8px;border-radius:99px;background:rgba(255,255,255,.55);pointer-events:none}
+#prog i{position:absolute;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:18px;background:#fff;box-shadow:0 2px 6px rgba(20,60,120,.35);transition:left .12s linear}
+#prog i.me{box-shadow:0 0 0 3px #E8548C,0 2px 6px rgba(20,60,120,.35);z-index:2}
+#prog b{position:absolute;right:-4px;top:50%;width:6px;height:22px;margin-top:-11px;border-radius:3px;background:repeating-linear-gradient(#111 0 4px,#fff 4px 8px)}
+#pos{position:absolute;left:14px;top:40px;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.85);font-weight:800;font-size:15px;color:var(--deep);pointer-events:none}
+#cd{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font:800 clamp(64px,22vw,110px)/1 Manrope,system-ui,sans-serif;color:#fff;text-shadow:0 4px 0 #C2185B,0 10px 24px rgba(74,18,54,.5);text-align:center;padding:0 20px}
+#cd.sm{font-size:clamp(28px,8vw,40px)}
+#dash{position:absolute;right:16px;bottom:16px;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:34px;color:#fff;background:conic-gradient(rgba(255,255,255,.35) calc(var(--cd,0)*360deg),#E8548C 0);box-shadow:0 10px 22px -8px rgba(142,15,69,.8),inset 0 0 0 4px rgba(255,255,255,.7);touch-action:none}
+#dash small{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);font:800 11px Manrope,system-ui,sans-serif;background:#fff;color:var(--deep);padding:1px 8px;border-radius:99px;white-space:nowrap}
+#dash:active{transform:scale(.94)}
+#hint{position:absolute;left:0;right:0;bottom:22px;text-align:center;pointer-events:none;color:#fff;font:700 14px Manrope,system-ui,sans-serif;text-shadow:0 1px 4px rgba(20,60,120,.7);padding:0 110px 0 16px;transition:opacity .6s}
+#ui{position:absolute;inset:0;display:grid;place-items:center;padding:20px;pointer-events:none}
+#ui:empty{display:none}
+#ui .mid{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:340px;padding:24px 20px;border-radius:28px;background:rgba(255,255,255,.9);text-align:center;box-shadow:0 20px 50px -20px rgba(74,18,54,.7)}
+h1{font:800 clamp(32px,9vw,42px)/1.1 Manrope,system-ui,sans-serif;color:var(--deep)}
+.hint{color:var(--mute);font-size:14px}
+.start{width:100%;padding:15px;border-radius:16px;background:var(--rose);color:#fff;font-weight:700;font-size:17px}
+.start:disabled{opacity:.4;cursor:default}
+.over{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:rgba(74,18,54,.45);backdrop-filter:blur(3px)}
+.card{width:100%;max-width:400px;padding:28px 22px 22px;border-radius:28px;background:#FFF8FA;text-align:center;box-shadow:0 30px 70px -20px rgba(74,18,54,.6)}
+.card h2{font:800 38px/1.1 Manrope,system-ui,sans-serif;color:var(--deep)}
+.toast{position:fixed;left:50%;bottom:max(24px,calc(env(safe-area-inset-bottom) + 12px));transform:translateX(-50%);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:70}
+.toast.on{opacity:1}
+</style>
+<link rel="stylesheet" href="gamehead.css?v=10">
+<link rel="stylesheet" href="gamestyle.css?v=7">
+<link rel="stylesheet" href="bg.css?v=4">
+<script src="adsterra.js?v=11" defer data-mode="game"></script>
+</head>
+<body>
+<header>
+  <a class="chip" href="index.html" aria-label="Игры">←<span class="bk"> Игры</span></a>
+  <span class="chip" id="me"></span>
+  <button class="chip" id="inv">Пригласить</button>
+</header>
+<div id="view">
+  <div id="stage">
+    <canvas id="cv" aria-label="Водная горка"></canvas>
+    <div id="prog"></div><div id="pos" style="display:none"></div>
+    <div id="cd" aria-live="assertive"></div>
+    <div id="hint">Ведите круг пальцем влево и вправо. Толкайте соперника в борт!</div>
+    <button id="dash" aria-label="Рывок" style="display:none">🚀<small>Рывок</small></button>
+    <div id="ui"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="analytics.js?v=27"></script>
+<script src="profile.js?v=14"></script>
+<script src="fx.js?v=5"></script><script src="points.js?v=15" data-mode="game"></script><script src="inbox.js?v=5"></script>
+<script src="chat.js?v=10"></script><script src="voice.js?v=6"></script>
+<script src="gamekit.js?v=8"></script>
+<script src="ads.js" data-mode="game"></script>
+<script>
+document.addEventListener('gesturestart', e => e.preventDefault());
+const $ = s => document.querySelector(s), ui = $('#ui');
+const room = (location.hash.match(/room=([\w-]+)/) || [])[1];
+if (!room) location.replace('index.html');
+const me = /host=1/.test(location.hash) ? 1 : 2, other = 3 - me;
+$('#me').textContent = 'Вы — Игрок ' + me;
+let toastT; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); };
+$('#inv').onclick = async () => {
+  const u = location.href.split('#')[0] + '#room=' + room;
+  try { if (navigator.share) await navigator.share({ title: 'Горка', url: u }); else { await navigator.clipboard.writeText(u); toast('Ссылка скопирована'); } }
+  catch (e) { if (e.name !== 'AbortError') prompt('Скопируйте ссылку:', u); }
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const mix = (a, b, t) => 'rgb(' + ((a[0] + (b[0] - a[0]) * t) | 0) + ',' + ((a[1] + (b[1] - a[1]) * t) | 0) + ',' + ((a[2] + (b[2] - a[2]) * t) | 0) + ')';
+const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+/* ---------- трасса: по зерну из базы, у обоих игроков одинаковая ---------- */
+const L = 1200;                       /* длина спуска, м */
+let curve = () => 0, objs = [];
+function build(seed) {
+  const r = rng(seed), f1 = r() * 6.28, f2 = r() * 6.28, f3 = r() * 6.28;
+  curve = z => {
+    const k = clamp(z / 140, 0, 1) * clamp((L + 30 - z) / 160, 0, 1);
+    return k * (0.00052 * Math.sin(z / 95 + f1) + 0.00030 * Math.sin(z / 41 + f2) + 0.00018 * Math.sin(z / 23 + f3));
+  };
+  objs = []; let z = 90;
+  while (z < L - 60) {
+    const pad = r() < .36, x = (r() * 2 - 1) * .74;
+    objs.push({ t: pad ? 'p' : 'b', z, x });
+    if (!pad && r() < .28) objs.push({ t: 'b', z: z + 3, x: clamp(-x * .8, -.74, .74) });
+    z += 26 + r() * 26;
+  }
+  objs.sort((a, b) => a.z - b.z);
+}
+build(1);
+
+/* ---------- состояние игры ---------- */
+let overT = 0, prevPhase = '';
+let S = { phase: 'lobby' }, curN = -1, off = 0, racing = false, over = false, tx = 0, kx = 0;
+const P = { z: 0, x: 0, v: 0, imp: 0, boostT: 0, dashT: 0, dashCd: 0, slowT: 0, hitCd: 0, fin: false, finT: 0, idx: 0, hit: {}, scrape: 0, shake: 0, flash: 0 };
+const Q = { z: 0, x: 0, v: 0, d: 0, f: 0, arr: 0, dz: 0, dx: 0, tz: 0, tx: 0, seen: 0 };
+const now = () => Date.now() + off;
+const nm = p => (window.Kit ? Kit.nm(p) : 'Игрок ' + p), av = p => (window.Kit ? Kit.av(p) : '🙂');
+
+function setupRound() {
+  curN = S.n; build(S.seed | 0);
+  Object.assign(P, { z: 0, x: me === 1 ? -.32 : .32, v: 0, imp: 0, boostT: 0, dashT: 0, dashCd: 0, slowT: 0, hitCd: 0, fin: false, finT: 0, idx: 0, hit: {}, scrape: 0, shake: 0, flash: 0 });
+  tx = P.x; racing = false; over = false;
+  Object.assign(Q, { z: 0, x: other === 1 ? -.32 : .32, v: 0, d: 0, f: 0, arr: performance.now(), dz: 0, dx: other === 1 ? -.32 : .32, tz: 0, tx: other === 1 ? -.32 : .32, seen: performance.now() });
+  lateWarn = false;
+}
+let lateWarn = false;
+
+const cfg = window.FIREBASE_CONFIG || {};
+let ref, posRef;
+if (!window.firebase || !/^https:\/\//.test(cfg.databaseURL || '')) {
+  ui.innerHTML = '<div class="mid"><h1>Нет связи</h1><p class="hint">Заполните firebase-config.js и откройте игру через интернет.</p></div>';
+} else {
+  if (!firebase.apps.length) firebase.initializeApp(cfg);
+  Profile.start(room, me, () => renderUI());
+  Kit.attach();
+  Profile.track('slide', s => s && s.phase === 'over' && s.win ? (s.win === me ? 'win' : 'loss') : null);
+  ref = firebase.database().ref('rooms/' + room + '/slide');
+  posRef = firebase.database().ref('rooms/' + room + '/slidepos');
+  firebase.database().ref('.info/serverTimeOffset').on('value', s => { off = +s.val() || 0; });
+  Profile.on(ref, s => {
+    const v = s.val() || { phase: 'lobby' };
+    S = v;
+    if (S.phase === 'run' && S.n !== curN) setupRound();
+    if (S.phase === 'over') { racing = false; }
+    renderUI();
+  });
+  Profile.ready.then(() => {
+    posRef.child('p' + other).on('value', s => {
+      const v = s.val(); if (!v || v.n !== S.n) return;
+      const t = performance.now();
+      Q.tz = clamp(+v.z || 0, 0, L + 80); Q.tx = clamp(+v.x || 0, -1.1, 1.1); Q.v = clamp(+v.v || 0, 0, 80); Q.d = v.d ? 1 : 0; Q.f = v.f ? 1 : 0; Q.arr = t; Q.seen = t;
+    });
+  });
+  setInterval(() => {
+    if (!ref || S.phase !== 'run' || curN !== S.n) return;
+    posRef.child('p' + me).set({ z: +P.z.toFixed(1), x: +P.x.toFixed(3), v: +P.v.toFixed(1), d: P.dashT > 0 ? 1 : 0, f: P.fin ? 1 : 0, n: S.n }).catch(() => {});
+  }, 100);
+}
+
+function startRace() {
+  if (!ref) return;
+  ref.transaction(s => {
+    if (s && s.phase === 'run' && !s.win) return;
+    return { phase: 'run', seed: (Math.random() * 2147483647) | 0, t0: Date.now() + off + 4300, n: ((s && s.n) || 0) + 1 };
+  });
+}
+function finish() {
+  const t0 = S.t0, n = S.n, t = now();
+  ref.transaction(s => {
+    if (!s || s.phase !== 'run' || s.n !== n || s.win) return;
+    return { ...s, phase: 'over', win: me, ft: Math.max(0, t - t0) };
+  });
+}
+
+/* ---------- интерфейс (карточки) ---------- */
+function renderUI() {
+  const p = S.phase, here = window.Kit ? Kit.here(other) : true;
+  if (p === 'run') { ui.innerHTML = ''; hideOver(); prevPhase = p; return; }
+  if (p === 'over') {
+    ui.innerHTML = '';
+    if (prevPhase !== 'over') { clearTimeout(overT); overT = setTimeout(showOver, 1600); }
+    prevPhase = p; return;
+  }
+  hideOver(); prevPhase = p;
+  ui.innerHTML = `<div class="mid"><div style="font-size:54px;line-height:1">🌊</div><h1>Горка</h1>
+    <p class="hint">Скользите вниз на кругах. Ведите свайпом влево-вправо, жмите «Рывок», толкайте соперника в борт. Кто первый до финиша, тот победил.</p>
+    <button class="start" data-act="go" ${here ? '' : 'disabled'}>${here ? 'Старт' : 'Ждём второго игрока…'}</button></div>`;
+}
+function showOver() {
+  if (S.phase !== 'over' || $('.over')) return;
+  const won = S.win === me, t = S.ft ? (S.ft / 1000).toFixed(1) : '';
+  const d = document.createElement('div'); d.className = 'over';
+  d.innerHTML = `<div class="card"><div class="big2">${won ? '🏆' : '🥈'}</div><h2>${won ? 'Вы первый!' : esc(nm(S.win)) + ' первый'}</h2>
+    <p class="hint" style="margin:8px 0 14px">${t ? 'Время победителя: ' + t + ' с' : ''}</p><button class="again" data-act="go">Ещё раз</button><a class="home" href="index.html">На главную</a></div>`;
+  document.body.appendChild(d);
+}
+function hideOver() { clearTimeout(overT); const o = $('.over'); if (o) o.remove(); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; if (b.dataset.act === 'go') startRace(); });
+
+/* ---------- управление ---------- */
+const stage = $('#stage'), cv = $('#cv'), ctx = cv.getContext('2d'), dashBtn = $('#dash');
+let drag = null;
+stage.addEventListener('pointerdown', e => { if (e.target.closest('#dash,#ui .mid')) return; drag = { id: e.pointerId, x0: e.clientX, tx0: tx }; try { stage.setPointerCapture(e.pointerId); } catch (x) {} const h = $('#hint'); if (h) h.style.opacity = 0; });
+stage.addEventListener('pointermove', e => { if (drag && e.pointerId === drag.id) tx = clamp(drag.tx0 + (e.clientX - drag.x0) * 3.4 / Math.max(240, cv.clientWidth), -1, 1); });
+const endDrag = e => { if (drag && e.pointerId === drag.id) drag = null; };
+stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
+function dash() { if (!racing || P.fin || P.dashCd > 0) return; P.dashT = .85; P.dashCd = 4.5; P.flash = 1; if (navigator.vibrate) try { navigator.vibrate(15); } catch (x) {} }
+dashBtn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); dash(); });
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'a') kx = -1; else if (e.key === 'ArrowRight' || e.key === 'd') kx = 1;
+  else if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') { e.preventDefault(); dash(); }
+});
+addEventListener('keyup', e => { if (['ArrowLeft', 'a', 'ArrowRight', 'd'].includes(e.key)) kx = 0; });
+
+/* ---------- физика (каждый считает только себя, партнёра берёт из базы) ---------- */
+function step(dt) {
+  const c = curve(P.z);
+  if (kx) tx = clamp(tx + kx * dt * 2.2, -1, 1);
+  let tv = 20 + 12 * Math.min(1, P.z / 400);
+  if (P.boostT > 0) { tv *= 1.45; P.boostT -= dt; }
+  if (P.dashT > 0) { tv *= 1.6; P.dashT -= dt; }
+  if (P.slowT > 0) { tv *= .62; P.slowT -= dt; }
+  const scr = Math.abs(P.x) > .88;
+  if (scr) { tv *= .6; P.scrape = .15; P.shake = Math.max(P.shake, .35); } else P.scrape = Math.max(0, P.scrape - dt);
+  P.v += (tv - P.v) * Math.min(1, dt * (tv > P.v ? 2.2 : 3.5));
+  if (P.dashCd > 0) P.dashCd -= dt; if (P.hitCd > 0) P.hitCd -= dt;
+  P.imp *= Math.exp(-5 * dt);
+  const want = clamp((tx - P.x) * 8, -3.4, 3.4) / (1 + Math.abs(P.imp) * .6);
+  P.x += (want + P.imp - c * P.v * 40) * dt;
+  if (P.x > 1.02) { P.x = 1.02; P.imp = Math.min(P.imp, 0) - .5; } else if (P.x < -1.02) { P.x = -1.02; P.imp = Math.max(P.imp, 0) + .5; }
+  P.z += P.v * dt;
+  /* препятствия и ускорители */
+  while (P.idx < objs.length && objs[P.idx].z < P.z - 3) P.idx++;
+  for (let i = P.idx; i < objs.length && objs[i].z < P.z + 2; i++) {
+    const o = objs[i]; if (P.hit[i]) continue;
+    if (Math.abs(o.z - P.z) < 1.1 && Math.abs(o.x - P.x) < (o.t === 'b' ? .34 : .38)) {
+      P.hit[i] = 1;
+      if (o.t === 'b') { P.v *= .6; P.slowT = .5; P.imp += (P.x >= o.x ? 1 : -1) * 2.4; P.shake = 1; if (navigator.vibrate) try { navigator.vibrate(25); } catch (x) {} }
+      else { P.boostT = 1.3; P.v = Math.max(P.v, tv * 1.15); P.flash = 1; }
+    }
+  }
+  /* толчки: двое сталкиваются — каждый отлетает от другого, при рывке партнёра толчок сильнее */
+  if (!P.fin && !Q.f) {
+    const dz = Q.dz - P.z, dx = Q.dx - P.x;
+    if (Math.abs(dz) < 1.8 && Math.abs(dx) < .54 && P.hitCd <= 0) {
+      const n = Math.abs(dx) < .02 ? (me === 1 ? -1 : 1) : (P.x > Q.dx ? 1 : -1);
+      const s = .55 + (.54 - Math.abs(dx)) / .54 * .65;
+      P.imp += n * 3.3 * s * (Q.d ? 2.1 : 1) * (P.dashT > 0 ? .55 : 1);
+      if (P.z < Q.dz) P.v *= .94; else P.v *= 1.02;
+      P.hitCd = .3; P.shake = Math.max(P.shake, .7); if (navigator.vibrate) try { navigator.vibrate(20); } catch (x) {}
+    }
+  }
+  if (P.shake > 0) P.shake = Math.max(0, P.shake - dt * 2.5);
+  if (P.flash > 0) P.flash = Math.max(0, P.flash - dt * 2.2);
+  if (P.z >= L && !P.fin) { P.fin = true; P.finT = performance.now(); finish(); }
+}
+function glide(dt) {
+  P.v *= Math.exp(-1.4 * dt); P.z += P.v * dt; P.imp *= Math.exp(-5 * dt); P.x += (clamp(P.x, -.7, .7) - P.x) * Math.min(1, dt * 3) + P.imp * dt;
+  if (P.z > L + 70) { P.z = L + 70; P.v = 0; }
+}
+
+/* ---------- отрисовка: псевдо-3D горка ---------- */
+let W = 0, H = 0, dpr = 1;
+function fit() {
+  const r = stage.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = Math.max(200, Math.round(r.width)); H = Math.max(240, Math.round(r.height));
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+}
+addEventListener('resize', fit); fit();
+if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
+
+const SKY = [214, 242, 255], SURF = [[64, 196, 242], [40, 168, 228], [92, 214, 226]], WALL = [[255, 96, 164], [255, 214, 70]];
+const D0 = 7, VIEW = 230, ROADK = .82;
+let rowCx = [], rowRh = [], hy = 0;
+function proj(d) {
+  const p = D0 / d, y = hy + (H - hy) * p, yi = clamp(Math.round(y), hy + 1, H - 1);
+  return { y, p, cx: rowCx[yi], rh: rowRh[yi] };
+}
+function ell(x, y, rx, ry, fill) { ctx.fillStyle = fill; ctx.beginPath(); ctx.ellipse(x, y, Math.max(.5, rx), Math.max(.5, ry), 0, 0, 6.2832); ctx.fill(); }
+function quad(a, b, xa, xb, fill) {
+  ctx.fillStyle = fill; ctx.beginPath();
+  ctx.moveTo(a.cx + xa * a.rh, a.y); ctx.lineTo(a.cx + xb * a.rh, a.y); ctx.lineTo(b.cx + xb * b.rh, b.y); ctx.lineTo(b.cx + xa * b.rh, b.y); ctx.closePath(); ctx.fill();
+}
+function drawRider(sx, sy, r, col, avt, dashing, lean, label) {
+  if (r < 3) return;
+  ell(sx, sy + r * .42, r * 1.1, r * .4, 'rgba(10,50,120,.28)');
+  ctx.save(); ctx.translate(sx, sy); ctx.rotate(lean);
+  ell(0, 0, r, r * .66, col[0]); ell(0, -r * .04, r * .78, r * .46, col[1]); ell(0, -r * .02, r * .52, r * .3, '#58BDEB');
+  ctx.font = Math.round(r * 1.55) + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(avt, 0, -r * .58);
+  if (dashing) { ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = Math.max(1.5, r * .08); for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(i * r * .5, r * .5); ctx.lineTo(i * r * .5, r * 1.3); ctx.stroke(); } }
+  ctx.restore();
+  if (label) { ctx.font = '700 ' + clamp(Math.round(r * .5), 10, 14) + 'px Manrope,system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; const w = ctx.measureText(label).width + 12; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(sx - w / 2, sy - r * 2.55, w, r * .75, r * .37) : ctx.rect(sx - w / 2, sy - r * 2.55, w, r * .75); ctx.fill(); ctx.fillStyle = '#8E0F45'; ctx.fillText(label, sx, sy - r * 2.55 + r * .55); }
+}
+const COLS = { 1: ['#FF5FA2', '#FFC1DA'], 2: ['#5B8CFF', '#C2D6FF'] };
+
+function render(camZ, camX, tms) {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const sh = P.shake > 0 ? P.shake * 4 : 0; if (sh) ctx.translate((Math.random() - .5) * sh, (Math.random() - .5) * sh);
+  hy = Math.round(H * .3);
+  const g = ctx.createLinearGradient(0, 0, 0, hy); g.addColorStop(0, '#6EC8FF'); g.addColorStop(1, 'rgb(' + SKY.join(',') + ')'); ctx.fillStyle = g; ctx.fillRect(-10, -10, W + 20, hy + 12);
+  const g2 = ctx.createLinearGradient(0, hy, 0, H); g2.addColorStop(0, 'rgb(' + SKY.join(',') + ')'); g2.addColorStop(1, '#A9DDF7'); ctx.fillStyle = g2; ctx.fillRect(-10, hy, W + 20, H - hy + 10);
+  /* облака */
+  ctx.fillStyle = 'rgba(255,255,255,.7)'; for (let i = 0; i < 5; i++) { const cx0 = ((i * 97 + camZ * .05 * (1 + i % 2)) % (W + 120)) - 60; ell(W - cx0, 22 + (i * 23) % (hy - 30), 40 + i * 7, 11 + i * 2, 'rgba(255,255,255,.65)'); }
+  const rows = (H - hy);
+  const c0 = curve(camZ), d0 = D0 / ((H - 1 - hy) / rows);
+  let xr = .5 * c0 * d0 * d0, dxs = c0 * d0, dprev = d0;
+  const cxs = rowCx, rhs = rowRh;
+  for (let y = H - 1; y >= hy + 2; y -= 2) {
+    const p = (y - hy) / rows, d = D0 / p;
+    if (d > VIEW) break;
+    const dd = d - dprev;
+    if (dd > 0) { dxs += curve(camZ + dprev) * dd; xr += dxs * dd; dprev = d; }
+    const rh = p * (W / 2) * ROADK * 1.0, cx = W / 2 + (xr * 2.2 - camX) * rh, wz = camZ + d, t = Math.min(1, Math.pow(d / VIEW, 1.25));
+    cxs[y] = cx; rhs[y] = rh; cxs[y + 1] = cx; rhs[y + 1] = rh;
+    const wallW = rh * .3, wb = (Math.floor(wz / 4) & 1), sb = Math.floor(wz / 5) % 3;
+    ctx.fillStyle = mix(WALL[wb], SKY, t); ctx.fillRect(cx - rh - wallW, y, wallW + 1, 2); ctx.fillRect(cx + rh - 1, y, wallW + 1, 2);
+    ctx.fillStyle = mix(SURF[sb], SKY, t); ctx.fillRect(cx - rh, y, rh * 2, 2);
+    ctx.fillStyle = mix([255, 255, 255], SKY, Math.min(1, t + .35)); ctx.fillRect(cx - rh - 1, y, 2, 2); ctx.fillRect(cx + rh - 1, y, 2, 2);
+  }
+  /* предметы на трассе: от дальних к ближним */
+  const list = [];
+  for (let i = 0; i < objs.length; i++) { const o = objs[i], d = o.z - camZ; if (d > 2 && d < VIEW) list.push({ k: o.t, z: o.z, x: o.x }); else if (o.z > camZ + VIEW) break; }
+  if (L - camZ > 2 && L - camZ < VIEW) list.push({ k: 'f', z: L, x: 0 });
+  const qz = Q.dz, pz = P.z;
+  const show = S.phase === 'run' || S.phase === 'over';
+  if (show) { list.push({ k: 'q', z: qz, x: Q.dx }); list.push({ k: 'm', z: pz, x: P.x }); }
+  list.sort((a, b) => b.z - a.z);
+  for (const o of list) {
+    const d = o.z - camZ; if (d < 1.5) continue;
+    const a = proj(d), t = Math.min(1, Math.pow(d / VIEW, 1.25));
+    if (o.k === 'p') {
+      const b = proj(d + 4);
+      quad(a, b, o.x - .3, o.x + .3, '#FFD13B'); quad(proj(d + .6), proj(d + 1.4), o.x - .3, o.x + .3, '#FF8A1F'); quad(proj(d + 2), proj(d + 2.8), o.x - .3, o.x + .3, '#FF8A1F');
+    } else if (o.k === 'b') {
+      const sx = a.cx + o.x * a.rh, r = a.rh * .13;
+      ell(sx, a.y + r * .5, r * 1.1, r * .35, 'rgba(10,50,120,.25)'); ell(sx, a.y - r * .2, r, r * 1.05, '#FFFFFF'); ctx.fillStyle = '#F03B5A'; ctx.beginPath(); ctx.ellipse(sx, a.y - r * .2, r, r * 1.05, 0, 0.2, 2.9); ctx.fill(); ell(sx, a.y - r * 1.05, r * .45, r * .3, '#FFD13B');
+    } else if (o.k === 'f') {
+      const b = proj(d + 3); for (let i = 0; i < 8; i++) quad(a, b, -1 + i * .25, -.75 + i * .25, i & 1 ? '#111' : '#fff');
+      const h = a.rh * 1.5; ctx.fillStyle = '#fff'; ctx.fillRect(a.cx - a.rh - a.rh * .08, a.y - h, a.rh * .12, h); ctx.fillRect(a.cx + a.rh - a.rh * .04, a.y - h, a.rh * .12, h);
+      const bw = a.rh * 2.2, bh = a.rh * .38; for (let i = 0; i < 12; i++) for (let j = 0; j < 2; j++) { ctx.fillStyle = (i + j) & 1 ? '#111' : '#fff'; ctx.fillRect(a.cx - bw / 2 + i * bw / 12, a.y - h + j * bh / 2, bw / 12 + .5, bh / 2 + .5); }
+    } else if (o.k === 'm' || o.k === 'q') {
+      const mine = o.k === 'm', pl = mine ? me : other, r = a.rh * .3, sx = a.cx + o.x * a.rh;
+      const lean = clamp(((mine ? P.imp + (tx - P.x) * 2 : (Q.tx - Q.dx) * 3)) * .09, -.35, .35);
+      drawRider(sx, a.y, r, COLS[pl], av(pl), mine ? P.dashT > 0 : !!Q.d, lean, mine ? '' : nm(pl));
+      if (mine && (P.boostT > 0 || P.dashT > 0)) { ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2; for (let i = 0; i < 6; i++) { const lx = sx + (Math.random() - .5) * r * 3.4, ly = a.y - r * (.2 + Math.random() * 1.4); ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx, ly + r * (.8 + Math.random())); ctx.stroke(); } }
+      if (mine && P.scrape > 0) { ctx.fillStyle = '#FFE066'; for (let i = 0; i < 5; i++) { const sxp = sx + (P.x > 0 ? 1 : -1) * r * 1.1 + (Math.random() - .5) * r * .6; ctx.fillRect(sxp, a.y - Math.random() * r, 3, 3); } }
+    }
+  }
+  /* партнёр позади: стрелка внизу */
+  if (show && Q.dz < camZ + 3 && !Q.f) {
+    const gap = Math.round(P.z - Q.dz); ctx.font = '700 13px Manrope,system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; const tt = av(other) + ' позади: ' + gap + ' м'; const w = ctx.measureText(tt).width + 18;
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(14, H - 40, w, 26); ctx.fillStyle = '#8E0F45'; ctx.fillText(tt, 23, H - 27);
+  }
+  if (P.flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (P.flash * .35) + ')'; ctx.fillRect(-10, -10, W + 20, H + 20); }
+}
+
+/* ---------- цикл ---------- */
+let last = performance.now(), demoZ = 0;
+const pbMe = document.createElement('i'), pbOt = document.createElement('i'); pbMe.className = 'me'; $('#prog').append(pbOt, pbMe, document.createElement('b'));
+function frame(t) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.05, (t - last) / 1000); last = t;
+  const n = now(), run = S.phase === 'run' && curN === S.n;
+  if (run && !racing && !P.fin && n >= S.t0) { racing = true; }
+  if (run && racing && !P.fin) step(dt);
+  else if (P.fin || S.phase === 'over') { if (P.fin || racing) glide(dt); }
+  if (S.phase !== 'run' && S.phase !== 'over') { demoZ += 14 * dt; }
+  /* партнёр: догоняем присланное положение с упреждением */
+  const age = Math.min(.45, (t - Q.arr) / 1000), tz = Q.tz + Q.v * age;
+  Q.dz += (tz - Q.dz) * Math.min(1, dt * 12); Q.dx += (Q.tx - Q.dx) * Math.min(1, dt * 14);
+  if (run && racing && !Q.f && t - Q.seen > 6000 && !lateWarn && Q.seen) { lateWarn = true; toast('Связь с партнёром пропала'); }
+  const camZ = (S.phase === 'run' || S.phase === 'over' ? P.z : demoZ) - 8.7, camX = (S.phase === 'run' || S.phase === 'over' ? P.x : 0) * .55;
+  if (S.phase === 'run' && !racing) { P.z = 0; }
+  render(camZ, camX, t);
+  /* интерфейс */
+  const a = $('#cd');
+  if (run && S.t0) {
+    const rem = (S.t0 - n) / 1000;
+    if (rem > 3.3) { a.className = 'sm'; a.textContent = 'Приготовьтесь'; } else if (rem > 0) { a.className = ''; a.textContent = Math.ceil(rem); } else if (rem > -.8) { a.className = ''; a.textContent = 'Вперёд!'; } else a.textContent = '';
+  } else a.textContent = '';
+  const showHud = S.phase === 'run' || S.phase === 'over';
+  $('#prog').style.visibility = showHud ? 'visible' : 'hidden'; dashBtn.style.display = showHud && S.phase === 'run' ? '' : 'none'; $('#pos').style.display = showHud ? '' : 'none';
+  if (showHud) {
+    pbMe.style.left = clamp(P.z / L, 0, 1) * 100 + '%'; pbMe.textContent = av(me); pbOt.style.left = clamp(Q.dz / L, 0, 1) * 100 + '%'; pbOt.textContent = av(other);
+    $('#pos').textContent = (P.z >= Q.dz ? '1-й' : '2-й') + ' · ' + Math.round(P.v * 3.6) + ' км/ч';
+    dashBtn.style.setProperty('--cd', String(P.dashCd > 0 ? clamp(1 - P.dashCd / 4.5, 0, 1) : 1)); dashBtn.style.opacity = P.dashCd > 0 ? .75 : 1;
+  }
+  const h = $('#hint'); if (h && S.phase !== 'run') h.style.opacity = 1;
+}
+requestAnimationFrame(frame);
+setTimeout(() => { const h = $('#hint'); if (h) h.style.opacity = 0; }, 9000);
+</script>
+<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b768ba0e7ece4c259e179c15b129aa55"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

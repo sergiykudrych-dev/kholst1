@@ -53,6 +53,7 @@ const open = page => {
 $('#paint').onclick = () => open('paint.html');
 $('#word').onclick = () => open('word.html');
 $('#num').onclick = () => open('number.html');
+$('#slide').onclick = () => open('slide.html');
 $('#egg').onclick = () => open('egg.html');
 $('#chips').onclick = () => open('chips.html');
 $('#ttt').onclick = () => open('tictactoe.html');
@@ -312,7 +313,7 @@ function markPub() {
 
 /* Список открытых комнат */
 (function () {
-  const NM = { paint: ['🎨', 'Холст'], word: ['🔤', 'Угадай слово'], number: ['🔢', 'Угадай число'], egg: ['🥚', 'Не урони яйцо'], chips: ['🎁', 'Фишки'], tictactoe: ['❌', 'Крестики-нолики'], memory: ['🧩', 'Найди пару'], questions: ['❓', 'Вопросы друг другу'], monster: ['👾', 'Создай монстра'], seabattle: ['🚢', 'Морской бой'], truth: ['🤔', 'Правда или действие'] };
+  const NM = { paint: ['🎨', 'Холст'], word: ['🔤', 'Угадай слово'], number: ['🔢', 'Угадай число'], slide: ['🌊', 'Горка'], egg: ['🥚', 'Не урони яйцо'], chips: ['🎁', 'Фишки'], tictactoe: ['❌', 'Крестики-нолики'], memory: ['🧩', 'Найди пару'], questions: ['❓', 'Вопросы друг другу'], monster: ['👾', 'Создай монстра'], seabattle: ['🚢', 'Морской бой'], truth: ['🤔', 'Правда или действие'] };
   const TTL = 15 * 60e3, odlg = $('#odlg'), btn = $('#openr'), cnt = $('#openn');
   let rooms = [], me = null, live = false;
   const plural = n => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? 'человек ждёт игру' : (a >= 2 && a <= 4 && (b < 12 || b > 14)) ? 'человека ждут игру' : 'человек ждут игру'; };
