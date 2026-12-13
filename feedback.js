@@ -6,7 +6,7 @@
   const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
   const DAY = 864e5, KEY = 'kh_fb';
   const st = () => { try { return JSON.parse(ls.get(KEY)) || {}; } catch (e) { return {}; } };
-  const GN = { paint: 'Рисование', word: 'Слово', number: 'Число', slide: 'Горка', egg: 'Яйцо', chips: 'Фишки', tictactoe: 'Крестики-нолики', memory: 'Память', monster: 'Монстр', questions: 'Вопросы', truth: 'Правда или действие', seabattle: 'Морской бой' };
+  const GN = { paint: 'Рисование', word: 'Слово', number: 'Число', slide: 'Горка', escape: 'Побег вдвоём', egg: 'Яйцо', chips: 'Фишки', tictactoe: 'Крестики-нолики', memory: 'Память', monster: 'Монстр', questions: 'Вопросы', truth: 'Правда или действие', seabattle: 'Морской бой' };
   let shown = false;
 
   function css() {

@@ -198,7 +198,7 @@ html body .d span,.d u{font-size:11px}
 /* панель не должна открываться внутри другой страницы (например, по ссылке «Написать» из вкладки «Журнал») */
 if (window.top !== window.self) { try { window.top.location.replace(location.href); } catch (e) {} }
 const $ = s => document.querySelector(s), out = $('#out');
-const GAMES = { paint: 'Холст', word: 'Угадай слово', number: 'Угадай число', slide: 'Горка', egg: 'Не урони яйцо', chips: 'Чипсы-сюрприз', tictactoe: 'Крестики-нолики', memory: 'Найди пару', questions: 'Вопросы друг другу', monster: 'Создай монстра' , seabattle: 'Морской бой', truth: 'Правда или действие' };
+const GAMES = { paint: 'Холст', word: 'Угадай слово', number: 'Угадай число', slide: 'Горка', escape: 'Побег вдвоём', egg: 'Не урони яйцо', chips: 'Чипсы-сюрприз', tictactoe: 'Крестики-нолики', memory: 'Найди пару', questions: 'Вопросы друг другу', monster: 'Создай монстра' , seabattle: 'Морской бой', truth: 'Правда или действие' };
 const ymd = d => d.toISOString().slice(0, 10);
 const days = n => Array.from({ length: n }, (_, i) => ymd(new Date(Date.now() - (n - 1 - i) * 864e5)));
 const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
@@ -255,7 +255,7 @@ function embed(id, src) {
 
 
 /* ---------- Отзывы ---------- */
-const GNAME = { paint: 'Рисование', word: 'Слово', number: 'Число', slide: 'Горка', egg: 'Яйцо', chips: 'Фишки', tictactoe: 'Крестики-нолики', memory: 'Память', monster: 'Монстр', questions: 'Вопросы', truth: 'Правда или действие', seabattle: 'Морской бой' };
+const GNAME = { paint: 'Рисование', word: 'Слово', number: 'Число', slide: 'Горка', escape: 'Побег вдвоём', egg: 'Яйцо', chips: 'Фишки', tictactoe: 'Крестики-нолики', memory: 'Память', monster: 'Монстр', questions: 'Вопросы', truth: 'Правда или действие', seabattle: 'Морской бой' };
 let FB = null, FBERR = '';
 const fbSeen = () => { try { return +localStorage.getItem('kh_fbseen') || 0; } catch (e) { return 0; } };
 function fbTime(t) { return new Date(t).toLocaleString('ru-RU', { timeZone: 'Europe/Sofia', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', ''); }
