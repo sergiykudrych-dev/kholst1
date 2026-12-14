@@ -33,7 +33,21 @@
 <meta name="twitter:description" content="Выберитесь из комнат вдвоём: у каждого своя половина подсказок. Открой ссылку и думайте вместе.">
 <meta name="twitter:image" content="https://twosome.games/og.jpg">
 <style>@font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/manrope-cyr.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/manrope-lat.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+@font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/manrope-lat.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+.disp{letter-spacing:5px;font-size:30px}
+.book.two{grid-template-columns:1fr 1fr;max-width:340px;gap:6px}.book.two div{padding:6px 10px;font-size:14px;gap:8px}.book.two i{width:20px;height:20px}.book.two b{font-size:22px}
+.pads.three{grid-template-columns:repeat(3,1fr);max-width:340px;gap:9px}.pads.three button{font-size:34px;aspect-ratio:1.1}
+.seq span{width:44px;height:52px;font-size:26px}
+.wl{display:flex;gap:10px;justify-content:center;align-items:center}
+.wl b{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:#3A2A5A;color:#C9B6E6}
+.wl b.on{background:#FFD23F;color:#4a1236;box-shadow:0 0 16px #FFD23F}
+.wl em{font-style:normal;font-size:12px;color:#C9B6E6;font-weight:700;width:46px;text-align:right}
+.sws{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.sws button{width:58px;height:84px;border-radius:14px;background:#4A3566;color:#fff;font-weight:800;font-size:22px;box-shadow:0 4px 0 #1d1230;position:relative}
+.sws button.on{background:#7C5CFF;box-shadow:0 0 18px #7C5CFF}
+.wire{display:grid;gap:8px;width:100%;max-width:330px}.wire div{padding:10px 14px;border-radius:14px;background:#3A2A5A;font-weight:700;font-size:17px}.wire b{color:#FFD23F}
+.lvb{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--rose);color:#fff;font-size:13px;font-weight:800;margin-right:8px;vertical-align:3px}
+</style>
 <style>html{background:#FFE9F0}
 :root{--ink:#4A1236;--rose:#C2185B;--deep:#8E0F45;--mute:#8A5570;--stone:#2B1B3A}
 *{box-sizing:border-box;margin:0}
@@ -51,11 +65,11 @@ header{display:flex;justify-content:space-between;align-items:center;gap:8px;pad
 .role{font-size:13px;font-weight:700;color:var(--mute);text-align:center;flex-shrink:0}
 .panel{width:100%;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;border-radius:24px;background:var(--stone);color:#fff;box-shadow:0 18px 40px -22px rgba(43,27,58,.9);overflow:hidden}
 .panel h3{font-size:13px;font-weight:700;color:#C9B6E6;text-align:center}
-.lamps{display:flex;gap:18px;justify-content:center}
-.lamp{width:64px;height:64px;border-radius:50%;box-shadow:0 0 22px currentColor,inset 0 -6px 0 rgba(0,0,0,.18)}
+.lamps{display:flex;gap:var(--lg,18px);justify-content:center;flex-wrap:wrap}
+.lamp{width:var(--ls,64px);height:var(--ls,64px);border-radius:50%;box-shadow:0 0 22px currentColor,inset 0 -6px 0 rgba(0,0,0,.18)}
 .disp{min-width:150px;padding:8px 18px;border-radius:14px;background:#120B1C;color:#7CFFB2;font:700 34px/1.1 'Courier New',monospace;letter-spacing:8px;text-align:center;min-height:52px}
-.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;max-width:340px}
-.keys button{height:clamp(40px,6.5dvh,50px);border-radius:12px;background:#4A3566;color:#fff;font-weight:700;font-size:22px;box-shadow:0 3px 0 #1d1230}
+.keys{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;width:100%;max-width:340px}
+.keys button{height:clamp(40px,6.5dvh,50px);border-radius:12px;background:#4A3566;color:#fff;font-weight:700;font-size:21px;box-shadow:0 3px 0 #1d1230}.keys button.bk{background:#6B3A5A;font-size:19px}
 .keys button:active{transform:translateY(2px);box-shadow:none}
 .book{display:grid;gap:8px;width:100%;max-width:320px}
 .book div{display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:14px;background:#3A2A5A;font-weight:700;font-size:18px}
@@ -138,35 +152,61 @@ $('#inv').onclick = async () => {
   catch (e) { if (e.name !== 'AbortError') prompt('Скопируйте ссылку:', u); }
 };
 const cfg = window.FIREBASE_CONFIG || {};
-const COLORS = [['красный', '#EF4444'], ['синий', '#3B82F6'], ['зелёный', '#22C55E'], ['жёлтый', '#FACC15'], ['фиолетовый', '#A855F7']];
-const INSTR = ['🔔', '🥁', '🎺', '🎸'];
-const RN = ['Кодовый замок', 'Мелодия', 'Лабиринт', 'Шифр', 'Два ключа'];
-const FORM = [
-  ['A + B', (a, b) => (a + b) % 10], ['B + C', (a, b, c) => (b + c) % 10], ['A × C', (a, b, c) => (a * c) % 10],
-  ['A − B', (a, b) => Math.abs(a - b)], ['B − C', (a, b, c) => Math.abs(b - c)], ['A + B + C', (a, b, c) => (a + b + c) % 10]
-];
+const COLORS = [['красный', '#EF4444'], ['синий', '#3B82F6'], ['зелёный', '#22C55E'], ['жёлтый', '#FACC15'], ['фиолетовый', '#A855F7'], ['оранжевый', '#F97316'], ['розовый', '#EC4899'], ['бирюзовый', '#14B8A6']];
+const INSTR = ['🔔', '🥁', '🎺', '🎸', '🎹', '🎻'];
+const RN = { 0: 'Кодовый замок', 1: 'Мелодия', 2: 'Лабиринт', 3: 'Шифр', 4: 'Два ключа', 5: 'Проводка' };
+const MAXLV = 10, LET = 'ABCDEFGH';
 const rnd = n => Math.floor(Math.random() * n);
-const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const panelOf = r => r % 2 === 0 ? 1 : 2;       /* кто у пульта; второй — у инструкции */
-function reach(hz) {
-  const seen = new Set([0]), q = [0];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1);[a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pk = (arr, lv) => arr[Math.min(arr.length, lv) - 1];
+const panelOf = pos => pos % 2 === 0 ? 1 : 2;      /* кто у пульта; второй — у инструкции */
+function dist(hz, N) {                              /* длина кратчайшего пути 0 → N*N-1 или -1 */
+  const d = new Map([[0, 0]]), q = [0];
   while (q.length) {
-    const c = q.shift(), x = c % 5, y = (c / 5) | 0;
+    const c = q.shift(), x = c % N, y = (c / N) | 0;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx > 4 || ny > 4) continue;
-      const n = ny * 5 + nx; if (hz.has(n) || seen.has(n)) continue; seen.add(n); q.push(n);
+      const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= N || ny >= N) continue;
+      const n = ny * N + nx; if (hz.has(n) || d.has(n)) continue; d.set(n, d.get(c) + 1); q.push(n);
     }
   }
-  return seen.has(24);
+  return d.has(N * N - 1) ? d.get(N * N - 1) : -1;
 }
-function fresh() {
-  let hz; do { hz = new Set(); while (hz.size < 7) { const c = rnd(25); if (c && c !== 24) hz.add(c); } } while (!reach(hz));
+function genForm(nv, vals, lv) {
+  const L = [...Array(nv).keys()], P = k => shuffle(L).slice(0, k), nm = i => LET[i];
+  const T = ['s2', 'd2', 'p2']; if (lv >= 3) T.push('s3', 'pp'); if (lv >= 6) T.push('ps');
+  const t = T[rnd(T.length)];
+  if (t === 's2') { const [a, b] = P(2); return [`${nm(a)} + ${nm(b)}`, (vals[a] + vals[b]) % 10]; }
+  if (t === 'd2') { const [a, b] = P(2); return [`|${nm(a)} − ${nm(b)}|`, Math.abs(vals[a] - vals[b])]; }
+  if (t === 'p2') { const [a, b] = P(2); return [`${nm(a)} × ${nm(b)}`, (vals[a] * vals[b]) % 10]; }
+  if (t === 's3') { const [a, b, c] = P(3); return [`${nm(a)} + ${nm(b)} + ${nm(c)}`, (vals[a] + vals[b] + vals[c]) % 10]; }
+  if (t === 'pp') { const [a, b, c] = P(3); return [`${nm(a)} × ${nm(b)} + ${nm(c)}`, (vals[a] * vals[b] + vals[c]) % 10]; }
+  const [a, b, c] = P(3); return [`${nm(a)} × ${nm(b)} − ${nm(c)}`, (((vals[a] * vals[b] - vals[c]) % 10) + 10) % 10];
+}
+function fresh(lv, carry) {
+  lv = Math.min(MAXLV, Math.max(1, lv | 0 || 1));
+  const nc = pk([5, 5, 6, 6, 7, 7, 8, 8, 8, 8], lv), nl = pk([3, 3, 4, 4, 5, 5, 6, 6, 6, 6], lv);
+  const digs = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, nc), lamps = shuffle([...Array(nc).keys()]).slice(0, nl);
+  const nm = pk([4, 4, 5, 5, 6, 6, 6, 6, 6, 6], lv), sl = 4 + lv;
+  const N = pk([5, 5, 6, 6, 7, 7, 7, 8, 8, 8], lv);
+  let hz, tries = 0;
+  do { hz = new Set(); const cnt = Math.round(N * N * (0.26 + 0.012 * lv)); while (hz.size < cnt) { const c = rnd(N * N); if (c && c !== N * N - 1) hz.add(c); } tries++; }
+  while (dist(hz, N) < 0 || (lv > 1 && tries < 150 && dist(hz, N) < 2 * N - 2 + 2));
+  const nv = pk([3, 3, 4, 4, 5, 5, 5, 5, 5, 5], lv), nd = pk([3, 3, 4, 4, 4, 5, 5, 5, 5, 5], lv);
+  const vals = Array.from({ length: nv }, () => 2 + rnd(8)), fs = [], cd = [];
+  for (let i = 0; i < nd; i++) { const [t, v] = genForm(nv, vals, lv); fs.push(t); cd.push(v); }
+  const nw = lv >= 5 ? 5 : 4, mx = lv >= 6 ? 3 : 2; let eff, cov;
+  do { eff = Array.from({ length: nw }, () => shuffle([...Array(nw).keys()]).slice(0, 1 + rnd(mx))); cov = new Set(eff.flat()); } while (cov.size < nw);
+  let tgt;
+  do { tgt = Array(nw).fill(0); shuffle([...Array(nw).keys()]).slice(0, 2 + rnd(nw - 2)).forEach(i => eff[i].forEach(l => tgt[l] ^= 1)); } while (tgt.every(v => !v));
+  const seq = lv === 1 ? [0, 1, 2, 3, 4] : lv === 2 ? [0, 1, 2, 5, 3, 4] : [0, ...shuffle([1, 2, 3, 5]), 4];
   return {
-    id: Date.now(), phase: 'play', room: 0, t0: Date.now(), mist: 0,
-    r0: { digs: shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 5), lamps: shuffle([0, 1, 2, 3, 4]).slice(0, 3) },
-    r1: { seq: Array.from({ length: 5 }, () => rnd(4)), layout: shuffle([0, 1, 2, 3]), pos: 0 },
-    r2: { hz: [...hz], pos: 0 },
-    r3: { abc: [2 + rnd(8), 2 + rnd(8), 2 + rnd(8)], fs: shuffle([0, 1, 2, 3, 4, 5]).slice(0, 3) }
+    v: 2, id: Date.now(), phase: 'play', lv, pos: 0, seq, t0: Date.now(), mist: 0, tmist: (carry && carry.tmist) || 0,
+    need: Math.min(3500, 1500 + 350 * (lv - 1)),
+    r0: { digs, lamps, code: lamps.map(i => digs[i]).join('') },
+    r1: { seq: Array.from({ length: sl }, () => rnd(nm)), n: nm, layout: shuffle([...Array(nm).keys()]), pos: 0 },
+    r2: { N, hz: [...hz], pos: 0 },
+    r3: { vals, fs, code: cd.join('') },
+    r5: { n: nw, eff, tgt, sw: Array(nw).fill(0) }
   };
 }
 if (!window.firebase || !/^https:\/\//.test(cfg.databaseURL || '')) {
@@ -175,65 +215,78 @@ if (!window.firebase || !/^https:\/\//.test(cfg.databaseURL || '')) {
   if (!firebase.apps.length) firebase.initializeApp(cfg);
   Profile.start(room, me, () => { if (S) render(); });
   Kit.attach();
-  Profile.track('escape', S => S.phase === 'done' ? 'coop' : null);
+  Profile.track('escape', S => S.phase === 'lvdone' || S.phase === 'done' ? 'coop' : null);
   const ref = firebase.database().ref('rooms/' + room + '/escape');
-  let S = null, inp = '', prevRoom = -1, prevId = 0, prevFx = null, bothSince = 0, tick = 0;
-  const tx = fn => ref.transaction(s => (s && s.phase === 'play') ? (fn(s) === false ? undefined : s) : undefined);
+  let S = null, inp = '', prevPos = -1, prevId = 0, prevFx = null, bothSince = 0, tick = 0;
+  const best = () => { try { return Math.min(MAXLV, Math.max(1, +localStorage.getItem('escBest') || 1)); } catch (e) { return 1; } };
+  const saveBest = v => { try { localStorage.setItem('escBest', Math.max(best(), v)); } catch (e) { } };
+  const tx = fn => ref.transaction(s => (s && s.v === 2 && s.phase === 'play') ? (fn(s) === false ? undefined : s) : undefined);
   const bad = (s, k) => { s.mist = (s.mist || 0) + 1; s.fx = { t: Date.now(), k }; };
-  const solve = r => tx(s => { if (s.room !== r) return false; s.room = r + 1; });
-  const codeOf = s => {
-    if (s.room === 0) return s.r0.lamps.map(i => s.r0.digs[i]).join('');
-    const [a, b, c] = s.r3.abc; return s.r3.fs.map(i => FORM[i][1](a, b, c)).join('');
-  };
-  function keypad() {
-    return '<div class="disp">' + (inp.padEnd(3, '·').split('').join(' ')) + '</div><div class="keys">' +
-      [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<button data-act="k" data-d="${d}">${d}</button>`).join('') + '</div>';
+  const adv = s => { s.pos++; if (s.pos >= s.seq.length) { s.phase = s.lv >= MAXLV ? 'done' : 'lvdone'; s.t1 = Date.now(); } };
+  const solve = (type, pos) => tx(s => { if (s.pos !== pos || s.seq[s.pos] !== type) return false; adv(s); });
+  const lampsOf = r => { const o = Array(r.n).fill(0); r.sw.forEach((v, i) => { if (v) r.eff[i].forEach(l => o[l] ^= 1); }); return o; };
+  function keypad(len) {
+    const sz = len > 5 ? 24 : len > 4 ? 27 : 32, ls = len > 5 ? 2 : len > 4 ? 4 : 8;
+    return `<div class="disp" style="font-size:${sz}px;letter-spacing:${ls}px;white-space:nowrap">${inp.padEnd(len, '·').split('').join(len > 4 ? '' : ' ')}</div><div class="keys">` +
+      [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<button data-act="k" data-d="${d}">${d}</button>`).join('') + '<button class="bk" data-act="bk" aria-label="Стереть">⌫</button></div>';
   }
   function view() {
-    const r = S.room, p = panelOf(r) === me;
-    if (r === 0) {
+    const type = S.seq[S.pos], p = panelOf(S.pos) === me;
+    if (type === 0) {
+      const R = S.r0, nl = R.lamps.length, ls = nl > 5 ? 40 : nl > 4 ? 46 : 64;
       if (p) return ['У пульта', 'Назовите партнёру цвета лампочек по порядку и введите код, который он найдёт в книге.',
-        `<h3>Лампочки слева направо</h3><div class="lamps">${S.r0.lamps.map(i => `<div class="lamp" style="color:${COLORS[i][1]};background:${COLORS[i][1]}"></div>`).join('')}</div>${keypad()}`];
+        `<h3>Лампочки слева направо</h3><div class="lamps" style="--ls:${ls}px;--lg:${nl > 4 ? 8 : 18}px">${R.lamps.map(i => `<div class="lamp" style="color:${COLORS[i][1]};background:${COLORS[i][1]}"></div>`).join('')}</div>${keypad(nl)}`];
       return ['У инструкции', 'Партнёр видит лампочки, а вы — книгу кодов. Спросите, какие цвета горят.',
-        `<h3>Книга кодов</h3><div class="book">${S.r0.digs.map((d, i) => `<div><i style="background:${COLORS[i][1]}"></i>${COLORS[i][0]}<b>${d}</b></div>`).join('')}</div>`];
+        `<h3>Книга кодов</h3><div class="book ${R.digs.length > 6 ? 'two' : ''}">${R.digs.map((d, i) => `<div><i style="background:${COLORS[i][1]}"></i>${COLORS[i][0]}<b>${d}</b></div>`).join('')}</div>`];
     }
-    if (r === 1) {
-      const pos = S.r1.pos || 0, prog = `<div class="prog">${S.r1.seq.map((_, i) => `<i class="${i < pos ? 'on' : ''}"></i>`).join('')}</div>`;
+    if (type === 1) {
+      const R = S.r1, pos = R.pos || 0, prog = `<div class="prog">${R.seq.map((_, i) => `<i class="${i < pos ? 'on' : ''}"></i>`).join('')}</div>`;
       if (p) return ['У пульта', 'Нажимайте инструменты в том порядке, который назовёт партнёр. Ошибка — начинать заново.',
-        `<h3>Играйте по подсказке партнёра</h3><div class="pads">${S.r1.layout.map(i => `<button data-act="pad" data-i="${i}">${INSTR[i]}</button>`).join('')}</div>${prog}`];
+        `<h3>Играйте по подсказке партнёра</h3><div class="pads ${R.n > 4 ? 'three' : ''}">${R.layout.map(i => `<button data-act="pad" data-i="${i}">${INSTR[i]}</button>`).join('')}</div>${prog}`];
       return ['У инструкции', 'Только вы видите мелодию. Называйте инструменты по порядку.',
-        `<h3>Мелодия</h3><div class="seq">${S.r1.seq.map((v, i) => `<span><small>${i + 1}</small>${INSTR[v]}</span>`).join('')}</div>${prog}`];
+        `<h3>Мелодия</h3><div class="seq">${R.seq.map((v, i) => `<span><small>${i + 1}</small>${INSTR[v]}</span>`).join('')}</div>${prog}`];
     }
-    if (r === 2) {
-      const hz = new Set(S.r2.hz), pos = S.r2.pos || 0;
-      const grid = cell => '<div></div>' + 'ABCDE'.split('').map(l => `<div class="l">${l}</div>`).join('') +
-        [0, 1, 2, 3, 4].map(y => `<div class="l">${y + 1}</div>` + [0, 1, 2, 3, 4].map(x => cell(y * 5 + x)).join('')).join('');
+    if (type === 2) {
+      const R = S.r2, N = R.N, hz = new Set(R.hz), pos = R.pos || 0, at = c => LET[c % N] + (((c / N) | 0) + 1);
+      const grid = cell => '<div></div>' + [...Array(N).keys()].map(i => `<div class="l">${LET[i]}</div>`).join('') +
+        [...Array(N).keys()].map(y => `<div class="l">${y + 1}</div>` + [...Array(N).keys()].map(x => cell(y * N + x)).join('')).join('');
+      const st = `style="grid-template-columns:22px repeat(${N},1fr);max-width:${N > 6 ? 330 : 300}px"`;
       if (p) return ['У пульта', 'Доведите панду до двери 🚪. Ловушек вы не видите — их знает партнёр.',
-        `<h3>Вы здесь: ${'ABCDE'[pos % 5]}${((pos / 5) | 0) + 1}</h3><div class="maze">${grid(c => `<div class="c ${c === pos ? 'me' : ''}">${c === pos ? '🐼' : c === 24 ? '🚪' : c === 0 ? '🏁' : ''}</div>`)}</div>` +
-        `<div class="dpad"><span></span><button data-act="mv" data-d="-5">▲</button><span></span><button data-act="mv" data-d="-1">◀</button><button data-act="mv" data-d="5">▼</button><button data-act="mv" data-d="1">▶</button></div>`];
+        `<h3>Вы здесь: ${at(pos)}</h3><div class="maze" ${st}>${grid(c => `<div class="c ${c === pos ? 'me' : ''}">${c === pos ? '🐼' : c === N * N - 1 ? '🚪' : c === 0 ? '🏁' : ''}</div>`)}</div>` +
+        `<div class="dpad"><span></span><button data-act="mv" data-d="${-N}">▲</button><span></span><button data-act="mv" data-d="-1">◀</button><button data-act="mv" data-d="${N}">▼</button><button data-act="mv" data-d="1">▶</button></div>`];
       return ['У инструкции', 'Вы видите ловушки. Подсказывайте клетки и направления.',
-        `<h3>Карта ловушек</h3><div class="maze">${grid(c => `<div class="c ${hz.has(c) ? 'h' : ''}">${hz.has(c) ? '💥' : c === 24 ? '🚪' : c === 0 ? '🏁' : ''}</div>`)}</div><div class="stat">Партнёр сейчас на ${'ABCDE'[pos % 5]}${((pos / 5) | 0) + 1}</div>`];
+        `<h3>Карта ловушек</h3><div class="maze" ${st}>${grid(c => `<div class="c ${hz.has(c) ? 'h' : ''}">${hz.has(c) ? '💥' : c === N * N - 1 ? '🚪' : c === 0 ? '🏁' : ''}</div>`)}</div><div class="stat">Партнёр сейчас на ${at(pos)}</div>`];
     }
-    if (r === 3) {
-      if (p) return ['У пульта', 'У вас числа. Формулы у партнёра. Вместе вычислите три цифры кода.',
-        `<h3>Числа</h3><div class="nums">${['A', 'B', 'C'].map((l, i) => `<div><small>${l}</small>${S.r3.abc[i]}</div>`).join('')}</div>${keypad()}`];
-      return ['У инструкции', 'У вас формулы, а числа A, B, C — у партнёра. Узнайте их и посчитайте.',
-        `<h3>Формулы кода</h3><div class="forms">${S.r3.fs.map((f, i) => `<div>Цифра ${i + 1}: <b>${FORM[f][0]}</b><small>если больше 9 — берите последнюю цифру</small></div>`).join('')}</div>`];
+    if (type === 3) {
+      const R = S.r3, nd = R.code.length;
+      if (p) return ['У пульта', 'У вас числа. Формулы у партнёра. Вместе вычислите цифры кода.',
+        `<h3>Числа</h3><div class="nums" style="gap:${R.vals.length > 4 ? 8 : 14}px">${R.vals.map((v, i) => `<div style="${R.vals.length > 4 ? 'width:56px;height:78px;font-size:32px' : R.vals.length > 3 ? 'width:66px' : ''}"><small>${LET[i]}</small>${v}</div>`).join('')}</div>${keypad(nd)}`];
+      return ['У инструкции', 'У вас формулы, а числа — у партнёра. Узнайте их и посчитайте.',
+        `<h3>Формулы кода</h3><div class="forms">${R.fs.map((f, i) => `<div>Цифра ${i + 1}: <b>${f}</b>${i === 0 ? '<small>если больше 9 — берите последнюю цифру</small>' : ''}</div>`).join('')}</div>`];
     }
-    return ['Вместе', 'Два ключа поворачиваются одновременно. Зажмите кнопки вместе и держите.',
+    if (type === 5) {
+      const R = S.r5, cur = lampsOf(R), row = (a, t) => `<div class="wl"><em>${t}</em>${a.map((v, i) => `<b class="${v ? 'on' : ''}">${i + 1}</b>`).join('')}</div>`;
+      if (p) return ['У пульта', 'Включите рубильники так, чтобы лампы горели как в строке «Нужно». Что к чему подключено — знает партнёр.',
+        `<h3>Лампы</h3>${row(R.tgt, 'Нужно')}${row(cur, 'Сейчас')}<h3>Рубильники</h3><div class="sws">${R.sw.map((v, i) => `<button class="${v ? 'on' : ''}" data-act="sw" data-i="${i}">${i + 1}<br>${v ? '⬆' : '⬇'}</button>`).join('')}</div>`];
+      return ['У инструкции', 'Вы видите проводку: какой рубильник включает какие лампы. Подскажите, что нажать. Лампа, которую включают два рубильника, гаснет.',
+        `<h3>Схема проводки</h3><div class="wire">${R.eff.map((e, i) => `<div>Рубильник <b>${i + 1}</b> → лампы <b>${e.slice().sort((a, b) => a - b).map(l => l + 1).join(', ')}</b></div>`).join('')}</div>`];
+    }
+    return ['Вместе', 'Два ключа поворачиваются одновременно. Зажмите кнопки вместе и держите' + (S.need > 1600 ? ' — теперь дольше.' : '.'),
       `<h3>Держите вместе</h3><button class="hold" id="hb" aria-label="Держать ключ">🔑<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="none" stroke="#7CFFB2" stroke-width="4" stroke-dasharray="295.3" stroke-dashoffset="295.3" id="hr"/></svg></button><div class="stat" id="hs"></div>`];
   }
   function render() {
-    if (!S) return;
-    if (S.id !== prevId) { prevId = S.id; prevRoom = -1; prevFx = S.fx ? S.fx.t : null; inp = ''; }
-    if (S.phase === 'done') { clearInterval(tick); tick = 0; return done(); }
+    if (!S || S.v !== 2) return;
+    if (S.id !== prevId) { prevId = S.id; prevPos = -1; prevFx = S.fx ? S.fx.t : null; inp = ''; }
+    if (S.phase !== 'play') { clearInterval(tick); tick = 0; return done(); }
     if (S.fx && S.fx.t !== prevFx) { prevFx = S.fx.t; if (Date.now() - S.fx.t < 4000) toast(S.fx.k === 'boom' ? '💥 Ловушка! Назад на старт' : '✖ Не так, попробуйте ещё'); }
-    if (S.room === 4 && prevRoom === 4 && $('#hb')) return holdUpdate();
-    if (S.room !== prevRoom) { if (prevRoom >= 0 && S.room > prevRoom) toast('🎉 Комната пройдена!'); prevRoom = S.room; inp = ''; }
+    const type = S.seq[S.pos];
+    if (type === 4 && prevPos === S.pos && $('#hb')) return holdUpdate();
+    if (type === 5 && prevPos === S.pos && ui.querySelector('.sws')) { /* обновим состояние ниже */ }
+    if (S.pos !== prevPos) { if (prevPos >= 0 && S.pos > prevPos) toast('🎉 Комната пройдена!'); prevPos = S.pos; inp = ''; }
     const [role, hint, body] = view();
-    const dots = RN.map((_, i) => `<i class="${i < S.room ? 'on' : i === S.room ? 'now' : ''}"></i>`).join('');
-    ui.innerHTML = `<div class="steps">${dots}</div><div class="rname">${S.room + 1}. ${RN[S.room]}</div><div class="role">${role}</div><div class="panel">${body}</div><p class="hint">${hint}<br>Говорите голосом 🎤 или пишите в чат 💬</p>`;
-    if (S.room === 4) holdInit();
+    const dots = S.seq.map((_, i) => `<i class="${i < S.pos ? 'on' : i === S.pos ? 'now' : ''}"></i>`).join('');
+    ui.innerHTML = `<div class="steps">${dots}</div><div class="rname"><span class="lvb">Ур. ${S.lv}</span>${S.pos + 1}. ${RN[type]}</div><div class="role">${role}</div><div class="panel">${body}</div><p class="hint">${hint}<br>Говорите голосом 🎤 или пишите в чат 💬</p>`;
+    if (type === 4) holdInit();
   }
   function holdInit() {
     const b = $('#hb'), set = on => { const r = ref.child('hold/' + me); if (on) { r.onDisconnect().remove(); r.set(Date.now()); } else r.remove(); };
@@ -243,38 +296,46 @@ if (!window.firebase || !/^https:\/\//.test(cfg.databaseURL || '')) {
     clearInterval(tick); tick = setInterval(holdUpdate, 100); holdUpdate();
   }
   function holdUpdate() {
-    const b = $('#hb'); if (!b || !S || S.room !== 4) return;
-    const h = S.hold || {}, mine = !!h[me], other = !!h[3 - me];
+    const b = $('#hb'); if (!b || !S || S.phase !== 'play' || S.seq[S.pos] !== 4) return;
+    const h = S.hold || {}, mine = !!h[me], other = !!h[3 - me], need = S.need || 1500, pos = S.pos;
     b.classList.toggle('on', mine);
     if (mine && other) { if (!bothSince) bothSince = Date.now(); } else bothSince = 0;
-    const f = bothSince ? Math.min(1, (Date.now() - bothSince) / 1500) : 0;
+    const f = bothSince ? Math.min(1, (Date.now() - bothSince) / need) : 0;
     $('#hr').style.strokeDashoffset = 295.3 * (1 - f);
     $('#hs').textContent = mine && other ? 'Держите…' : mine ? 'Ждём партнёра…' : other ? 'Партнёр держит. Присоединяйтесь!' : 'Зажмите кнопку одновременно с партнёром';
-    if (f >= 1) { bothSince = 0; tx(s => { if (s.room !== 4) return false; s.phase = 'done'; s.t1 = Date.now(); }); }
+    if (f >= 1) { bothSince = 0; solve(4, pos); }
   }
   function done() {
-    const t = Math.round(((S.t1 || Date.now()) - S.t0) / 1000), m = S.mist || 0, st = m <= 1 ? 3 : m <= 4 ? 2 : 1;
-    ui.innerHTML = `<div class="over"><div class="card"><h2>Вы выбрались! 🎉</h2><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</div>
-      <p>Время: ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} · Ошибок: ${m}</p><button class="again" data-act="again">Ещё раз</button><br><a href="index.html">Другие игры</a></div></div>`;
+    const t = Math.round(((S.t1 || Date.now()) - S.t0) / 1000), m = S.mist || 0, st = m <= 1 ? 3 : m <= 2 + S.lv ? 2 : 1, tm = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+    const last = S.phase === 'done';
+    if (!last) saveBest(S.lv + 1);
+    ui.innerHTML = `<div class="over"><div class="card"><h2>${last ? 'Вы прошли всё! 🏆' : 'Уровень ' + S.lv + ' пройден! 🎉'}</h2><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</div>
+      <p>Время: ${tm} · Ошибок: ${m}</p>${last ? '<p>Все 10 уровней позади. Вы отличная команда!</p>' : '<p>Дальше комнат больше и загадки сложнее.</p>'}
+      <button class="again" data-act="next">${last ? 'Играть заново с 1 уровня' : 'Уровень ' + (S.lv + 1) + ' →'}</button>${last ? '' : '<br><a href="#" data-act="restart">Начать с 1 уровня</a><br>'}<a href="index.html">Другие игры</a></div></div>`;
   }
-  Profile.on(ref, s => { S = s.val(); if (!S) { ref.transaction(x => x || fresh()); return; } render(); });
-  function press(code) {
-    if (code === undefined) return;
-    if (inp.length >= 3) return;
-    inp += code;
-    if (inp.length < 3) return render();
-    const ok = inp === codeOf(S), r = S.room; inp = '';
-    if (ok) solve(r); else { tx(s => { if (s.room !== r) return false; bad(s, 'wrong'); }); render(); }
+  Profile.on(ref, s => { S = s.val(); if (!S || S.v !== 2) { ref.transaction(x => (x && x.v === 2) ? undefined : fresh(best())); return; } render(); });
+  function press(d) {
+    const type = S.seq[S.pos], len = type === 0 ? S.r0.code.length : S.r3.code.length, pos = S.pos;
+    if (inp.length >= len) return;
+    inp += d; if (inp.length < len) return render();
+    const ok = inp === (type === 0 ? S.r0.code : S.r3.code); inp = '';
+    if (ok) solve(type, pos); else { tx(s => { if (s.pos !== pos) return false; bad(s, 'wrong'); }); render(); }
   }
+  const newGame = (lv, carry) => ref.transaction(s => (s && (s.phase === 'lvdone' || s.phase === 'done' || lv === 1)) ? fresh(lv, carry) : undefined);
   ui.onclick = e => {
-    const b = e.target.closest('button'); if (!b || b.disabled) return; const a = b.dataset.act;
+    const b = e.target.closest('button,a[data-act]'); if (!b || b.disabled) return; const a = b.dataset.act; if (!a) return;
     if (a === 'k') press(b.dataset.d);
-    else if (a === 'pad') { const i = +b.dataset.i; tx(s => { if (s.room !== 1) return false; const p = s.r1.pos || 0; if (s.r1.seq[p] === i) { s.r1.pos = p + 1; if (p + 1 >= s.r1.seq.length) s.room = 2; } else { s.r1.pos = 0; bad(s, 'wrong'); } }); }
-    else if (a === 'mv') { const d = +b.dataset.d; tx(s => {
-      if (s.room !== 2) return false; const p = s.r2.pos || 0, x = p % 5, n = p + d;
-      if (n < 0 || n > 24 || (d === 1 && x === 4) || (d === -1 && x === 0)) return false;
-      if (s.r2.hz.includes(n)) { s.r2.pos = 0; bad(s, 'boom'); } else { s.r2.pos = n; if (n === 24) s.room = 3; } }); }
-    else if (a === 'again') ref.set(fresh());
+    else if (a === 'bk') { inp = inp.slice(0, -1); render(); }
+    else if (a === 'pad') { const i = +b.dataset.i, pos = S.pos; tx(s => { if (s.pos !== pos || s.seq[pos] !== 1) return false; const p = s.r1.pos || 0; if (s.r1.seq[p] === i) { s.r1.pos = p + 1; if (p + 1 >= s.r1.seq.length) adv(s); } else { s.r1.pos = 0; bad(s, 'wrong'); } }); }
+    else if (a === 'mv') { const d = +b.dataset.d, pos = S.pos; tx(s => {
+      if (s.pos !== pos || s.seq[pos] !== 2) return false; const N = s.r2.N, p = s.r2.pos || 0, x = p % N, n = p + d;
+      if (n < 0 || n >= N * N || (d === 1 && x === N - 1) || (d === -1 && x === 0)) return false;
+      if (s.r2.hz.includes(n)) { s.r2.pos = 0; bad(s, 'boom'); } else { s.r2.pos = n; if (n === N * N - 1) adv(s); } }); }
+    else if (a === 'sw') { const i = +b.dataset.i, pos = S.pos; tx(s => {
+      if (s.pos !== pos || s.seq[pos] !== 5) return false; const R = s.r5; R.sw[i] = R.sw[i] ? 0 : 1;
+      const cur = lampsOf(R); if (cur.every((v, k) => v === R.tgt[k])) adv(s); }); }
+    else if (a === 'next') { e.preventDefault(); const lv = S.phase === 'done' ? 1 : S.lv + 1, carry = { tmist: (S.tmist || 0) + (S.mist || 0) }; saveBest(lv); newGame(lv, carry); }
+    else if (a === 'restart') { e.preventDefault(); newGame(1); }
   };
 }
 </script>
