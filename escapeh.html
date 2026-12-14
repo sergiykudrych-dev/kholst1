@@ -263,7 +263,7 @@ if (!window.firebase || !/^https:\/\//.test(cfg.databaseURL || '')) {
       if (p) return ['У пульта', 'У вас числа. Формулы у партнёра. Вместе вычислите цифры кода.',
         `<h3>Числа</h3><div class="nums" style="gap:${R.vals.length > 4 ? 8 : 14}px">${R.vals.map((v, i) => `<div style="${R.vals.length > 4 ? 'width:56px;height:78px;font-size:32px' : R.vals.length > 3 ? 'width:66px' : ''}"><small>${LET[i]}</small>${v}</div>`).join('')}</div>${keypad(nd)}`];
       return ['У инструкции', 'У вас формулы, а числа — у партнёра. Узнайте их и посчитайте.',
-        `<h3>Формулы кода</h3><div class="forms">${R.fs.map((f, i) => `<div>Цифра ${i + 1}: <b>${f}</b>${i === 0 ? '<small>если больше 9 — берите последнюю цифру</small>' : ''}</div>`).join('')}</div>`];
+        `<h3>Формулы кода</h3><div class="forms">${R.fs.map((f, i) => `<div>Цифра ${i + 1}: <b>${f}</b></div>`).join('')}</div><p class="hint">В каждой цифре: если вышло больше 9 — берите только последнюю цифру (22 → 2). Если вышло меньше 0 — прибавьте 10.</p>`];
     }
     if (type === 5) {
       const R = S.r5, cur = lampsOf(R), row = (a, t) => `<div class="wl"><em>${t}</em>${a.map((v, i) => `<b class="${v ? 'on' : ''}">${i + 1}</b>`).join('')}</div>`;
