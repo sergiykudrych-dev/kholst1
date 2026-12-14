@@ -262,7 +262,13 @@ function fbTime(t) { return new Date(t).toLocaleString('ru-RU', { timeZone: 'Eur
 
 /* ---------- Сообщения людям ---------- */
 const BOT_URL = (window.TG_AUTH_URL || '').replace(/\/auth$/, '');
-let MSG = { focus: null, codes: {}, mode: 'today', people: null, all: null, sel: new Set(), q: '', reach: {}, busy: false, note: '', title: 'Twosome', text: '', link: '', sure: false, log: null, logOpen: null, logBusy: false };
+/* кэш «кому дойдёт» живёт в браузере сутки: при следующей рассылке никого не проверяем заново */
+const RK = 'msgReachV1', RTTL = 864e5;
+const reachLoad = () => { try { const o = JSON.parse(localStorage.getItem(RK) || '{}'), now = Date.now(), r = {}; for (const u in o) if (o[u] && now - o[u][1] < RTTL) r[u] = o[u][0]; return r; } catch (e) { return {}; } };
+const reachSave = () => { try { const o = {}, old = JSON.parse(localStorage.getItem(RK) || '{}'), now = Date.now(); for (const u in MSG.reach) o[u] = old[u] && old[u][0] === MSG.reach[u] ? old[u] : [MSG.reach[u], now]; localStorage.setItem(RK, JSON.stringify(o)); } catch (e) {} };
+/* пачки по 8 идут по 4 параллельно */
+async function pool(items, n, fn) { let i = 0; await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) { const k = i++; await fn(items[k], k); } })); }
+let MSG = { focus: null, codes: {}, mode: 'today', people: null, all: null, sel: new Set(), q: '', reach: reachLoad(), busy: false, note: '', title: 'Twosome', text: '', link: '', sure: false, log: null, logOpen: null, logBusy: false };
 const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 async function msgPost(path, body) {
   const tok = await firebase.auth().currentUser.getIdToken();
@@ -285,7 +291,9 @@ const viaLabel = v => v === 'telegram' ? 'Telegram' : v === 'push' ? 'Push' : '�
 async function msgReach() {
   const t = msgTargets().filter(u => !(u in MSG.reach)); if (!t.length) return;
   MSG.busy = true; MSG.note = 'Проверяем, кому дойдёт…'; renderMsg();
-  try { for (let i = 0; i < t.length; i += 8) { const r = await msgPost('/admin/reach', { uids: t.slice(i, i + 8) }); r.results.forEach(x => MSG.reach[x.uid] = x.via || 'none'); MSG.note = 'Проверено ' + Math.min(i + 8, t.length) + ' из ' + t.length; renderMsg(); } MSG.note = ''; }
+  try { const ch = []; for (let i = 0; i < t.length; i += 8) ch.push(t.slice(i, i + 8)); let done = 0;
+    await pool(ch, 4, async part => { const r = await msgPost('/admin/reach', { uids: part }); r.results.forEach(x => MSG.reach[x.uid] = x.via || 'none'); done += part.length; MSG.note = 'Проверено ' + done + ' из ' + t.length; renderMsg(); });
+    reachSave(); MSG.note = ''; }
   catch (e) { MSG.note = e.message === 'owner only' ? 'Нет доступа: войдите в панель как владелец.' : 'Не удалось проверить (' + e.message + '). Worker бота обновлён и запущен?'; }
   MSG.busy = false; renderMsg();
 }
@@ -298,11 +306,14 @@ async function msgSend() {
     /* на сайт: «1 новое сообщение» вверху и текст в «Уведомлениях» */
     const rec = { t: firebase.database.ServerValue.TIMESTAMP, from: 'Twosome', title: String(MSG.title || 'Twosome').slice(0, 60), text: MSG.text.trim().slice(0, 400), link: okLink(MSG.link) };
     for (let i = 0; i < t.length; i += 100) { const up = {}; t.slice(i, i + 100).forEach(u => { up['inbox/' + u + '/' + firebase.database().ref('inbox/' + u).push().key] = rec; }); try { await firebase.database().ref().update(up); onSite += Math.min(100, t.length - i); } catch (e) {} }
-    for (let i = 0; i < t.length; i += 8) {
-      MSG.note = 'Отправляем… ' + Math.min(i + 8, t.length) + ' из ' + t.length; renderMsg();
-      const r = await msgPost('/admin/send', { uids: t.slice(i, i + 8), title: MSG.title, text: MSG.text, link: MSG.link, sid: String(sid) });
+    const go = t.filter(u => MSG.reach[u] !== 'none'); sum.none = t.length - go.length;   /* у кого заведомо нет канала — не гоняем на сервер */
+    const ch = []; for (let i = 0; i < go.length; i += 8) ch.push(go.slice(i, i + 8)); let done = 0;
+    await pool(ch, 4, async part => {
+      const r = await msgPost('/admin/send', { uids: part, title: MSG.title, text: MSG.text, link: MSG.link, sid: String(sid) });
       r.results.forEach(x => { MSG.reach[x.uid] = x.via || 'none'; if (x.ok) sum[x.via]++; else if (x.err === 'no channel') sum.none++; else sum.fail++; });
-    }
+      done += part.length; MSG.note = 'Отправляем… ' + done + ' из ' + go.length; renderMsg();
+    });
+    reachSave();
     MSG.note = '✓ Готово. На сайте: ' + onSite + ' · Telegram: ' + sum.telegram + ' · Push: ' + sum.push + ' · не дошло: ' + sum.fail + ' · нет канала: ' + sum.none;
   } catch (e) { MSG.note = 'Ошибка отправки (' + e.message + '). Часть сообщений могла уйти. Откройте «Журнал отправок» ниже, там видно, кому дошло.'; }
   MSG.busy = false; MSG.log = null; renderMsg();
