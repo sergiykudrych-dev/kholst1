@@ -54,7 +54,6 @@ $('#paint').onclick = () => open('paint.html');
 $('#word').onclick = () => open('word.html');
 $('#num').onclick = () => open('number.html');
 $('#slide').onclick = () => open('slide.html');
-$('#escape').onclick = () => open('escape.html');
 $('#escapeh').onclick = () => open('escapeh.html');
 $('#egg').onclick = () => open('egg.html');
 $('#chips').onclick = () => open('chips.html');

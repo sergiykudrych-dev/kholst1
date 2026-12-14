@@ -144,7 +144,6 @@ h1{font:800 clamp(40px,12.5vw,58px)/1.02 Manrope,system-ui,sans-serif;letter-spa
 #word .tile{background:linear-gradient(145deg,#A98BFF,#6E52C9)}
 #num .tile{background:linear-gradient(145deg,#35D0C0,#168F85)}
 #slide .tile{background:linear-gradient(145deg,#5BC8FF,#1E88E5)}
-#escape .tile{background:linear-gradient(145deg,#8E6CF0,#4B2FC2)}
 #escapeh .tile{background:linear-gradient(145deg,#FF7A45,#C2271F)}
 #egg .tile{background:linear-gradient(145deg,#FF9A7A,#E64A19)}
 #chips .tile{background:linear-gradient(145deg,#6FB4FF,#2F6FD6)}
@@ -323,7 +322,7 @@ html.menu-lock main > *:not(#ptop):not(#menu){visibility:hidden}
   <p class="lead">Выберите игру <b>→</b> отправьте ссылку <b>→</b> играйте</p>
   <p class="wlead">Партнёру не нужно ничего устанавливать</p>
   <div class="wsteps"><span><b>1</b>Выберите игру</span><span><b>2</b>Отправьте ссылку</span><span><b>3</b>Играйте</span></div>
-  <div class="wfeat"><div class="wr"><span class="tile"><svg width="46" height="30" viewBox="0 0 46 30"><path d="M3 16h40l-5 9H8z" fill="#fff"/><rect x="14" y="8" width="14" height="8" rx="2" fill="#fff"/><rect x="30" y="11" width="6" height="5" rx="1" fill="#FFE08A"/><path d="M21 8V2" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M21 3h7l-2 2.5 2 2.5h-7" fill="#FFE08A"/></svg></span><div><em class="new">Новая</em><div class="wt">Морской бой</div></div></div><p>Расставьте флот и найдите корабли партнёра.</p><button type="button" class="wpl" id="wpl">Играть</button></div>
+  <div class="wfeat"><div class="wr"><span class="tile"><svg width="46" height="30" viewBox="0 0 46 30"><path d="M3 16h40l-5 9H8z" fill="#fff"/><rect x="14" y="8" width="14" height="8" rx="2" fill="#fff"/><rect x="30" y="11" width="6" height="5" rx="1" fill="#FFE08A"/><path d="M21 8V2" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M21 3h7l-2 2.5 2 2.5h-7" fill="#FFE08A"/></svg></span><div><div class="wt">Морской бой</div></div></div><p>Расставьте флот и найдите корабли партнёра.</p><button type="button" class="wpl" id="wpl">Играть</button></div>
   <div class="whd"><h2>Все игры</h2><span>11 игр</span></div>
   <div class="gban" id="gban" hidden><button class="gx" id="gx" type="button" aria-label="Закрыть"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><p><i>!</i><span>Очки хранятся только на этом устройстве. Войдите, чтобы они не пропали, если очистить браузер или сменить телефон.</span></p><div class="gb2"><button class="tg" type="button" data-m="tg">Через Telegram</button><button class="gg" type="button" data-m="google">Через Google</button></div></div>
   <button class="back2" id="back2" type="button" hidden></button>
@@ -342,9 +341,19 @@ html.menu-lock main > *:not(#ptop):not(#menu){visibility:hidden}
     setTimeout(() => { location.href = go; }, 250);   /* даём записаться в журнал */
   };
 })();</script>
+  <button class="game hero" id="escapeh">
+    <span class="tile"><svg width="44" height="30" viewBox="0 0 44 30"><circle cx="14" cy="15" r="7" fill="#fff"/><path d="M20 15h18M32 15v6M37 15v4" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M38 3c3 3 3 6 0 8-3-2-3-5 0-8z" fill="#FFE08A"/></svg></span>
+    <span><b>Побег: Хард<em class="new">Новая</em></b><small>Для сильных команд: 10 уровней, 5 жизней, ошибки наказываются</small></span>
+    <span class="go">→</span>
+  </button>
+  <button class="game hero" id="slide">
+    <span class="tile"><svg width="44" height="30" viewBox="0 0 44 30"><path d="M3 26c9-2 11-16 20-16 7 0 8 7 18 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><ellipse cx="22" cy="8" rx="6" ry="4" fill="#FFE08A"/></svg></span>
+    <span><b>Горка<em class="new">Новая</em></b><small>Гонка на водной горке: толкайтесь и первым доезжайте до финиша</small></span>
+    <span class="go">→</span>
+  </button>
   <button class="game hero" id="sb">
     <span class="tile"><svg width="46" height="30" viewBox="0 0 46 30"><path d="M3 16h40l-5 9H8z" fill="#fff"/><rect x="14" y="8" width="14" height="8" rx="2" fill="#fff"/><rect x="30" y="11" width="6" height="5" rx="1" fill="#FFE08A"/><path d="M21 8V2" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M21 3h7l-2 2.5 2 2.5h-7" fill="#FFE08A"/></svg></span>
-    <span><b>Морской бой<em class="new">Новая</em></b><small>Расставьте флот и найдите корабли партнёра</small></span>
+    <span><b>Морской бой</b><small>Расставьте флот и найдите корабли партнёра</small></span>
     <span class="go">→</span>
   </button>
   <a class="game hero" id="sketch" href="#" target="_blank" rel="noopener" hidden>
@@ -369,7 +378,7 @@ html.menu-lock main > *:not(#ptop):not(#menu){visibility:hidden}
   </button>
   <button class="game hero" id="td">
     <span class="tile"><svg width="44" height="34" viewBox="0 0 44 34"><rect x="3" y="4" width="18" height="26" rx="4" fill="#fff" transform="rotate(-8 12 17)"/><rect x="23" y="4" width="18" height="26" rx="4" fill="#FFE08A" transform="rotate(8 32 17)"/><path d="M9 14a3 3 0 1 1 4 3v2" stroke="#C2185B" stroke-width="2.4" fill="none" stroke-linecap="round" transform="rotate(-8 12 17)"/><path d="M34 9l-5 9h4l-2 7 6-10h-4z" fill="#C2185B"/></svg></span>
-    <span><b>Правда или действие<em class="new">Новая</em></b><small>Честные вопросы и задания для двоих</small></span>
+    <span><b>Правда или действие</b><small>Честные вопросы и задания для двоих</small></span>
     <span class="go">→</span>
   </button>
   <button class="game hero" id="paint">
@@ -380,21 +389,6 @@ html.menu-lock main > *:not(#ptop):not(#menu){visibility:hidden}
   <button class="game hero" id="word">
     <span class="tile"><svg width="44" height="30" viewBox="0 0 44 30"><path d="M3 26h10M17 26h10M31 26h10" stroke="#fff" stroke-width="3" stroke-linecap="round"/><g font-family="Manrope,sans-serif" font-weight="700" font-size="18" fill="#fff" text-anchor="middle"><text x="8" y="21">А</text><text x="36" y="21">Я</text></g></svg></span>
     <span><b>Угадай слово</b><small>Один загадывает, другой угадывает по буквам</small></span>
-    <span class="go">→</span>
-  </button>
-  <button class="game hero" id="slide">
-    <span class="tile"><svg width="44" height="30" viewBox="0 0 44 30"><path d="M3 26c9-2 11-16 20-16 7 0 8 7 18 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><ellipse cx="22" cy="8" rx="6" ry="4" fill="#FFE08A"/></svg></span>
-    <span><b>Горка<em class="new">Новая</em></b><small>Гонка на водной горке: толкайтесь и первым доезжайте до финиша</small></span>
-    <span class="go">→</span>
-  </button>
-  <button class="game hero" id="escape">
-    <span class="tile"><svg width="44" height="30" viewBox="0 0 44 30"><circle cx="14" cy="15" r="7" fill="#fff"/><path d="M20 15h18M32 15v6M37 15v4" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg></span>
-    <span><b>Побег вдвоём<em class="new">Новая</em></b><small>Выберитесь из комнат: у каждого своя половина подсказок</small></span>
-    <span class="go">→</span>
-  </button>
-  <button class="game hero" id="escapeh">
-    <span class="tile"><svg width="44" height="30" viewBox="0 0 44 30"><circle cx="14" cy="15" r="7" fill="#fff"/><path d="M20 15h18M32 15v6M37 15v4" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M38 3c3 3 3 6 0 8-3-2-3-5 0-8z" fill="#FFE08A"/></svg></span>
-    <span><b>Побег: Хард<em class="new">Новая</em></b><small>Для сильных команд: 10 уровней, 5 жизней, ошибки наказываются</small></span>
     <span class="go">→</span>
   </button>
   <button class="game hero" id="egg">
