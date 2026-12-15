@@ -36,3 +36,7 @@ header #fx-btn{margin-left:0}
 
 /* Планшет и шире: кнопки шапки по краям экрана */
 @media(min-width:700px){header{max-width:none!important;width:100%;padding-left:max(24px,env(safe-area-inset-left))!important;padding-right:max(24px,env(safe-area-inset-right))!important;box-sizing:border-box}}
+
+/* Шапка: пустую плашку не показываем; если «Пригласить/партнёра» нет — кнопки 💬 🎤 💗 собраны справа вместе */
+header #inv:empty{display:none!important}
+header:not(:has(#inv:not(:empty))) .ch-b,header.vc-hdr:not(:has(#inv:not(:empty))) .ch-b{margin-left:auto!important}
