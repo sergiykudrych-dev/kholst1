@@ -43,3 +43,8 @@ header>.chip:first-child{margin-right:auto!important}
 header .ch-b{margin-left:0!important}
 header #inv:empty{display:none!important}
 header .vc-b{width:44px!important;height:44px!important;font-size:20px}
+/* Ник партнёра: по центру между ← и кнопками справа, без пустого места внутри */
+header #inv{position:static!important;transform:none!important;left:auto!important;margin:0 auto 0 0!important;flex:0 1 auto!important;min-width:0;max-width:none!important}
+header .chip.pc{padding:0 14px 0 8px!important;gap:7px;justify-content:center!important;overflow:hidden}
+header .chip.pc i{margin-left:0!important}
+header .chip.pc b{position:static!important;flex:none;margin:0 0 0 1px!important;width:9px!important;height:9px!important;box-shadow:none!important}
