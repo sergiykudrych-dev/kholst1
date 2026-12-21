@@ -48,3 +48,5 @@ header #inv{position:static!important;transform:none!important;left:auto!importa
 header .chip.pc{padding:0 14px 0 8px!important;gap:7px;justify-content:center!important;overflow:hidden}
 header .chip.pc i{margin-left:0!important}
 header .chip.pc b{position:static!important;flex:none;margin:0 0 0 1px!important;width:9px!important;height:9px!important;box-shadow:none!important}
+/* «Пригласить», пока партнёра нет: розовая кнопка с белым текстом (раньше фон перекрашивался в белый и текст пропадал) */
+header #inv.kl-pulse{background:#C2185B!important;color:#fff!important}
