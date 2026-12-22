@@ -4,7 +4,7 @@ const GAME_URL = 'https://twosome.games/?from=telegram';
 const ORIGINS = ['https://twosome.games', 'https://www.twosome.games'];
 const FB_KEY = 'AIzaSyBCmWiGXM0DoryqSfLDYYW5Ou8rgTKUY3s';   // публичный ключ сайта (он же в firebase-config.js)
 const DB = 'https://kholst-1f465-default-rtdb.firebaseio.com';
-const GAMES = { tictactoe: 'Крестики-нолики', seabattle: 'Морской бой', truth: 'Правда или действие', number: 'Угадай число', questions: 'Вопросы друг другу', memory: 'Найди пару', monster: 'Создай монстра', chips: 'Чипсы-сюрприз', slide: 'Горка', escape: 'Побег вдвоём', escapeh: 'Побег: Хард', egg: 'Не урони яйцо', paint: 'Холст', word: 'Угадай слово' };
+const GAMES = { tictactoe: 'Крестики-нолики', seabattle: 'Морской бой', truth: 'Правда или действие', number: 'Угадай число', questions: 'Вопросы друг другу', memory: 'Найди пару', monster: 'Создай монстра', chips: 'Чипсы-сюрприз', slide: 'Горка', escape: 'Побег вдвоём', escapeh: 'Побег: Хард', firewater: 'Огонь и Вода', egg: 'Не урони яйцо', paint: 'Холст', word: 'Угадай слово' };
 const enc = new TextEncoder();
 const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const b64uStr = s => b64u(enc.encode(s));

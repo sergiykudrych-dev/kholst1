@@ -144,6 +144,7 @@ h1{font:800 clamp(40px,12.5vw,58px)/1.02 Manrope,system-ui,sans-serif;letter-spa
 #word .tile{background:linear-gradient(145deg,#A98BFF,#6E52C9)}
 #num .tile{background:linear-gradient(145deg,#35D0C0,#168F85)}
 #slide .tile{background:linear-gradient(145deg,#5BC8FF,#1E88E5)}
+#firewater .tile{background:linear-gradient(145deg,#FF7A2F,#2F8CFF)}
 #escapeh .tile{background:linear-gradient(145deg,#FF7A45,#C2271F)}
 #egg .tile{background:linear-gradient(145deg,#FF9A7A,#E64A19)}
 #chips .tile{background:linear-gradient(145deg,#6FB4FF,#2F6FD6)}
@@ -327,7 +328,7 @@ html.menu-lock main > *:not(#ptop):not(#menu){visibility:hidden}
   <div class="gban" id="gban" hidden><button class="gx" id="gx" type="button" aria-label="Закрыть"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><p><i>!</i><span>Очки хранятся только на этом устройстве. Войдите, чтобы они не пропали, если очистить браузер или сменить телефон.</span></p><div class="gb2"><button class="tg" type="button" data-m="tg">Через Telegram</button><button class="gg" type="button" data-m="google">Через Google</button></div></div>
   <button class="back2" id="back2" type="button" hidden></button>
 <script>(() => {
-  const NAMES = { paint: ['🎨', 'Холст'], word: ['🔤', 'Угадай слово'], number: ['🔢', 'Угадай число'], slide: ['🌊', 'Горка'], escape: ['🔑', 'Побег вдвоём'], escapeh: ['🔥', 'Побег: Хард'], egg: ['🥚', 'Не урони яйцо'], chips: ['🎁', 'Фишки'], tictactoe: ['❌', 'Крестики-нолики'], memory: ['🧩', 'Найди пару'], questions: ['❓', 'Вопросы друг другу'], monster: ['👾', 'Создай монстра'], seabattle: ['🚢', 'Морской бой'], truth: ['🤔', 'Правда или действие'] };
+  const NAMES = { paint: ['🎨', 'Холст'], word: ['🔤', 'Угадай слово'], number: ['🔢', 'Угадай число'], slide: ['🌊', 'Горка'], escape: ['🔑', 'Побег вдвоём'], firewater: ['🔥', 'Огонь и Вода'], escapeh: ['🔥', 'Побег: Хард'], egg: ['🥚', 'Не урони яйцо'], chips: ['🎁', 'Фишки'], tictactoe: ['❌', 'Крестики-нолики'], memory: ['🧩', 'Найди пару'], questions: ['❓', 'Вопросы друг другу'], monster: ['👾', 'Создай монстра'], seabattle: ['🚢', 'Морской бой'], truth: ['🤔', 'Правда или действие'] };
   let L = null; try { L = JSON.parse(localStorage.getItem('kh_last') || 'null'); } catch (e) {}
   const b = document.getElementById('back2');
   if (!L || !NAMES[L.p] || !/^[\w-]+$/.test(L.r || '') || Date.now() - (L.t || 0) > 12 * 3600e3) return;
@@ -341,14 +342,19 @@ html.menu-lock main > *:not(#ptop):not(#menu){visibility:hidden}
     setTimeout(() => { location.href = go; }, 250);   /* даём записаться в журнал */
   };
 })();</script>
+  <button class="game hero" id="firewater">
+    <span class="tile"><svg width="44" height="30" viewBox="0 0 44 30"><path d="M13 2c3 5 9 8 9 15a9 9 0 0 1-18 0c0-4 2-7 4-9 0 4 2 5 4 5-1-5 0-8 1-11z" fill="#FFE08A"/><path d="M31 4c4 6 9 10 9 15a9 9 0 0 1-18 0c0-5 5-9 9-15z" fill="#fff"/></svg></span>
+    <span><b>Огонь и Вода<em class="new">Новая</em></b><small>Платформер вдвоём: 10 уровней, каждый сложнее. Помогайте друг другу дойти до дверей</small></span>
+    <span class="go">→</span>
+  </button>
   <button class="game hero" id="escapeh">
     <span class="tile"><svg width="44" height="30" viewBox="0 0 44 30"><circle cx="14" cy="15" r="7" fill="#fff"/><path d="M20 15h18M32 15v6M37 15v4" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M38 3c3 3 3 6 0 8-3-2-3-5 0-8z" fill="#FFE08A"/></svg></span>
-    <span><b>Побег: Хард<em class="new">Новая</em></b><small>Для сильных команд: 10 уровней, 5 жизней, ошибки наказываются</small></span>
+    <span><b>Побег: Хард</b><small>Для сильных команд: 10 уровней, 5 жизней, ошибки наказываются</small></span>
     <span class="go">→</span>
   </button>
   <button class="game hero" id="slide">
     <span class="tile"><svg width="44" height="30" viewBox="0 0 44 30"><path d="M3 26c9-2 11-16 20-16 7 0 8 7 18 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><ellipse cx="22" cy="8" rx="6" ry="4" fill="#FFE08A"/></svg></span>
-    <span><b>Горка<em class="new">Новая</em></b><small>Гонка на водной горке: толкайтесь и первым доезжайте до финиша</small></span>
+    <span><b>Горка</b><small>Гонка на водной горке: толкайтесь и первым доезжайте до финиша</small></span>
     <span class="go">→</span>
   </button>
   <button class="game hero" id="sb">
